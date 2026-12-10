@@ -19,6 +19,23 @@ with interactive challenges.
 - **Tests:** Vitest + Testing Library
 - **Deployment:** Vercel only (free tier). No custom build config needed.
 
+## Model interface and content format
+
+Every model is a pure TypeScript module that implements the same interface
+in `src/lib/models/types.ts`: `createInitialState()`, `trainStep()`,
+`predict()`, and `loss()`. `trainStep()` returns a new state and never
+mutates the state it was given, and `loss()` is computed from the same
+predictions `predict()` returns.
+
+Every model has one content file in `content/models/<id>.json` with the same
+shape, defined in `src/lib/content/model-content.ts`: Dekho stages, Khelo
+controls, Samjho sentences, a formula template with live value keys, train
+settings with gradient descent update rules, quiz questions, and challenge
+rules with a named check function. Use `parseModelContent()` to load a
+content file; it throws a clear error listing every problem when a file
+does not match the format. Linear Regression is the reference model
+(`src/lib/models/linear.ts`, `content/models/linear.json`).
+
 ## How to run
 
 ```bash

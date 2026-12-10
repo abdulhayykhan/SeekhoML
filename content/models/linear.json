@@ -1,0 +1,229 @@
+{
+    "challenges": [
+        {
+            "check": "checkLossBelowTarget",
+            "description": "Train the line until its mean squared error falls below 0.01.",
+            "hint": "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+            "id": "reach-mse-below-0-01",
+            "maxSteps": 100,
+            "target": 0.01,
+            "targetLabel": "MSE below 0.01",
+            "title": "Reach MSE below 0.01"
+        },
+        {
+            "check": "checkFitHiddenDataset",
+            "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05.",
+            "hint": "Use the slope and intercept sliders first to get close, then train in small steps.",
+            "id": "fit-hidden-dataset",
+            "maxSteps": 50,
+            "target": 0.05,
+            "targetLabel": "MSE below 0.05 on the hidden dataset",
+            "title": "Fit the hidden dataset"
+        }
+    ],
+    "dekho": {
+        "stages": [
+            {
+                "description": "A scatter of points appears. Each point is one example with an input x and a target y.",
+                "durationSeconds": 8,
+                "id": "points",
+                "title": "The points"
+            },
+            {
+                "description": "A straight line appears through the points. At first it misses most of them.",
+                "durationSeconds": 10,
+                "id": "first-line",
+                "title": "A first line tries to fit"
+            },
+            {
+                "description": "Vertical lines join each point to the line. A long line means a large error for that point.",
+                "durationSeconds": 12,
+                "id": "errors",
+                "title": "Errors become visible"
+            },
+            {
+                "description": "The line moves a little at a time. The vertical lines get shorter as the line fits better.",
+                "durationSeconds": 10,
+                "id": "errors-shrink",
+                "title": "The errors shrink"
+            }
+        ],
+        "title": "Watch a line learn to fit"
+    },
+    "id": "linear",
+    "khelo": {
+        "controls": [
+            {
+                "defaultValue": 0,
+                "id": "slope",
+                "label": "Slope m",
+                "max": 5,
+                "min": -5,
+                "step": 0.1,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 0,
+                "id": "intercept",
+                "label": "Intercept c",
+                "max": 5,
+                "min": -5,
+                "step": 0.1,
+                "type": "slider"
+            },
+            {
+                "defaultValue": false,
+                "id": "outlier",
+                "label": "Add an outlier point",
+                "type": "toggle"
+            },
+            {
+                "id": "add-point",
+                "label": "Add a point by dragging",
+                "type": "drag"
+            }
+        ],
+        "title": "Move the line yourself"
+    },
+    "quiz": [
+        {
+            "correctOptionIndex": 0,
+            "explanation": "Linear regression fits a single straight line, y = mx + c, that best fits the points.",
+            "id": "definition",
+            "options": [
+                "One straight line that best fits the points",
+                "One curved boundary between two classes",
+                "A set of clusters around centroids",
+                "A tree of yes or no splits"
+            ],
+            "question": "What does linear regression learn from the data?",
+            "topic": "What linear regression does"
+        },
+        {
+            "correctOptionIndex": 2,
+            "explanation": "y = 2 * 3 + 1 = 7.",
+            "id": "formula-use",
+            "options": [
+                "5",
+                "6",
+                "7",
+                "8"
+            ],
+            "question": "With m = 2 and c = 1, what is y when x = 3?",
+            "topic": "Using y = mx + c"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "The prediction is 1 * 2 + 0 = 2. The error is 5 - 2 = 3, and 3 squared is 9.",
+            "id": "squared-error",
+            "options": [
+                "3",
+                "9",
+                "25",
+                "7"
+            ],
+            "question": "With m = 1 and c = 0, what is the squared error for the point (2, 5)?",
+            "topic": "Squared error"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "Every point lies exactly on the line, so every error is 0 and the mean squared error is 0.",
+            "id": "perfect-fit-mse",
+            "options": [
+                "0",
+                "1",
+                "2.5",
+                "5"
+            ],
+            "question": "The points (0, 1), (1, 3), and (2, 5) lie on y = 2x + 1. What is the MSE?",
+            "topic": "Mean squared error"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "Subtracting a negative number adds to m, so m increases.",
+            "id": "gradient-direction",
+            "options": [
+                "m decreases",
+                "m increases",
+                "m stays the same",
+                "c decreases"
+            ],
+            "question": "In the update m := m - learningRate * gradientM, the gradient for m is negative. What happens to m?",
+            "topic": "Gradient descent update"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "A step that is too large overshoots the best line, so the loss grows instead of falling.",
+            "id": "learning-rate",
+            "options": [
+                "The loss falls slowly and steadily",
+                "The loss grows and the line diverges",
+                "The line stops moving",
+                "The MSE becomes 0 in one step"
+            ],
+            "question": "What happens when the learning rate is far too high?",
+            "topic": "Learning rate"
+        }
+    ],
+    "samjho": {
+        "formula": {
+            "id": "line",
+            "latex": "y = mx + c",
+            "liveValues": [
+                {
+                    "key": "m",
+                    "label": "Slope",
+                    "parameterKey": "slope",
+                    "source": "parameter"
+                },
+                {
+                    "key": "c",
+                    "label": "Intercept",
+                    "parameterKey": "intercept",
+                    "source": "parameter"
+                }
+            ],
+            "plain": "y = m * x + c"
+        },
+        "lossFormula": {
+            "id": "mse",
+            "latex": "MSE = \\frac{1}{n} \\sum (y - \\hat{y})^2",
+            "liveValues": [
+                {
+                    "key": "mse",
+                    "label": "Mean squared error",
+                    "source": "loss"
+                }
+            ],
+            "plain": "MSE = (1 / n) * sum((y - prediction) ^ 2)"
+        },
+        "sentences": [
+            "Linear regression fits one straight line through the points.",
+            "The slope m sets how steep the line is.",
+            "The intercept c sets where the line crosses the y axis.",
+            "Training moves m and c a little at a time to lower the mean squared error."
+        ],
+        "title": "The line in one formula"
+    },
+    "tagline": "Fit one straight line through the points.",
+    "title": "Linear Regression",
+    "train": {
+        "defaultLearningRate": 0.01,
+        "learningRateMax": 1,
+        "learningRateMin": 0.001,
+        "lossName": "MSE",
+        "method": "gradient-descent",
+        "updateRules": [
+            {
+                "latex": "m := m - \\alpha \\frac{\\partial MSE}{\\partial m}",
+                "parameter": "m",
+                "plain": "m = m - learningRate * gradientM"
+            },
+            {
+                "latex": "c := c - \\alpha \\frac{\\partial MSE}{\\partial c}",
+                "parameter": "c",
+                "plain": "c = c - learningRate * gradientC"
+            }
+        ]
+    }
+}

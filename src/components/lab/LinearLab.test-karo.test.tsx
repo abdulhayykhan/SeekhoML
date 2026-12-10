@@ -135,16 +135,110 @@ describe("LinearLab Test Karo, Step 2.6", () => {
       screen.getByText(/Hidden dataset loss \(MSE\): 0.0000/),
     ).toBeInTheDocument();
     checkChallenge("Fit the hidden dataset");
-    // The panel remounts when the learner leaves the Test step, so
-    // its local passed badge for the first challenge is gone, but
-    // progress keeps both passed ids.
-    expect(screen.getAllByText("Passed")).toHaveLength(1);
+    // The panel remounts when the learner leaves the Test step, but
+    // it seeds its passed state from the saved progress, so the first
+    // challenge still shows its Passed badge on return.
+    expect(screen.getAllByText("Passed")).toHaveLength(2);
     expect(savedProgress().linear?.challengesPassed).toEqual([
       "reach-mse-below-0-05",
       "fit-hidden-dataset",
     ]);
     expect(savedProgress().linear?.bestQuizScore).toBe(100);
     expect(savedProgress().linear?.completedSteps).toContain("test");
+  });
+
+  it("keeps both Passed badges when the learner leaves Test and comes back", () => {
+    render(<LinearLab initialStep={"train" as StepId} />);
+
+    const stepButton = screen.getByRole("button", { name: "Step" });
+    for (let index = 0; index < 52; index += 1) {
+      fireEvent.click(stepButton);
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    checkChallenge("Reach MSE below 0.05");
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+
+    goBackToKhelo();
+    setKheloLine("1", "1");
+    goForwardToTest();
+    checkChallenge("Fit the hidden dataset");
+    expect(screen.getAllByText("Passed")).toHaveLength(2);
+
+    // Leave Test for Train and come back: both badges must survive
+    // the remount because they are seeded from saved progress.
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByText("Train the line")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    expect(screen.getByText("Test what you learned")).toBeInTheDocument();
+    expect(screen.getAllByText("Passed")).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Check Fit the hidden dataset" }),
+    ).toBeDisabled();
+    expect(savedProgress().linear?.challengesPassed).toEqual([
+      "reach-mse-below-0-05",
+      "fit-hidden-dataset",
+    ]);
+  });
+
+  it("does not pass the visible challenge on the Khelo line without training", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    goBackToKhelo();
+    setKheloLine("2", "1");
+    goForwardToTest();
+
+    // The Khelo line fits the visible points with MSE 0.02, but the
+    // first challenge is about training, so it needs a trained loss.
+    expect(
+      screen.getByText(/No trained loss yet/),
+    ).toBeInTheDocument();
+    checkChallenge("Reach MSE below 0.05");
+    expect(screen.getByText(/Train at least one step/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+    expect(savedProgress().linear?.challengesPassed ?? []).toEqual([]);
+  });
+
+  it("needs 52 steps at learning rate 0.01: fails at 51, passes at 52", () => {
+    render(<LinearLab initialStep={"train" as StepId} />);
+
+    const stepButton = screen.getByRole("button", { name: "Step" });
+    for (let index = 0; index < 51; index += 1) {
+      fireEvent.click(stepButton);
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    checkChallenge("Reach MSE below 0.05");
+    expect(screen.getByText(/Not yet/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    const stepButtonAgain = screen.getByRole("button", { name: "Step" });
+    fireEvent.click(stepButtonAgain);
+    expect(screen.getByText(/Step 52, MSE 0.0498/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    checkChallenge("Reach MSE below 0.05");
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(savedProgress().linear?.challengesPassed).toEqual([
+      "reach-mse-below-0-05",
+    ]);
+  });
+
+  it("shows the hidden hint after two failed attempts in the lab", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    checkChallenge("Fit the hidden dataset");
+    expect(
+      screen.queryByText(/until the hidden loss falls below 0.05/),
+    ).not.toBeInTheDocument();
+    checkChallenge("Fit the hidden dataset");
+    expect(
+      screen.getByText(/until the hidden loss falls below 0.05/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Training does not change the hidden loss/),
+    ).toBeInTheDocument();
   });
 
   it("shows the hidden loss from the Khelo line, not the trained loss", () => {

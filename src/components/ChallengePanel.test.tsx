@@ -25,7 +25,7 @@ const HIDDEN_CHALLENGE: Challenge = {
   targetLabel: "MSE below 0.05 on the hidden dataset",
   maxSteps: 50,
   check: "checkFitHiddenDataset",
-  hint: "Use the slope and intercept sliders first to get close, then train in small steps.",
+  hint: "Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.",
 };
 
 const ACCURACY_CHALLENGE: Challenge = {
@@ -42,6 +42,7 @@ const ACCURACY_CHALLENGE: Challenge = {
 function renderPanel(
   challenges: Challenge[] = [LOSS_CHALLENGE],
   labState: ChallengeLabState = { loss: 0.005, stepCount: 10 },
+  passedChallengeIds: string[] = [],
 ) {
   const handlers = {
     onChallengeComplete: vi.fn(),
@@ -51,6 +52,7 @@ function renderPanel(
     <ChallengePanel
       challenges={challenges}
       labState={labState}
+      passedChallengeIds={passedChallengeIds}
       {...handlers}
     />,
   );
@@ -211,6 +213,91 @@ describe("ChallengePanel", () => {
     expect(
       screen.queryByRole("button", { name: "Check Reach MSE below 0.05" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows Passed for challenges already passed in saved progress", () => {
+    const { onChallengeComplete, onAttempt } = renderPanel(
+      [LOSS_CHALLENGE, HIDDEN_CHALLENGE],
+      { loss: 0.005, stepCount: 10 },
+      ["reach-mse-below-0-05"],
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: "Check Fit the hidden dataset",
+      }),
+    ).not.toBeDisabled();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+    expect(onAttempt).not.toHaveBeenCalled();
+  });
+
+  it("seeds passed state when the saved ids arrive after mount", () => {
+    const onChallengeComplete = vi.fn();
+    const { rerender } = render(
+      <ChallengePanel
+        challenges={[LOSS_CHALLENGE]}
+        labState={{ loss: 0.005, stepCount: 10 }}
+        onChallengeComplete={onChallengeComplete}
+      />,
+    );
+
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+
+    rerender(
+      <ChallengePanel
+        challenges={[LOSS_CHALLENGE]}
+        labState={{ loss: 0.005, stepCount: 10 }}
+        passedChallengeIds={["reach-mse-below-0-05"]}
+        onChallengeComplete={onChallengeComplete}
+      />,
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+  });
+
+  it("does not report a seeded pass again when Check is clicked", () => {
+    const { onChallengeComplete, onAttempt } = renderPanel(
+      [LOSS_CHALLENGE],
+      { loss: 0.005, stepCount: 10 },
+      ["reach-mse-below-0-05"],
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+    expect(onAttempt).not.toHaveBeenCalled();
+  });
+
+  it("shows the hidden hint after two failed attempts, and the hint says to use the sliders", () => {
+    renderPanel([HIDDEN_CHALLENGE], {
+      loss: 2.5,
+      hiddenLoss: 3.5,
+      stepCount: 5,
+    });
+    const checkButton = screen.getByRole("button", {
+      name: "Check Fit the hidden dataset",
+    });
+
+    fireEvent.click(checkButton);
+    expect(
+      screen.queryByText(/Move the slope and intercept sliders/),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(checkButton);
+    expect(
+      screen.getByText(/Move the slope and intercept sliders/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Training does not change the hidden loss/),
+    ).toBeInTheDocument();
   });
 
   it("handles an empty challenge list without crashing", () => {

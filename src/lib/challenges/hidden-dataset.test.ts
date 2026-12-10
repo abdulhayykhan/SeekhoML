@@ -73,4 +73,17 @@ describe("hidden dataset", () => {
     expect(steps).toBe(40);
     expect(loss).toBeLessThan(0.05);
   });
+
+  it("is still above 0.05 after 39 steps, so 40 is the first passing step", () => {
+    let state = createLinearRegressionState({ slope: 0, intercept: 0 });
+    let loss = linearRegression.loss(state, HIDDEN_DATASET);
+    for (let index = 0; index < 39; index += 1) {
+      const result = linearRegression.trainStep(state, HIDDEN_DATASET, {
+        learningRate: 0.01,
+      });
+      state = result.state;
+      loss = result.loss;
+    }
+    expect(loss).toBeGreaterThanOrEqual(0.05);
+  });
 });

@@ -48,6 +48,19 @@ Live site: https://seekhoml.vercel.app/
   the linear model module, never from the visible loss. A line that
   fits the visible points (m = 2, c = 1, visible MSE 0.02) has hidden
   MSE 3.5 and fails, while m = 1, c = 1 has hidden MSE 0 and passes.
+  Step 2.7 done: the template review of the full Linear Regression
+  lab. The first challenge now reads only the trained loss, which is
+  null before any training step, so fitting the Khelo line by hand can
+  no longer pass it, and the Test step says there is no trained loss
+  yet instead of showing the Khelo loss as the current loss. The
+  hidden challenge hint now says to move the sliders, because training
+  does not change the hidden loss. The ChallengePanel seeds its passed
+  state from the saved progress, so both Passed badges survive leaving
+  the Test step and coming back. Both challenge targets were
+  re-verified: the visible challenge first passes at 52 steps at
+  learning rate 0.01, and the hidden dataset reaches below 0.05 in 40
+  steps, with the visible fit failing the hidden challenge at hidden
+  MSE 3.5.
 
 ## The five steps
 

@@ -13,7 +13,7 @@
         {
             "check": "checkFitHiddenDataset",
             "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05.",
-            "hint": "Use the slope and intercept sliders first to get close, then train in small steps.",
+            "hint": "Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.",
             "id": "fit-hidden-dataset",
             "maxSteps": 50,
             "target": 0.05,

@@ -73,7 +73,7 @@ For points that lie exactly on y = 2x + 1, the MSE is 0.
 ## Challenges
 
 - `reach-mse-below-0-05`: **Reach MSE below 0.05**, target 0.05, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
-- `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Use the slope and intercept sliders first to get close, then train in small steps.
+- `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.
 
 Hidden dataset: the points (0, 1), (1, 2), (2, 3), (3, 4), which lie on
 y = x + 1, so a perfect fit has MSE 0. The learner never sees these

@@ -13,7 +13,11 @@
  *
  * Results are reported through onAttempt and onChallengeComplete only.
  * This component never writes to storage: the lab saves the reported
- * results to progress.
+ * results to progress. Passed state is seeded from passedChallengeIds,
+ * the ids the caller already saved, so a challenge the learner passed
+ * still shows Passed after the panel remounts, for example when the
+ * learner leaves the Test step and comes back. A seeded pass is never
+ * reported again.
  */
 
 import { motion } from "framer-motion";
@@ -32,6 +36,8 @@ export type { ChallengeLabState };
 export interface ChallengePanelProps {
   challenges: Challenge[];
   labState: ChallengeLabState;
+  /** Challenge ids already passed and saved by the caller. */
+  passedChallengeIds?: string[];
   onChallengeComplete?: (challengeId: string, passed: boolean) => void;
   onAttempt?: (challengeId: string, passed: boolean, message: string) => void;
 }
@@ -53,13 +59,24 @@ const EMPTY_STATE: ChallengeState = {
 export function ChallengePanel({
   challenges,
   labState,
+  passedChallengeIds = [],
   onChallengeComplete,
   onAttempt,
 }: ChallengePanelProps) {
   const [states, setStates] = useState<Record<string, ChallengeState>>({});
 
+  // A challenge the caller already saved as passed counts as passed
+  // here, so it still shows Passed after the panel remounts, for
+  // example when the learner leaves the Test step and comes back, and
+  // a seeded pass is never checked or reported again. The passed
+  // state is derived from the prop at render time, so ids that load
+  // after mount are picked up without syncing state in an effect.
   function stateFor(challengeId: string): ChallengeState {
-    return states[challengeId] ?? EMPTY_STATE;
+    const local = states[challengeId] ?? EMPTY_STATE;
+    if (passedChallengeIds.includes(challengeId)) {
+      return { ...local, passed: true, givenUp: false };
+    }
+    return local;
   }
 
   function checkChallenge(challenge: Challenge) {

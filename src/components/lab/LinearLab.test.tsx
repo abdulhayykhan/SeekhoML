@@ -81,7 +81,13 @@ describe("LinearLab wiring, Step 1.3", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Reach MSE below 0.05")).toBeInTheDocument();
     expect(screen.getByText("Fit the hidden dataset")).toBeInTheDocument();
-    expect(screen.getAllByText(/Current loss/).length).toBeGreaterThan(0);
+    // Before any training there is no trained loss yet, so the Test
+    // step says so instead of showing the Khelo line loss as the
+    // current loss. The hidden loss is still shown live.
+    expect(screen.getByText(/No trained loss yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Hidden dataset loss \(MSE\): 7.5000/),
+    ).toBeInTheDocument();
   });
 
   it("answers the first real quiz question in the Test panel", () => {

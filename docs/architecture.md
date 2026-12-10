@@ -175,7 +175,15 @@ loss. The visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, while
 m = 1, c = 1 has hidden MSE 0 and passes. The hidden fit is made with
 the sliders, so the visible training step count does not gate it. The
 hidden points are not in the learner facing content file, and the lab
-never renders them.
+never renders them. The first challenge reads only the trained loss,
+which is null before any training step, so fitting the Khelo line by
+hand cannot pass it: the lab passes the trained loss, never the Khelo
+line loss, and the Test step says there is no trained loss yet until
+one exists. The hidden challenge hint says to move the sliders,
+because training does not change the hidden loss. The ChallengePanel
+seeds its passed state from the saved progress, so a passed challenge
+still shows Passed after the learner leaves the Test step and comes
+back, and a seeded pass is never reported twice.
 
 ## Testing
 

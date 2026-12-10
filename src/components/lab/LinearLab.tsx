@@ -19,6 +19,14 @@
  * reads the hidden loss of the Khelo line, computed in
  * src/lib/challenges/hidden-dataset.ts, never the visible loss.
  *
+ * Template review, Phase 2 Step 2.7: the first challenge reads only
+ * the trained loss, which is null before any training step, so fitting
+ * the Khelo line by hand cannot pass it, and the Test step says there
+ * is no trained loss yet instead of showing the Khelo loss as the
+ * current loss. The panel also seeds its passed state from the saved
+ * progress, so a passed challenge still shows Passed after the
+ * learner leaves the Test step and comes back.
+ *
  * Progress saving, Step 1.5: the lab owns the saved progress for the
  * Linear Regression model. Leaving a step through Next, finishing the
  * quiz, and passing a challenge all write to localStorage through the
@@ -549,7 +557,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {trainedLoss === null
-            ? `Current loss (MSE): ${mse.toFixed(4)} from the Khelo line. Train in the Train step for a trained loss.`
+            ? "No trained loss yet. Train in the Train step to get one."
             : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
@@ -565,10 +573,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           <ChallengePanel
             challenges={content.challenges}
             labState={{
-              loss: trainedLoss ?? mse,
+              loss: trainedLoss,
               hiddenLoss,
               stepCount: trainState.step,
             }}
+            passedChallengeIds={
+              getModelProgress(progress, "linear").challengesPassed
+            }
             onChallengeComplete={handleChallengeComplete}
           />
         </div>

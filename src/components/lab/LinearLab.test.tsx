@@ -309,7 +309,36 @@ describe("LinearLab progress saving, Step 1.5", () => {
     expect(savedProgress().linear?.bestQuizScore).toBe(100);
   });
 
-  it("saves a passed challenge and the test step to progress", () => {
+  it("saves a passed visible challenge and the test step to progress", () => {
+    render(<LinearLab initialStep={"train" as StepId} />);
+
+    fireEvent.change(
+      screen.getByRole("slider", { name: "Learning rate" }),
+      { target: { value: "0.05" } },
+    );
+    const stepButton = screen.getByRole("button", { name: "Step" });
+    for (let index = 0; index < 50; index += 1) {
+      fireEvent.click(stepButton);
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Check Reach MSE below 0.05",
+      }),
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(savedProgress().linear?.challengesPassed).toEqual([
+      "reach-mse-below-0-05",
+    ]);
+    expect(savedProgress().linear?.completedSteps).toContain("test");
+  });
+
+  it("does not pass the hidden challenge on a line trained on the visible points", () => {
+    // Training on the visible points at learning rate 0.05 for 50
+    // steps fits them well, but the trained line misses the hidden
+    // points, so the hidden challenge must fail until the Khelo line
+    // is fitted to the hidden dataset.
     render(<LinearLab initialStep={"train" as StepId} />);
 
     fireEvent.change(
@@ -327,11 +356,9 @@ describe("LinearLab progress saving, Step 1.5", () => {
       }),
     );
 
-    expect(screen.getByText("Passed")).toBeInTheDocument();
-    expect(savedProgress().linear?.challengesPassed).toEqual([
-      "fit-hidden-dataset",
-    ]);
-    expect(savedProgress().linear?.completedSteps).toContain("test");
+    expect(screen.getByText(/Not yet/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+    expect(savedProgress().linear?.challengesPassed ?? []).toEqual([]);
   });
 
   it("marks the step left as complete when Next moves to the next step", () => {

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import linearContent from "../../../content/models/linear.json";
+import { HIDDEN_DATASET } from "../challenges/hidden-dataset";
 import { parseModelContent } from "../content/model-content";
 import {
   createLinearRegressionState,
@@ -152,12 +153,9 @@ describe("linear regression spec", () => {
     // so the learner never sees the points in the lab UI.
     expect(markdown).toContain("(0, 1), (1, 2), (2, 3), (3, 4)");
     expect(markdown).toContain("y = x + 1");
-    const hiddenDataset: Dataset = [
-      { x: [0], y: 1 },
-      { x: [1], y: 2 },
-      { x: [2], y: 3 },
-      { x: [3], y: 4 },
-    ];
+    // The dataset in code is the same dataset the spec defines, so
+    // the spec and the lab can never drift apart.
+    const hiddenDataset: Dataset = HIDDEN_DATASET;
     const perfect = createLinearRegressionState({ slope: 1, intercept: 1 });
     expect(linearRegression.loss(perfect, hiddenDataset)).toBe(0);
     let state = createLinearRegressionState({ slope: 0, intercept: 0 });

@@ -15,7 +15,9 @@
  * is a complete playground: drag and add points, slope and intercept
  * sliders, an outlier toggle that shows the MSE with and without the
  * outlier, and a Reset points control. QuizEngine and ChallengePanel
- * are Step 1.4.
+ * are Step 1.4. Test Karo, Phase 2 Step 2.6: the hidden challenge
+ * reads the hidden loss of the Khelo line, computed in
+ * src/lib/challenges/hidden-dataset.ts, never the visible loss.
  *
  * Progress saving, Step 1.5: the lab owns the saved progress for the
  * Linear Regression model. Leaving a step through Next, finishing the
@@ -38,6 +40,7 @@ import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
+import { computeHiddenLoss } from "@/lib/challenges/hidden-dataset";
 import type { StepId } from "@/lib/design-tokens";
 import { computeSamjhoNumbers } from "@/lib/lab/samjho";
 import {
@@ -241,6 +244,14 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     divergedRef.current = false;
     setLearningRate(value);
   }
+
+  // Hidden loss, Phase 2 Step 2.6: the MSE of the Khelo line on the
+  // hidden dataset, computed through the linear model module in
+  // hidden-dataset.ts. It is always computed from the slope and
+  // intercept sliders, never from the visible loss or the trained
+  // line, so training on the visible points cannot pass the hidden
+  // challenge by accident.
+  const hiddenLoss = computeHiddenLoss(slope, intercept);
 
   const trainedLoss =
     trainState.lossHistory.length > 0
@@ -534,12 +545,15 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Test what you learned</h2>
         <p className="mt-2 text-base leading-7 text-muted">
-          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges against your live training loss. Train first if you have no loss yet.`}
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses your trained loss, and the hidden challenge uses the hidden loss of your Khelo line. Train first if you have no loss yet.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? `Current loss (MSE): ${mse.toFixed(4)} from the Khelo line. Train in the Train step for a trained loss.`
             : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Hidden dataset loss (MSE): ${hiddenLoss.toFixed(4)} from the Khelo line. Move the slope and intercept sliders in Khelo to fit it.`}
         </p>
         <div className="mt-5">
           <QuizEngine
@@ -552,6 +566,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             challenges={content.challenges}
             labState={{
               loss: trainedLoss ?? mse,
+              hiddenLoss,
               stepCount: trainState.step,
             }}
             onChallengeComplete={handleChallengeComplete}

@@ -40,7 +40,14 @@ Live site: https://seekhoml.vercel.app/
   step-by-step mechanics view of the forward pass, loss, gradients,
   and parameter update with live numbers, a plain English loss status
   line, and a warning when a too-high learning rate overshoots the
-  best line.
+  best line. Step 2.6 done: the Test Karo panel is complete, with the
+  6 quiz questions, the first challenge checked against the trained
+  loss, and the hidden challenge now checked against a real hidden
+  loss: the MSE of the Khelo line on the hidden points (0, 1), (1, 2),
+  (2, 3), (3, 4), shown live in the Test step and computed through
+  the linear model module, never from the visible loss. A line that
+  fits the visible points (m = 2, c = 1, visible MSE 0.02) has hidden
+  MSE 3.5 and fails, while m = 1, c = 1 has hidden MSE 0 and passes.
 
 ## The five steps
 
@@ -233,7 +240,15 @@ The reference lab, at `/models/linear`:
 - **Quiz:** 6 questions with four options each, in `QuizEngine`.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
   steps, learning rate 0.01) and `fit-hidden-dataset` (fit a hidden
-  dataset to MSE below 0.05, max 50 steps).
+  dataset to MSE below 0.05, max 50 steps). The hidden challenge is
+  checked against the hidden loss: the MSE of the Khelo line on the
+  hidden points (0, 1), (1, 2), (2, 3), (3, 4), shown live in the Test
+  step and computed through the linear model module in
+  `src/lib/challenges/hidden-dataset.ts`, never from the visible loss.
+  The visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, while
+  m = 1, c = 1 has hidden MSE 0 and passes. The hidden fit is made
+  with the slope and intercept sliders, so the visible training step
+  count does not gate it.
 - **Challenge target note:** the least squares fit of the six lab points
   has MSE 0.02184, so a target below that can never pass. The 0.05 target
   is reachable: with learning rate 0.01, MSE falls below 0.05 in 52 steps.

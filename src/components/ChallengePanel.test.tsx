@@ -146,9 +146,10 @@ describe("ChallengePanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("passes checkFitHiddenDataset when the loss is below its target", () => {
+  it("passes checkFitHiddenDataset when the hidden loss is below its target", () => {
     const { onChallengeComplete } = renderPanel([HIDDEN_CHALLENGE], {
-      loss: 0.04,
+      loss: 2.5,
+      hiddenLoss: 0.04,
       stepCount: 5,
     });
 
@@ -161,6 +162,22 @@ describe("ChallengePanel", () => {
       "fit-hidden-dataset",
       true,
     );
+  });
+
+  it("fails checkFitHiddenDataset when the visible loss passes but the hidden loss does not", () => {
+    const { onChallengeComplete } = renderPanel([HIDDEN_CHALLENGE], {
+      loss: 0.005,
+      hiddenLoss: 3.5,
+      stepCount: 5,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Fit the hidden dataset" }),
+    );
+
+    expect(screen.getByText(/Not yet/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
   });
 
   it("reports a clear not available message for checkAccuracyAboveTarget", () => {

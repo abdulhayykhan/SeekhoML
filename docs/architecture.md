@@ -164,9 +164,18 @@ referenced by challenge rules, for example `checkLossBelowTarget` and
 `reach-mse-below-0-05` targets MSE below 0.05 in at most 100 steps; the
 least squares fit of the six lab points has MSE 0.02184, so the target is
 reachable and a target below 0.02184 would not be. The hidden dataset
-for `fit-hidden-dataset` is defined in `content/specs/linear.md`: the
-points (0, 1), (1, 2), (2, 3), (3, 4) on y = x + 1, which reach MSE
-below 0.05 in 40 steps at learning rate 0.01, inside the 50 step limit.
+for `fit-hidden-dataset` is defined in `content/specs/linear.md` and in
+code in `src/lib/challenges/hidden-dataset.ts`: the points (0, 1),
+(1, 2), (2, 3), (3, 4) on y = x + 1, which reach MSE below 0.05 in
+40 steps at learning rate 0.01, inside the 50 step limit. The lab
+computes the hidden loss from the Khelo slope and intercept through the
+linear model module, shows it live in the Test step, and
+`checkFitHiddenDataset` reads only that hidden loss, never the visible
+loss. The visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, while
+m = 1, c = 1 has hidden MSE 0 and passes. The hidden fit is made with
+the sliders, so the visible training step count does not gate it. The
+hidden points are not in the learner facing content file, and the lab
+never renders them.
 
 ## Testing
 

@@ -77,8 +77,11 @@ For points that lie exactly on y = 2x + 1, the MSE is 0.
 
 Hidden dataset: the points (0, 1), (1, 2), (2, 3), (3, 4), which lie on
 y = x + 1, so a perfect fit has MSE 0. The learner never sees these
-points. The lab swaps them in when the challenge runs, and the learner
-fits them by watching the loss while moving the sliders and training.
-From m = 0, c = 0 at learning rate 0.01, training on the hidden dataset
-reaches MSE below 0.05 in 40 steps, inside the 50 step limit. The swap
-itself is wired into the lab in Step 2.6, Test Karo.
+points. The hidden loss is the MSE of the Khelo line, from the slope
+and intercept sliders, on these points, computed through the linear
+model module and shown live in the Test step. The hidden challenge
+reads only that hidden loss, never the visible loss, and the visible
+training step count does not gate it, because the fit is made with
+the sliders. From m = 0, c = 0 at learning rate 0.01, training on the
+hidden dataset reaches MSE below 0.05 in 40 steps, inside the 50 step
+limit. Wired into the lab in Step 2.6, Test Karo.

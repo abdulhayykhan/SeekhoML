@@ -77,21 +77,60 @@ describe("runChallengeCheck", () => {
     expect(result.message).toMatch(/step limit/);
   });
 
-  it("passes checkFitHiddenDataset on the same loss value", () => {
+  it("passes checkFitHiddenDataset on the hidden loss, not the visible loss", () => {
+    // Visible loss is high, hidden loss is below target: the hidden
+    // check must read the hidden loss only.
     const result = runChallengeCheck(HIDDEN_CHALLENGE, {
-      loss: 0.04,
+      loss: 2.5,
+      hiddenLoss: 0.04,
       stepCount: 5,
     });
     expect(result.passed).toBe(true);
     expect(result.message).toMatch(/hidden dataset/);
   });
 
-  it("fails checkFitHiddenDataset when the loss is above its target", () => {
+  it("fails checkFitHiddenDataset when the hidden loss is above its target, even if the visible loss passes", () => {
+    // A line that fits the visible points (visible loss 0.005) can
+    // still miss the hidden points (hidden loss 3.5).
     const result = runChallengeCheck(HIDDEN_CHALLENGE, {
-      loss: 0.2,
+      loss: 0.005,
+      hiddenLoss: 3.5,
       stepCount: 5,
     });
     expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/Not yet/);
+    expect(result.message).toMatch(/hidden dataset/);
+  });
+
+  it("fails checkFitHiddenDataset when there is no hidden loss yet", () => {
+    const result = runChallengeCheck(HIDDEN_CHALLENGE, {
+      loss: 0.005,
+      hiddenLoss: null,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/No hidden loss yet/);
+  });
+
+  it("fails checkFitHiddenDataset when the hidden loss is missing", () => {
+    const result = runChallengeCheck(HIDDEN_CHALLENGE, {
+      loss: 0.005,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/No hidden loss yet/);
+  });
+
+  it("passes checkFitHiddenDataset after visible training steps, when the hidden loss is below target", () => {
+    // The hidden fit is made with the slope and intercept sliders,
+    // not by training on the visible points, so a visible step count
+    // above the hidden 50 step limit does not block it.
+    const result = runChallengeCheck(HIDDEN_CHALLENGE, {
+      loss: 0.0498,
+      hiddenLoss: 0.015,
+      stepCount: 52,
+    });
+    expect(result.passed).toBe(true);
   });
 
   it("returns not passed with a clear message for checkAccuracyAboveTarget", () => {

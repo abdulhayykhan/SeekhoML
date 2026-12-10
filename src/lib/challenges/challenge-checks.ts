@@ -5,19 +5,32 @@
  * state. The panel calls them, and Step 1.5 only needs the reported
  * result, so nothing here touches storage or any component.
  *
- * checkLossBelowTarget and checkFitHiddenDataset both run on the loss
- * the lab already shows. The hidden dataset check uses the same loss
- * value in this step, since the hidden dataset arrives with the full
- * Linear Regression lab in Phase 2. checkAccuracyAboveTarget and
+ * checkLossBelowTarget runs on the visible loss the lab already shows.
+ * checkFitHiddenDataset runs on the hidden loss, Phase 2 Step 2.6:
+ * the lab passes the MSE of the Khelo line on the hidden dataset in
+ * `labState.hiddenLoss`, computed through the linear model module in
+ * `hidden-dataset.ts`, and this checker never reads the visible loss.
+ * The hidden fit is made with the slope and intercept sliders, not by
+ * training on the visible points, so the visible training step count
+ * does not gate it. The 50 step limit in the challenge rule is the
+ * spec bound for training on the hidden points alone, which reaches
+ * MSE below 0.05 in 40 steps at learning rate 0.01, verified in
+ * `hidden-dataset.test.ts`. checkAccuracyAboveTarget and
  * checkPredictionCorrect are recognised but not available yet: they need
  * classification and prediction models from later phases.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
 
-/** Live lab state a checker reads. Loss is null before any loss exists. */
+/**
+ * Live lab state a checker reads. Loss is null before any loss exists.
+ * hiddenLoss is the MSE of the Khelo line on the hidden dataset, or
+ * null when it has not been computed; only checkFitHiddenDataset
+ * reads it.
+ */
 export interface ChallengeLabState {
   loss: number | null;
+  hiddenLoss?: number | null;
   accuracy?: number | null;
   stepCount: number;
 }
@@ -61,6 +74,40 @@ function checkLoss(
 }
 
 /**
+ * The hidden dataset check, Phase 2 Step 2.6. It reads only the hidden
+ * loss, never the visible loss, and it does not gate on the visible
+ * training step count, because the hidden fit is made with the slope
+ * and intercept sliders on a different line from the trained line.
+ */
+function checkHiddenLoss(
+  challenge: Challenge,
+  labState: ChallengeLabState,
+): ChallengeCheckResult {
+  const hiddenLoss = labState.hiddenLoss;
+  if (
+    hiddenLoss === undefined ||
+    hiddenLoss === null ||
+    Number.isNaN(hiddenLoss)
+  ) {
+    return {
+      passed: false,
+      message:
+        "No hidden loss yet. Move the slope and intercept sliders to fit the hidden dataset, then try again.",
+    };
+  }
+  if (hiddenLoss < challenge.target) {
+    return {
+      passed: true,
+      message: `Passed. Current loss ${hiddenLoss.toFixed(4)} is below the target ${challenge.target} on the hidden dataset.`,
+    };
+  }
+  return {
+    passed: false,
+    message: `Not yet. Current loss ${hiddenLoss.toFixed(4)} is above the target ${challenge.target} on the hidden dataset. Keep fitting the line.`,
+  };
+}
+
+/**
  * Run the named checker for one challenge against live lab state.
  * Always returns a result, never throws for a known checker name.
  */
@@ -72,7 +119,7 @@ export function runChallengeCheck(
     case "checkLossBelowTarget":
       return checkLoss(challenge, labState, "");
     case "checkFitHiddenDataset":
-      return checkLoss(challenge, labState, "on the hidden dataset");
+      return checkHiddenLoss(challenge, labState);
     case "checkAccuracyAboveTarget":
     case "checkPredictionCorrect":
       return { passed: false, message: NOT_AVAILABLE_MESSAGE };
@@ -90,7 +137,7 @@ export function challengeSolution(challenge: Challenge): string {
     case "checkLossBelowTarget":
       return `To reach ${challenge.targetLabel}, train in small steps with a learning rate near 0.01 and watch the loss fall below ${challenge.target}. A smaller learning rate falls more slowly but is less likely to overshoot.`;
     case "checkFitHiddenDataset":
-      return `To reach ${challenge.targetLabel}, fit the line to the hidden points first with the slope and intercept, then train in small steps until the loss on the hidden dataset falls below ${challenge.target}.`;
+      return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
     case "checkAccuracyAboveTarget":
     case "checkPredictionCorrect":
       return "This challenge opens with a later model, so there is no solution to show yet.";

@@ -47,6 +47,7 @@ import type { ModelId } from "@/lib/models/types";
 import { getModelProgress, readProgress } from "@/lib/progress/progress";
 
 import { StepNav } from "./StepNav";
+import { Logo } from "@/components/Logo";
 
 export interface LabShellProps {
   modelId: ModelId;
@@ -169,9 +170,14 @@ export function LabShell({
   return (
     <MotionConfig reducedMotion="user">
       <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
-      <Link href="/" className="text-sm font-medium text-muted hover:text-foreground">
-        {"< Back to model map"}
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/" aria-label="SeekhoML">
+          <Logo size={28} />
+        </Link>
+        <Link href="/" className="text-sm font-medium text-muted hover:text-foreground">
+          {"< Back to model map"}
+        </Link>
+      </div>
       <motion.header
         className="mt-6"
         initial={{ opacity: 0, y: 8 }}

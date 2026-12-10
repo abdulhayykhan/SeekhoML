@@ -19,6 +19,7 @@ import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
 import { FAQS, FEATURES, HERO_FACTS, HOW_IT_WORKS } from "@/lib/home/landing";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
 import { labStepHref } from "@/lib/lab/navigation";
+import { Logo } from "@/components/Logo";
 import {
   findContinueTarget,
   getModelProgress,
@@ -81,8 +82,8 @@ export default function Home() {
         className="sticky top-0 z-10 border-b-2 border-border bg-background/95 shadow-[4px_4px_0_0_#000000] backdrop-blur"
       >
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4">
-          <Link href="/" className="text-lg font-bold tracking-tight">
-            SeekhoML
+          <Link href="/" aria-label="SeekhoML">
+            <Logo size={32} />
           </Link>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
             {NAV_LINKS.map((link) => (

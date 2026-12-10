@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   title: "SeekhoML",
   description:
     "Learn core machine learning by seeing it, playing with it, and training it yourself.",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/apple-icon.svg",
+  },
 };
 
 // Phone width rendering, Phase 1 Step 1.6: the page lays out at the

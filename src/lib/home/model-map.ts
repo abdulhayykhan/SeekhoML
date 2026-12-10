@@ -2,8 +2,9 @@
  * Home page model map data, Phase 1 Step 1.1.
  *
  * The five MVP models in map order, plus the four foundations mini-labs.
- * Only Linear Regression is marked available. No entry here links to a
- * lab page, because no lab route exists yet. That is built in Step 1.2.
+ * Only Linear Regression is marked available, and only it links to a lab
+ * page, at /models/linear. The other models stay Coming soon until their
+ * labs are built.
  */
 
 import type { ModelId } from "../models/types";

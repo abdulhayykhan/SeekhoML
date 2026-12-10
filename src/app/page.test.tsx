@@ -98,12 +98,12 @@ describe("SeekhoML home page", () => {
     }
   });
 
-  it("shows a start action and no continue card when no progress exists", () => {
+  it("shows a start action linking to the Linear Regression lab when no progress exists", () => {
     render(<Home />);
 
     expect(
       screen.getByRole("link", { name: /Start with Linear Regression/i }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("href", "/models/linear");
     expect(
       screen.queryByText("Continue where you left off"),
     ).not.toBeInTheDocument();
@@ -124,7 +124,7 @@ describe("SeekhoML home page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Continue Linear Regression/i }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute("href", "/models/linear?step=samjho");
     expect(screen.getByText(/Next up: Samjho/)).toBeInTheDocument();
     expect(screen.getByText(/2 of 5 steps/)).toBeInTheDocument();
     expect(screen.getAllByText("0 of 5 steps")).toHaveLength(4);
@@ -147,20 +147,39 @@ describe("SeekhoML home page", () => {
     ).toBeInTheDocument();
   });
 
-  it("marks only Linear Regression available and the rest Coming soon, with no lab links", () => {
+  it("links only the Linear Regression card to its lab, and the rest stay Coming soon", () => {
     render(<Home />);
 
     expect(screen.getByText("Available")).toBeInTheDocument();
     expect(screen.getAllByText("Coming soon")).toHaveLength(8);
-    const links = screen.getAllByRole("link");
-    for (const link of links) {
-      expect(link.getAttribute("href") ?? "").not.toMatch(/^\/lab/);
-    }
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })
       .closest("article");
     expect(linearCard).not.toBeNull();
     expect(within(linearCard as HTMLElement).queryByText("Coming soon")).toBeNull();
+    const openLab = within(linearCard as HTMLElement).getByRole("link", {
+      name: "Open lab",
+    });
+    expect(openLab).toHaveAttribute("href", "/models/linear");
+    for (const title of [
+      "Logistic Regression",
+      "Decision Tree",
+      "K-Nearest Neighbours",
+      "K-Means",
+    ]) {
+      const card = screen
+        .getByRole("heading", { name: title })
+        .closest("article");
+      expect(within(card as HTMLElement).queryByRole("link")).toBeNull();
+    }
+    const labLinks = screen
+      .getAllByRole("link")
+      .filter((link) =>
+        (link.getAttribute("href") ?? "").startsWith("/models/"),
+      );
+    expect(labLinks).toHaveLength(2);
+    expect(labLinks[0]).toHaveAttribute("href", "/models/linear");
+    expect(labLinks[1]).toHaveAttribute("href", "/models/linear");
   });
 
   it("marks completed steps on a model card", async () => {

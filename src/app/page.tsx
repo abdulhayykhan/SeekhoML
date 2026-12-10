@@ -5,15 +5,17 @@
  *
  * A model map of the five MVP models, a foundations section with four
  * short mini-labs, progress per model read from localStorage, and a
- * continue or start action at the top. No card links to a lab page,
- * because no lab route exists yet. The start and continue actions
- * anchor to the Linear Regression card in the map below.
+ * continue or start action at the top. The Linear Regression card links
+ * to its lab at /models/linear, and the start and continue actions link
+ * there too, with the continue action opening the next incomplete step.
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
+import Link from "next/link";
 
 import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
+import { labStepHref } from "@/lib/lab/navigation";
 import {
   findContinueTarget,
   getModelProgress,
@@ -66,26 +68,26 @@ export default function Home() {
               {`${continueModel.title} - Next up: ${STEP_ACCENTS[continueTarget.nextStep].label}`}
             </p>
           </div>
-          <a
-            href={`#model-${continueModel.id}`}
+          <Link
+            href={labStepHref(continueModel.id, continueTarget.nextStep)}
             className="lab-btn lab-btn-primary shrink-0"
             style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
           >
             Continue {continueModel.title}
-          </a>
+          </Link>
         </section>
       ) : (
         <section
           aria-label="Start learning"
           className="mt-10 flex flex-col items-center gap-4 text-center"
         >
-          <a
-            href="#model-linear"
+          <Link
+            href="/models/linear"
             className="lab-btn lab-btn-primary"
             style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
           >
             Start with Linear Regression
-          </a>
+          </Link>
           <p className="text-sm text-muted">
             No progress yet. Your first lab is Linear Regression.
           </p>
@@ -191,9 +193,12 @@ export default function Home() {
                     </span>
                   )}
                   {model.available ? (
-                    <span className="text-sm text-muted">
-                      First in the map
-                    </span>
+                    <Link
+                      href={`/models/${model.id}`}
+                      className="lab-btn lab-btn-primary"
+                    >
+                      Open lab
+                    </Link>
                   ) : (
                     <button
                       type="button"

@@ -46,4 +46,14 @@ describe("LossChart", () => {
     expect(screen.getByTestId("loss-line")).toBeInTheDocument();
     expect(screen.getByText(/Best loss: 2.5/)).toBeInTheDocument();
   });
+
+  it("scales to a narrow screen through its viewBox instead of a fixed width", () => {
+    render(<LossChart lossHistory={[4, 2, 1]} currentStep={3} />);
+
+    const chart = screen.getByRole("img", {
+      name: /Loss chart with 3 training steps/,
+    });
+    expect(chart.getAttribute("viewBox")).toBe("0 0 560 240");
+    expect(chart.getAttribute("class")).toContain("max-w-full");
+  });
 });

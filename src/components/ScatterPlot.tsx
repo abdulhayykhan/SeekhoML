@@ -9,9 +9,18 @@
  * onPointMove with the new coordinates, pressing empty space calls
  * onPointAdd. The plot never crashes when the canvas context is
  * unavailable, which is the case in the jsdom test environment.
+ *
+ * Responsive, Phase 1 Step 1.6: the plot measures its container with a
+ * ResizeObserver and shrinks to fit a phone width, keeping its aspect
+ * ratio. Pointer coordinates are scaled from the rendered size back to
+ * the plot size, so a drag on a narrow screen lands on the same data
+ * point it would land on at full width, and the touch hit radius stays
+ * 16 rendered pixels. A cancelled touch resets the drag instead of
+ * adding a point on release, and the pointer is captured on press so a
+ * touch drag keeps tracking when the finger moves fast.
  */
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import { axisBottom, axisLeft } from "d3-axis";
 import { select } from "d3-selection";
@@ -68,8 +77,43 @@ export function ScatterPlot({
     pendingAdd: ScatterPoint | null;
   }>({ index: null, moved: false, pendingAdd: null });
 
-  const innerWidth = width - MARGIN.left - MARGIN.right;
-  const innerHeight = height - MARGIN.top - MARGIN.bottom;
+  // The width the container actually has, measured after mount. Null
+  // before the first measurement, and in environments without a
+  // ResizeObserver, so the plot falls back to its full width there.
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return undefined;
+    }
+    if (container.clientWidth > 0) {
+      setMeasuredWidth(container.clientWidth);
+    }
+    if (typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new ResizeObserver((entries) => {
+      const entryWidth = entries[0]?.contentRect.width;
+      if (typeof entryWidth === "number" && entryWidth > 0) {
+        setMeasuredWidth(entryWidth);
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  // Shrink to the measured width on a narrow screen, keeping the aspect
+  // ratio, but never grow past the requested width.
+  const effectiveWidth =
+    measuredWidth === null ? width : Math.min(width, measuredWidth);
+  const effectiveHeight = Math.max(
+    1,
+    Math.round((height * effectiveWidth) / width),
+  );
+
+  const innerWidth = effectiveWidth - MARGIN.left - MARGIN.right;
+  const innerHeight = effectiveHeight - MARGIN.top - MARGIN.bottom;
 
   const xScale = useMemo(
     () =>
@@ -104,7 +148,7 @@ export function ScatterPlot({
     if (!context) {
       return;
     }
-    context.clearRect(0, 0, width, height);
+    context.clearRect(0, 0, effectiveWidth, effectiveHeight);
     for (const point of points) {
       const px = xScale(point.x);
       const py = yScale(point.y);
@@ -116,7 +160,7 @@ export function ScatterPlot({
       context.strokeStyle = "#ffffff";
       context.stroke();
     }
-  }, [points, xScale, yScale, width, height]);
+  }, [points, xScale, yScale, effectiveWidth, effectiveHeight]);
 
   const linePath = useMemo(() => {
     if (!line) {
@@ -134,19 +178,49 @@ export function ScatterPlot({
     return generator(samples) ?? null;
   }, [line, xDomain, xScale, yScale]);
 
+  /**
+   * How many plot pixels one rendered pixel covers, per axis. One when
+   * the plot renders at its own size, more than one when the browser
+   * shows it smaller than the plot size, so a touch at a rendered
+   * position maps back to the right data point.
+   */
+  function renderScale(): { x: number; y: number } {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      return { x: 1, y: 1 };
+    }
+    return {
+      x: effectiveWidth / rect.width,
+      y: effectiveHeight / rect.height,
+    };
+  }
+
   function toData(clientX: number, clientY: number): ScatterPoint {
     const rect = containerRef.current?.getBoundingClientRect();
     const left = rect && rect.width > 0 ? rect.left : 0;
     const top = rect && rect.height > 0 ? rect.top : 0;
+    const scale = renderScale();
     return {
-      x: clamp(xScale.invert(clientX - left), xDomain[0], xDomain[1]),
-      y: clamp(yScale.invert(clientY - top), yDomain[0], yDomain[1]),
+      x: clamp(
+        xScale.invert((clientX - left) * scale.x),
+        xDomain[0],
+        xDomain[1],
+      ),
+      y: clamp(
+        yScale.invert((clientY - top) * scale.y),
+        yDomain[0],
+        yDomain[1],
+      ),
     };
   }
 
   function nearestPointIndex(point: ScatterPoint): number | null {
+    // Keep the touch target at 16 rendered pixels even when the plot is
+    // shown smaller than its own size.
+    const scale = renderScale();
+    const hitRadius = HIT_RADIUS_PX / Math.min(scale.x, scale.y);
     let best: number | null = null;
-    let bestDistance = HIT_RADIUS_PX;
+    let bestDistance = hitRadius;
     points.forEach((candidate, index) => {
       const dx = xScale(candidate.x) - xScale(point.x);
       const dy = yScale(candidate.y) - yScale(point.y);
@@ -166,6 +240,14 @@ export function ScatterPlot({
       dragRef.current = { index, moved: false, pendingAdd: null };
     } else {
       dragRef.current = { index: null, moved: false, pendingAdd: point };
+    }
+    // Keep the drag tracking on touch when the finger moves fast or
+    // leaves the plot area for a moment.
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is unavailable in some environments; dragging
+      // still works through the pointer move handler.
     }
   }
 
@@ -192,6 +274,12 @@ export function ScatterPlot({
     }
   }
 
+  function handlePointerCancel() {
+    // A cancelled touch, for example when the browser takes over the
+    // gesture, must not add a point or leave a drag behind.
+    dragRef.current = { index: null, moved: false, pendingAdd: null };
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -206,12 +294,18 @@ export function ScatterPlot({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        style={{ touchAction: "none", position: "relative", width, height }}
+        onPointerCancel={handlePointerCancel}
+        style={{
+          touchAction: "none",
+          position: "relative",
+          width: effectiveWidth,
+          height: effectiveHeight,
+        }}
         className="max-w-full overflow-hidden rounded-lg border border-border bg-surface"
       >
         <svg
-          width={width}
-          height={height}
+          width={effectiveWidth}
+          height={effectiveHeight}
           className="block max-w-full"
           style={{ color: CHART_COLORS.axis }}
           aria-hidden="true"
@@ -232,7 +326,7 @@ export function ScatterPlot({
           ) : null}
           <text
             x={MARGIN.left + innerWidth / 2}
-            y={height - 4}
+            y={effectiveHeight - 4}
             textAnchor="middle"
             fontSize={12}
             fill={CHART_COLORS.axis}
@@ -252,8 +346,8 @@ export function ScatterPlot({
         </svg>
         <canvas
           ref={canvasRef}
-          width={width}
-          height={height}
+          width={effectiveWidth}
+          height={effectiveHeight}
           aria-hidden="true"
           style={{ position: "absolute", inset: 0 }}
         />

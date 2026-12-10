@@ -17,6 +17,17 @@ const PERFECT_LINE: Dataset = [
   { x: [3], y: 7 },
 ];
 
+// The six points of the Linear Regression lab. Their least squares fit
+// has MSE 0.02184, so a challenge target below that can never pass.
+const LAB_POINTS: Dataset = [
+  { x: [0], y: 1 },
+  { x: [1], y: 2.8 },
+  { x: [2], y: 5.2 },
+  { x: [3], y: 6.9 },
+  { x: [4], y: 9.1 },
+  { x: [5], y: 10.8 },
+];
+
 describe("linear regression model module", () => {
   it("implements the shared model module interface", () => {
     const model: ModelModule<LinearRegressionParameters> = linearRegression;
@@ -119,5 +130,45 @@ describe("linear regression model module", () => {
     expect(content.samjho.formula.plain).toBe("y = m * x + c");
     expect(content.train.defaultLearningRate).toBe(0.01);
     expect(content.train.lossName).toBe("MSE");
+  });
+
+  it("reaches MSE below 0.05 within 100 steps at learning rate 0.01 on the lab points", () => {
+    let state = createLinearRegressionState();
+    for (let step = 0; step < 100; step += 1) {
+      state = linearRegression.trainStep(state, LAB_POINTS, {
+        learningRate: 0.01,
+      }).state;
+      if (linearRegression.loss(state, LAB_POINTS) < 0.05) {
+        break;
+      }
+    }
+    expect(linearRegression.loss(state, LAB_POINTS)).toBeLessThan(0.05);
+    expect(state.step).toBeLessThanOrEqual(100);
+  });
+
+  it("approaches a least squares floor below 0.05 on the lab points", () => {
+    let state = createLinearRegressionState();
+    for (let step = 0; step < 1000; step += 1) {
+      state = linearRegression.trainStep(state, LAB_POINTS, {
+        learningRate: 0.01,
+      }).state;
+    }
+    expect(linearRegression.loss(state, LAB_POINTS)).toBeLessThan(0.025);
+  });
+
+  it("sets the lab MSE challenge target to a reachable 0.05", () => {
+    const content = parseModelContent(linearContent);
+    const challenge = content.challenges.find(
+      (item) => item.id === "reach-mse-below-0-05",
+    );
+    expect(challenge).toBeDefined();
+    expect(challenge?.target).toBe(0.05);
+    let state = createLinearRegressionState();
+    for (let step = 0; step < (challenge?.maxSteps ?? 100); step += 1) {
+      state = linearRegression.trainStep(state, LAB_POINTS, {
+        learningRate: 0.01,
+      }).state;
+    }
+    expect(linearRegression.loss(state, LAB_POINTS)).toBeLessThan(0.05);
   });
 });

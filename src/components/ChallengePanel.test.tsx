@@ -6,11 +6,11 @@ import type { Challenge } from "@/lib/content/model-content";
 import type { ChallengeLabState } from "@/lib/challenges/challenge-checks";
 
 const LOSS_CHALLENGE: Challenge = {
-  id: "reach-mse-below-0-01",
-  title: "Reach MSE below 0.01",
-  description: "Train the line until its mean squared error falls below 0.01.",
+  id: "reach-mse-below-0-05",
+  title: "Reach MSE below 0.05",
+  description: "Train the line until its mean squared error falls below 0.05.",
   target: 0.01,
-  targetLabel: "MSE below 0.01",
+  targetLabel: "MSE below 0.05",
   maxSteps: 100,
   check: "checkLossBelowTarget",
   hint: "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
@@ -61,16 +61,16 @@ describe("ChallengePanel", () => {
   it("renders each challenge with title, description, target label, and a Check button", () => {
     renderPanel([LOSS_CHALLENGE, HIDDEN_CHALLENGE]);
 
-    expect(screen.getByText("Reach MSE below 0.01")).toBeInTheDocument();
+    expect(screen.getByText("Reach MSE below 0.05")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Train the line until its mean squared error falls below 0.01.",
+        "Train the line until its mean squared error falls below 0.05.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("MSE below 0.01")).toBeInTheDocument();
+    expect(screen.getByText("MSE below 0.05")).toBeInTheDocument();
     expect(screen.getByText("Fit the hidden dataset")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Check Fit the hidden dataset" }),
@@ -86,22 +86,22 @@ describe("ChallengePanel", () => {
     const { onChallengeComplete, onAttempt } = renderPanel();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
     );
 
     expect(screen.getByText("Passed")).toBeInTheDocument();
     expect(screen.getByText(/is below the target/)).toBeInTheDocument();
     expect(onAttempt).toHaveBeenCalledWith(
-      "reach-mse-below-0-01",
+      "reach-mse-below-0-05",
       true,
       expect.any(String),
     );
     expect(onChallengeComplete).toHaveBeenCalledWith(
-      "reach-mse-below-0-01",
+      "reach-mse-below-0-05",
       true,
     );
     expect(
-      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
     ).toBeDisabled();
   });
 
@@ -112,13 +112,13 @@ describe("ChallengePanel", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
     );
 
     expect(screen.getByText(/Not yet/)).toBeInTheDocument();
     expect(screen.queryByText("Passed")).not.toBeInTheDocument();
     expect(onAttempt).toHaveBeenCalledWith(
-      "reach-mse-below-0-01",
+      "reach-mse-below-0-05",
       false,
       expect.any(String),
     );
@@ -128,7 +128,7 @@ describe("ChallengePanel", () => {
   it("shows the hint after two failed attempts", () => {
     renderPanel([LOSS_CHALLENGE], { loss: 2.5, stepCount: 3 });
     const checkButton = screen.getByRole("button", {
-      name: "Check Reach MSE below 0.01",
+      name: "Check Reach MSE below 0.05",
     });
 
     fireEvent.click(checkButton);
@@ -185,14 +185,14 @@ describe("ChallengePanel", () => {
     renderPanel([LOSS_CHALLENGE], { loss: 2.5, stepCount: 3 });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Give up on Reach MSE below 0.01" }),
+      screen.getByRole("button", { name: "Give up on Reach MSE below 0.05" }),
     );
 
     expect(screen.getByText("Solution")).toBeInTheDocument();
-    expect(screen.getAllByText("MSE below 0.01").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("MSE below 0.05").length).toBeGreaterThan(0);
     expect(screen.getByText(/train in small steps/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Check Reach MSE below 0.01" }),
+      screen.queryByRole("button", { name: "Check Reach MSE below 0.05" }),
     ).not.toBeInTheDocument();
   });
 

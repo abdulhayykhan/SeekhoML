@@ -201,10 +201,10 @@ describe("spec validation failures", () => {
   it("fails the cross-check when a number in the spec is tampered with", () => {
     const content = parseModelContent(linearContent);
     const tamperedTarget = parseModelSpec(
-      readSpec("linear.md").replace("target 0.01,", "target 0.02,"),
+      readSpec("linear.md").replace("target 0.05,", "target 0.02,"),
     );
     expect(validateSpecAgainstContent(tamperedTarget, content)).toContain(
-      "challenges[0].target: spec says 0.02 but content says 0.01",
+      "challenges[0].target: spec says 0.02 but content says 0.05",
     );
     const tamperedRate = parseModelSpec(
       readSpec("linear.md").replace(

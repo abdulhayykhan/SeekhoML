@@ -76,7 +76,7 @@ describe("progress storage", () => {
         linear: {
           completedSteps: ["dekho", "khelo"],
           bestQuizScore: 80,
-          challengesPassed: ["reach-mse-below-0-01"],
+          challengesPassed: ["reach-mse-below-0-05"],
         },
       }),
     });
@@ -84,7 +84,7 @@ describe("progress storage", () => {
       linear: {
         completedSteps: ["dekho", "khelo"],
         bestQuizScore: 80,
-        challengesPassed: ["reach-mse-below-0-01"],
+        challengesPassed: ["reach-mse-below-0-05"],
       },
     });
   });
@@ -265,16 +265,16 @@ describe("progress writes", () => {
   });
 
   it("records a passed challenge once and marks the test step complete", () => {
-    const passed = recordChallengePassed({}, "linear", "reach-mse-below-0-01");
+    const passed = recordChallengePassed({}, "linear", "reach-mse-below-0-05");
     expect(passed.linear).toEqual({
       completedSteps: ["test"],
       bestQuizScore: null,
-      challengesPassed: ["reach-mse-below-0-01"],
+      challengesPassed: ["reach-mse-below-0-05"],
     });
     expect(
-      recordChallengePassed(passed, "linear", "reach-mse-below-0-01").linear
+      recordChallengePassed(passed, "linear", "reach-mse-below-0-05").linear
         ?.challengesPassed,
-    ).toEqual(["reach-mse-below-0-01"]);
+    ).toEqual(["reach-mse-below-0-05"]);
   });
 
   it("ignores an empty challenge id", () => {

@@ -7,11 +7,11 @@ import {
 import type { Challenge } from "@/lib/content/model-content";
 
 const LOSS_CHALLENGE: Challenge = {
-  id: "reach-mse-below-0-01",
-  title: "Reach MSE below 0.01",
-  description: "Train the line until its mean squared error falls below 0.01.",
-  target: 0.01,
-  targetLabel: "MSE below 0.01",
+  id: "reach-mse-below-0-05",
+  title: "Reach MSE below 0.05",
+  description: "Train the line until its mean squared error falls below 0.05.",
+  target: 0.05,
+  targetLabel: "MSE below 0.05",
   maxSteps: 100,
   check: "checkLossBelowTarget",
   hint: "Start with a learning rate of 0.01.",

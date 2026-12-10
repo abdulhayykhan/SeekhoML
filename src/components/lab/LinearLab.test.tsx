@@ -79,7 +79,7 @@ describe("LinearLab wiring, Step 1.3", () => {
     expect(
       screen.getByText("What does linear regression learn from the data?"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Reach MSE below 0.01")).toBeInTheDocument();
+    expect(screen.getByText("Reach MSE below 0.05")).toBeInTheDocument();
     expect(screen.getByText("Fit the hidden dataset")).toBeInTheDocument();
     expect(screen.getAllByText(/Current loss/).length).toBeGreaterThan(0);
   });

@@ -72,5 +72,5 @@ Points that lie exactly on y = 2x + 1 have MSE is 0.
 
 ## Challenges
 
-- `reach-mse-below-0-01`: **Reach MSE below 0.01**, target 0.01, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
+- `reach-mse-below-0-05`: **Reach MSE below 0.05**, target 0.05, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
 - `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Use the slope and intercept sliders first to get close, then train in small steps.

@@ -73,7 +73,13 @@ the five steps in the locked order with their accent colours.
 
 `src/components/lab/LinearLab.tsx` is the Linear Regression lab. It owns
 the draggable points, the slope and intercept, and the training state,
-and passes one panel per step to `LabShell`.
+and passes one panel per step to `LabShell`. Its Dekho panel is
+`src/components/lab/DekhoPlayer.tsx` (Phase 2 Step 2.2): an animated
+walkthrough driven by the Dekho stages in the content file, with the
+stage maths in `src/lib/lab/dekho.ts`. The first line is y = x, the
+best fit is the least squares line through the lab points, and the MSE
+shown is computed through the shared linear model module, so it can
+never disagree with the other steps.
 
 ## Shared lab components
 
@@ -83,6 +89,10 @@ by the lab panels:
 - `ScatterPlot.tsx`: draggable points, touch aware (pointer events with
   pointer capture, 16 rendered pixel touch hit radius, cancelled touch
   resets the drag), sized by `ResizeObserver`.
+- `src/components/lab/DekhoPlayer.tsx`: the Dekho animated walkthrough.
+  Play, Pause, Replay, Step forward, Step back, and a stage indicator.
+  The chart is a plain SVG with points, the line, and vertical error
+  lines; reduced motion disables autoplay and steps manually.
 - `LossChart.tsx`: the live loss curve from the training loss history.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.

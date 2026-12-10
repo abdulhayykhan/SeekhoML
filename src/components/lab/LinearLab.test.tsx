@@ -97,12 +97,18 @@ describe("LinearLab wiring, Step 1.3", () => {
     expect(screen.getByRole("button", { name: "Next question" })).toBeInTheDocument();
   });
 
-  it("keeps the Dekho stage list with the Phase 2 animation note", () => {
+  it("shows the animated Dekho player with the first stage", () => {
     render(<LinearLab initialStep={"dekho" as StepId} />);
 
     expect(screen.getByText("Watch a line learn to fit")).toBeInTheDocument();
     expect(screen.getByText("The points")).toBeInTheDocument();
-    expect(screen.getByText(/arrives in Phase 2/)).toBeInTheDocument();
+    expect(screen.getByTestId("dekho-chart")).toBeInTheDocument();
+    expect(screen.getAllByTestId("dekho-point")).toHaveLength(6);
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Step forward" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/arrives in Phase 2/)).not.toBeInTheDocument();
   });
 });
 

@@ -1,0 +1,423 @@
+"use client";
+
+/**
+ * DekhoPlayer, Phase 2 Step 2.2.
+ *
+ * The animated Dekho walkthrough for a model lab. It is driven entirely
+ * by the Dekho stages from the model content file: stage titles,
+ * descriptions, and durations all come from props, never from hardcoded
+ * strings in this component. The chart is a plain SVG so the points, the
+ * line, and the vertical error lines are all in the document and easy
+ * to check, on a phone width as well as on desktop.
+ *
+ * Playback: Play advances one second at a time through each stage for
+ * its content duration. In the last stage the line moves in ten small
+ * steps from the first line toward the best fit, and the error lines
+ * get shorter as the mean squared error falls. Step forward and Step
+ * back move one stage at a time, and inside the last stage they move
+ * one shrink step at a time. Replay returns to the first stage.
+ *
+ * Reduced motion: when the user prefers reduced motion, Play is
+ * disabled, nothing advances on its own, and the learner steps through
+ * the stages manually with the same controls.
+ */
+
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
+import { Button } from "@/components/ui/Button";
+import type { DekhoStage } from "@/lib/content/model-content";
+import { STEP_ACCENTS } from "@/lib/design-tokens";
+import {
+  SHRINK_STEPS,
+  dekhoVisualState,
+  type DekhoPoint,
+} from "@/lib/lab/dekho";
+
+export interface DekhoPlayerProps {
+  title: string;
+  stages: DekhoStage[];
+  points: DekhoPoint[];
+  xDomain?: [number, number];
+  yDomain?: [number, number];
+}
+
+const PLOT_WIDTH = 560;
+const PLOT_HEIGHT = 360;
+const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
+const TICK_MS = 1000;
+
+interface PlaybackProgress {
+  stageIndex: number;
+  shrinkStep: number;
+  secondsInStage: number;
+}
+
+const INITIAL_PROGRESS: PlaybackProgress = {
+  stageIndex: 0,
+  shrinkStep: 0,
+  secondsInStage: 0,
+};
+
+/**
+ * One second of playback from a progress value. Functional updates
+ * chain correctly even when several timer ticks fire before React
+ * re-renders, which a ref mirror would not.
+ */
+function advanceProgress(
+  previous: PlaybackProgress,
+  stages: DekhoStage[],
+): PlaybackProgress {
+  const stage = stages[previous.stageIndex];
+  if (!stage) {
+    return previous;
+  }
+  if (stage.id === "errors-shrink") {
+    if (previous.shrinkStep < SHRINK_STEPS) {
+      return { ...previous, shrinkStep: previous.shrinkStep + 1 };
+    }
+    return previous;
+  }
+  if (previous.secondsInStage + 1 >= stage.durationSeconds) {
+    if (previous.stageIndex < stages.length - 1) {
+      return { stageIndex: previous.stageIndex + 1, shrinkStep: 0, secondsInStage: 0 };
+    }
+    return previous;
+  }
+  return { ...previous, secondsInStage: previous.secondsInStage + 1 };
+}
+
+function progressAtEnd(
+  progress: PlaybackProgress,
+  stages: DekhoStage[],
+): boolean {
+  const stage = stages[progress.stageIndex];
+  if (!stage) {
+    return true;
+  }
+  if (progress.stageIndex < stages.length - 1) {
+    return false;
+  }
+  if (stage.id === "errors-shrink") {
+    return progress.shrinkStep >= SHRINK_STEPS;
+  }
+  return true;
+}
+
+function formatLine(slope: number, intercept: number): string {
+  const slopeText = `${slope.toFixed(2)}x`;
+  const interceptText =
+    intercept < 0
+      ? ` - ${Math.abs(intercept).toFixed(2)}`
+      : ` + ${intercept.toFixed(2)}`;
+  return `y = ${slopeText}${interceptText}`;
+}
+
+export function DekhoPlayer({
+  title,
+  stages,
+  points,
+  xDomain = [0, 6],
+  yDomain = [0, 12],
+}: DekhoPlayerProps) {
+  const framerReducedMotion = useReducedMotion();
+  const [mediaReducedMotion, setMediaReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const reducedMotion =
+    framerReducedMotion === true || mediaReducedMotion;
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMediaReducedMotion(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+
+  const [progress, setProgress] = useState<PlaybackProgress>(
+    INITIAL_PROGRESS,
+  );
+  const [playing, setPlaying] = useState(false);
+  const { stageIndex, shrinkStep } = progress;
+
+  // Playing only counts while there is somewhere to go: reduced motion
+  // and the end of the walkthrough both stop the timer without any
+  // state update inside an effect.
+  const atEnd = progressAtEnd(progress, stages);
+  const effectivePlaying = playing && !reducedMotion && !atEnd;
+
+  useEffect(() => {
+    if (!effectivePlaying) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setProgress((previous) => advanceProgress(previous, stages));
+    }, TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [effectivePlaying, stages]);
+
+  const stage = stages[stageIndex];
+  if (!stage) {
+    return null;
+  }
+  const isAtEnd = atEnd;
+  const visual = dekhoVisualState(
+    points,
+    stage.id,
+    shrinkStep / SHRINK_STEPS,
+  );
+
+  function goToStage(index: number): void {
+    setProgress({ stageIndex: index, shrinkStep: 0, secondsInStage: 0 });
+  }
+
+  function stepForward(): void {
+    if (stage.id === "errors-shrink" && shrinkStep < SHRINK_STEPS) {
+      setProgress((previous) => ({
+        ...previous,
+        shrinkStep: previous.shrinkStep + 1,
+      }));
+      return;
+    }
+    if (stageIndex < stages.length - 1) {
+      goToStage(stageIndex + 1);
+    }
+  }
+
+  function stepBack(): void {
+    if (stage.id === "errors-shrink" && shrinkStep > 0) {
+      setProgress((previous) => ({
+        ...previous,
+        shrinkStep: previous.shrinkStep - 1,
+      }));
+      return;
+    }
+    if (stageIndex > 0) {
+      goToStage(stageIndex - 1);
+    }
+  }
+
+  function handleReplay(): void {
+    goToStage(0);
+    setPlaying(!reducedMotion);
+  }
+
+  function handlePlay(): void {
+    if (isAtEnd) {
+      goToStage(0);
+    }
+    setPlaying(true);
+  }
+
+  const innerWidth = PLOT_WIDTH - MARGIN.left - MARGIN.right;
+  const innerHeight = PLOT_HEIGHT - MARGIN.top - MARGIN.bottom;
+  function xToPx(x: number): number {
+    return (
+      MARGIN.left + ((x - xDomain[0]) / (xDomain[1] - xDomain[0])) * innerWidth
+    );
+  }
+  function yToPx(y: number): number {
+    return (
+      MARGIN.top +
+      innerHeight -
+      ((y - yDomain[0]) / (yDomain[1] - yDomain[0])) * innerHeight
+    );
+  }
+
+  const linePath =
+    visual.showLine && visual.line
+      ? `M ${xToPx(xDomain[0])} ${yToPx(visual.line.slope * xDomain[0] + visual.line.intercept)} ` +
+        `L ${xToPx(xDomain[1])} ${yToPx(visual.line.slope * xDomain[1] + visual.line.intercept)}`
+      : null;
+  const errorLine = visual.showErrors ? visual.line : null;
+
+  return (
+    <div>
+      <h2 className="text-xl font-semibold">{title}</h2>
+
+      <div
+        data-testid="dekho-chart"
+        role="img"
+        aria-label={`${title}, stage ${stageIndex + 1} of ${stages.length}: ${stage.title}`}
+        className="mt-4 w-full max-w-full overflow-hidden rounded-lg border border-border bg-surface"
+      >
+        <svg
+          viewBox={`0 0 ${PLOT_WIDTH} ${PLOT_HEIGHT}`}
+          width={PLOT_WIDTH}
+          height={PLOT_HEIGHT}
+          className="block h-auto w-full max-w-full"
+          aria-hidden="true"
+        >
+          {errorLine
+            ? points.map((point) => (
+                <motion.line
+                  key={`error-${point.x}-${point.y}`}
+                  data-testid="dekho-error-line"
+                  x1={xToPx(point.x)}
+                  y1={yToPx(point.y)}
+                  x2={xToPx(point.x)}
+                  y2={yToPx(
+                    errorLine.slope * point.x + errorLine.intercept,
+                  )}
+                  stroke="#fb7185"
+                  strokeWidth={2}
+                  strokeDasharray="4 3"
+                  initial={reducedMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.3 }}
+                />
+              ))
+            : null}
+          {linePath ? (
+            <motion.path
+              key={`line-${stage.id}-${shrinkStep}`}
+              data-testid="dekho-line"
+              d={linePath}
+              fill="none"
+              stroke={STEP_ACCENTS.dekho.color}
+              strokeWidth={3}
+              initial={reducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: reducedMotion ? 0 : 0.4 }}
+            />
+          ) : null}
+          {visual.showPoints
+            ? points.map((point, index) => (
+                <motion.circle
+                  key={`point-${point.x}-${point.y}`}
+                  data-testid="dekho-point"
+                  cx={xToPx(point.x)}
+                  cy={yToPx(point.y)}
+                  r={7}
+                  fill={STEP_ACCENTS.dekho.color}
+                  stroke="#ffffff"
+                  strokeWidth={2}
+                  initial={
+                    reducedMotion ? false : { opacity: 0, scale: 0 }
+                  }
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{
+                    duration: reducedMotion ? 0 : 0.3,
+                    delay: reducedMotion ? 0 : index * 0.12,
+                  }}
+                />
+              ))
+            : null}
+          <text
+            x={MARGIN.left + innerWidth / 2}
+            y={PLOT_HEIGHT - 4}
+            textAnchor="middle"
+            fontSize={12}
+            fill="#64748b"
+          >
+            x
+          </text>
+          <text
+            x={12}
+            y={MARGIN.top + innerHeight / 2}
+            textAnchor="middle"
+            fontSize={12}
+            fill="#64748b"
+            transform={`rotate(-90 12 ${MARGIN.top + innerHeight / 2})`}
+          >
+            y
+          </text>
+        </svg>
+      </div>
+
+      <h3 className="mt-4 text-lg font-semibold">{stage.title}</h3>
+      <p className="mt-1 text-base leading-7 text-muted">
+        {stage.description}
+      </p>
+      <p
+        data-testid="dekho-mse"
+        className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
+      >
+        {visual.mse === null
+          ? "Current MSE: No line yet"
+          : `Current MSE: ${visual.mse.toFixed(2)}` +
+            (visual.line
+              ? `, line ${formatLine(visual.line.slope, visual.line.intercept)}`
+              : "")}
+      </p>
+
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button
+          variant="primary"
+          accent="dekho"
+          disabled={reducedMotion || effectivePlaying}
+          onClick={handlePlay}
+        >
+          Play
+        </Button>
+        <Button
+          variant="secondary"
+          accent="dekho"
+          disabled={!effectivePlaying}
+          onClick={() => setPlaying(false)}
+        >
+          Pause
+        </Button>
+        <Button variant="secondary" accent="dekho" onClick={handleReplay}>
+          Replay
+        </Button>
+        <Button
+          variant="secondary"
+          accent="dekho"
+          disabled={stageIndex === 0 && shrinkStep === 0}
+          onClick={stepBack}
+        >
+          Step back
+        </Button>
+        <Button
+          variant="secondary"
+          accent="dekho"
+          disabled={isAtEnd}
+          onClick={stepForward}
+        >
+          Step forward
+        </Button>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Dekho stages"
+        className="mt-4 flex flex-wrap items-center gap-2"
+      >
+        {stages.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-label={`Go to stage ${index + 1}: ${item.title}`}
+            aria-current={index === stageIndex}
+            onClick={() => goToStage(index)}
+            className={`flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 px-3 py-2 text-sm font-semibold ${
+              index === stageIndex
+                ? "border-black bg-[#2dd4bf] text-[#0a0f1e]"
+                : "border-border bg-surface-raised text-foreground"
+            }`}
+          >
+            {index + 1}
+          </button>
+        ))}
+        <span className="ml-1 text-sm text-muted">
+          {`Stage ${stageIndex + 1} of ${stages.length}`}
+        </span>
+      </div>
+
+      {reducedMotion ? (
+        <p className="mt-3 text-sm leading-6 text-muted">
+          Reduced motion is on, so the walkthrough does not play by itself.
+          Use Step forward and Step back to move through the stages.
+        </p>
+      ) : null}
+    </div>
+  );
+}

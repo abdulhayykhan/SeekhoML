@@ -5,7 +5,8 @@
  *
  * Client component that owns the shared local state for the lab: the
  * draggable points, the slope and intercept, and the training state.
- * Khelo uses the shared ScatterPlot, Samjho uses FormulaPanel with live
+ * Dekho uses DekhoPlayer, Phase 2 Step 2.2, Khelo uses the shared
+ * ScatterPlot, Samjho uses FormulaPanel with live
  * values, and Train uses TrainControls plus LossChart driven by the
  * existing linear model module. This is dummy and local state only: the
  * full Linear Regression lab is Phase 2, and QuizEngine and
@@ -21,6 +22,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
+import { DekhoPlayer } from "./DekhoPlayer";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
@@ -182,23 +184,11 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
 
   const steps: Record<StepId, ReactNode> = {
     dekho: (
-      <div>
-        <h2 className="text-xl font-semibold">{content.dekho.title}</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-7 text-muted">
-          {content.dekho.stages.map((stage) => (
-            <li key={stage.id}>
-              <span className="font-semibold text-foreground">
-                {stage.title}
-              </span>
-              {` - ${stage.description}`}
-            </li>
-          ))}
-        </ol>
-        <p className="mt-5 rounded-lg border border-border bg-surface-raised px-4 py-3 text-sm leading-6 text-muted">
-          The animated walkthrough of these stages arrives in Phase 2, when
-          Framer Motion brings each stage to life.
-        </p>
-      </div>
+      <DekhoPlayer
+        title={content.dekho.title}
+        stages={content.dekho.stages}
+        points={INITIAL_POINTS}
+      />
     ),
     khelo: (
       <div>

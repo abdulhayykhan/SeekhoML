@@ -22,7 +22,10 @@ Live site: https://seekhoml.vercel.app/
   its audited spec. Step 2.1 done: the spec is checked against the model
   module with real arithmetic, and the hidden dataset is defined
   (points (0, 1), (1, 2), (2, 3), (3, 4) on y = x + 1, MSE below 0.05
-  in 40 steps at learning rate 0.01, inside the 50 step limit).
+  in 40 steps at learning rate 0.01, inside the 50 step limit). Step 2.2
+  done: the Dekho panel is an animated player driven by the content
+  stages, with Play, Pause, Replay, Step forward, Step back, a stage
+  indicator, live MSE, and reduced motion support.
 
 ## The five steps
 
@@ -133,6 +136,7 @@ SeekhoML
     │   ├── lab/
     │   │   ├── LabShell.tsx     # Reusable five-step shell
     │   │   ├── StepNav.tsx
+    │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
     │   │   └── LinearLab.tsx    # Linear Regression lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
@@ -146,6 +150,7 @@ SeekhoML
         │   ├── model-map.ts     # Five MVP models, four foundations
         │   └── landing.ts       # Home page sections, FAQ
         ├── lab/navigation.ts    # Step parsing and reachability
+        ├── lab/dekho.ts         # Dekho stage maths and line fit
         ├── progress/progress.ts # localStorage progress
         └── challenges/challenge-checks.ts
 ```
@@ -186,7 +191,14 @@ The reference lab, at `/models/linear`:
   (5, 10.8). The model is `y = mx + c`, trained by full-batch gradient
   descent on mean squared error (MSE), starting at m = 0, c = 0, with
   default learning rate 0.01 and range 0.001 to 1.
-- **Dekho:** 4 stages. **Khelo:** 4 controls: slope slider, intercept
+- **Dekho:** 4 stages in an animated player (`DekhoPlayer`, with the
+  stage maths in `src/lib/lab/dekho.ts`): the points appear, a first
+  line y = x (MSE 14.89) misses most of them, vertical error lines join
+  each point to the line, then the line moves in ten small steps to the
+  least squares fit (MSE 0.02) as the error lines get shorter. Controls
+  are Play, Pause, Replay, Step forward, Step back, and a stage
+  indicator. With reduced motion on, autoplay is off and the learner
+  steps through manually. **Khelo:** 4 controls: slope slider, intercept
   slider, outlier toggle, drag to add a point.
 - **Quiz:** 6 questions with four options each, in `QuizEngine`.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100

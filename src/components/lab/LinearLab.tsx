@@ -1,0 +1,321 @@
+"use client";
+
+/**
+ * Linear Regression lab panels, Phase 1 Step 1.3.
+ *
+ * Client component that owns the shared local state for the lab: the
+ * draggable points, the slope and intercept, and the training state.
+ * Khelo uses the shared ScatterPlot, Samjho uses FormulaPanel with live
+ * values, and Train uses TrainControls plus LossChart driven by the
+ * existing linear model module. This is dummy and local state only: the
+ * full Linear Regression lab is Phase 2, and QuizEngine and
+ * ChallengePanel are Step 1.4.
+ */
+
+import { useMemo, useState, type ReactNode } from "react";
+
+import { LabShell } from "./LabShell";
+import { FormulaPanel } from "@/components/FormulaPanel";
+import { LossChart } from "@/components/LossChart";
+import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
+import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
+import { Slider } from "@/components/ui/Slider";
+import { parseModelContent } from "@/lib/content/model-content";
+import type { StepId } from "@/lib/design-tokens";
+import {
+  createLinearRegressionState,
+  linearRegression,
+} from "@/lib/models/linear";
+import type { Dataset } from "@/lib/models/types";
+import type { ModelId } from "@/lib/models/types";
+
+import linearContentJson from "../../../content/models/linear.json";
+
+const INITIAL_POINTS: ScatterPoint[] = [
+  { x: 0, y: 1 },
+  { x: 1, y: 2.8 },
+  { x: 2, y: 5.2 },
+  { x: 3, y: 6.9 },
+  { x: 4, y: 9.1 },
+  { x: 5, y: 10.8 },
+];
+
+const OUTLIER_POINT: ScatterPoint = { x: 5.5, y: 2 };
+
+function meanSquaredError(
+  points: ScatterPoint[],
+  slope: number,
+  intercept: number,
+): number {
+  if (points.length === 0) {
+    return 0;
+  }
+  let total = 0;
+  for (const point of points) {
+    const error = point.y - (slope * point.x + intercept);
+    total += error * error;
+  }
+  return total / points.length;
+}
+
+function PlaceholderPanel({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <div className="mt-3 space-y-3 text-base leading-7 text-muted">
+        {children}
+      </div>
+      <p className="mt-5 rounded-lg border border-border bg-surface-raised px-4 py-3 text-sm leading-6 text-muted">
+        The interactive version of this step arrives in a later step. This
+        panel shows the real content for now, so the lab reads correctly
+        end to end.
+      </p>
+    </div>
+  );
+}
+
+export function LinearLab({ initialStep }: { initialStep: StepId }) {
+  const content = parseModelContent(linearContentJson);
+
+  const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
+  const [slope, setSlope] = useState(0);
+  const [intercept, setIntercept] = useState(0);
+  const [showOutlier, setShowOutlier] = useState(false);
+
+  const [trainState, setTrainState] = useState(() =>
+    createLinearRegressionState({ slope: 0, intercept: 0 }),
+  );
+  const [learningRate, setLearningRate] = useState(
+    content.train.defaultLearningRate,
+  );
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<TrainSpeed>(1);
+
+  const allPoints = useMemo(
+    () => (showOutlier ? [...points, OUTLIER_POINT] : points),
+    [points, showOutlier],
+  );
+  const mse = meanSquaredError(allPoints, slope, intercept);
+  const dataset: Dataset = useMemo(
+    () => allPoints.map((point) => ({ x: [point.x], y: point.y })),
+    [allPoints],
+  );
+
+  function movePoint(index: number, point: ScatterPoint) {
+    const rounded = {
+      x: Math.round(point.x * 100) / 100,
+      y: Math.round(point.y * 100) / 100,
+    };
+    if (showOutlier && index === points.length) {
+      return;
+    }
+    setPoints((previous) =>
+      previous.map((item, i) => (i === index ? rounded : item)),
+    );
+  }
+
+  function addPoint(point: ScatterPoint) {
+    setPoints((previous) => [
+      ...previous,
+      {
+        x: Math.round(point.x * 100) / 100,
+        y: Math.round(point.y * 100) / 100,
+      },
+    ]);
+  }
+
+  function trainOneStep() {
+    setTrainState((previous) =>
+      linearRegression.trainStep(previous, dataset, { learningRate }).state,
+    );
+  }
+
+  function resetTraining() {
+    setPlaying(false);
+    setTrainState(createLinearRegressionState({ slope: 0, intercept: 0 }));
+  }
+
+  const trainedLoss =
+    trainState.lossHistory.length > 0
+      ? trainState.lossHistory[trainState.lossHistory.length - 1]
+      : null;
+  const trainStatus =
+    trainState.step === 0
+      ? "No training yet. Press Step or Play to run the first training step."
+      : `Step ${trainState.step}, MSE ${trainedLoss?.toFixed(4)}. ` +
+        `Slope ${trainState.parameters.slope.toFixed(2)}, ` +
+        `intercept ${trainState.parameters.intercept.toFixed(2)}.`;
+
+  const steps: Record<StepId, ReactNode> = {
+    dekho: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.dekho.title}</h2>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-7 text-muted">
+          {content.dekho.stages.map((stage) => (
+            <li key={stage.id}>
+              <span className="font-semibold text-foreground">
+                {stage.title}
+              </span>
+              {` - ${stage.description}`}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-5 rounded-lg border border-border bg-surface-raised px-4 py-3 text-sm leading-6 text-muted">
+          The animated walkthrough of these stages arrives in Phase 2, when
+          Framer Motion brings each stage to life.
+        </p>
+      </div>
+    ),
+    khelo: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          Drag a point to move it, tap empty space to add a point, and move
+          the line with the sliders. Watch the MSE change as the line fits
+          better or worse.
+        </p>
+        <div className="mt-4">
+          <ScatterPlot
+            points={allPoints}
+            xDomain={[0, 6]}
+            yDomain={[0, 12]}
+            line={(x) => slope * x + intercept}
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Slider
+            label="Slope m"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={slope}
+            accent="khelo"
+            onChange={setSlope}
+          />
+          <Slider
+            label="Intercept c"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={intercept}
+            accent="khelo"
+            onChange={setIntercept}
+          />
+        </div>
+        <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
+          <input
+            type="checkbox"
+            checked={showOutlier}
+            onChange={(event) => setShowOutlier(event.target.checked)}
+            className="h-5 w-5 accent-[#818cf8]"
+          />
+          Add an outlier point
+        </label>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Current MSE: ${mse.toFixed(2)}`}
+        </p>
+      </div>
+    ),
+    samjho: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.samjho.sentences.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+        <div className="mt-5 space-y-4">
+          <FormulaPanel
+            latex={content.samjho.formula.latex}
+            plain={content.samjho.formula.plain}
+            liveValues={[
+              { key: "m", label: "Slope", value: slope },
+              { key: "c", label: "Intercept", value: intercept },
+            ]}
+          />
+          <FormulaPanel
+            latex={content.samjho.lossFormula.latex}
+            plain={content.samjho.lossFormula.plain}
+            liveValues={[
+              { key: "mse", label: "Mean squared error", value: mse },
+            ]}
+          />
+        </div>
+      </div>
+    ),
+    train: (
+      <div>
+        <h2 className="text-xl font-semibold">Train the line</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {`Training uses ${content.train.method} on ${content.train.lossName}, starting with a learning rate of ${content.train.defaultLearningRate}.`}
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.train.updateRules.map((rule) => (
+            <li key={rule.parameter}>
+              <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
+                {rule.plain}
+              </code>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">
+          <TrainControls
+            playing={playing}
+            speed={speed}
+            learningRate={learningRate}
+            learningRateMin={content.train.learningRateMin}
+            learningRateMax={content.train.learningRateMax}
+            learningRateStep={0.001}
+            onStep={trainOneStep}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onReset={resetTraining}
+            onSpeedChange={setSpeed}
+            onLearningRateChange={setLearningRate}
+          />
+        </div>
+        <div className="mt-5">
+          <LossChart
+            lossHistory={trainState.lossHistory}
+            currentStep={trainState.step}
+            status={trainStatus}
+          />
+        </div>
+      </div>
+    ),
+    test: (
+      <PlaceholderPanel title="Test what you learned">
+        <p>{`A quiz of ${content.quiz.length} questions, plus ${content.challenges.length} challenges:`}</p>
+        <ul className="list-disc space-y-1 pl-5">
+          {content.challenges.map((challenge) => (
+            <li key={challenge.id}>
+              <span className="font-semibold text-foreground">
+                {challenge.title}
+              </span>
+              {` - ${challenge.description}`}
+            </li>
+          ))}
+        </ul>
+      </PlaceholderPanel>
+    ),
+  };
+
+  return (
+    <LabShell
+      modelId={content.id as ModelId}
+      title={content.title}
+      tagline={content.tagline}
+      steps={steps}
+      initialStep={initialStep}
+    />
+  );
+}

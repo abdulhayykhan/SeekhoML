@@ -5,19 +5,146 @@ yourself.
 
 SeekhoML is a visually interactive learning platform for core ML models.
 Every model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
-Karo, Test Karo**, animated diagrams, sliders and drag-and-drop, live
-formulas, step-by-step training with live loss curves, and exam-style tests
+Karo, Test Karo**, with animated diagrams, sliders and drag-and-drop, live
+formulas, step-by-step training with a live loss curve, and exam-style tests
 with interactive challenges.
+
+Live site: https://seekhoml.vercel.app/
+
+## Status
+
+- **Phase 0: done.** Next.js app, design system, model interface, content
+  format, spec sheet template.
+- **Phase 1: done, gate passed.** Lab shell, home page model map, shared lab
+  components, quiz and challenges, progress saved in localStorage, responsive
+  and touch pass, logo and site icon. 220 tests in 23 files, all passing.
+- **Phase 2: in progress.** The next models after Linear Regression.
+
+## The five steps
+
+Every lab follows the same five steps, in this order, each with a locked
+accent colour:
+
+| Step | What the learner does | Accent |
+| ---- | --------------------- | ------ |
+| Dekho | Watch the model work on real points before touching anything | teal `#2dd4bf` |
+| Khelo | Move sliders and drag points to see how the model reacts | indigo `#818cf8` |
+| Samjho | Read the formula as it updates live with the model | violet `#a78bfa` |
+| Train Karo | Train step by step and watch the loss fall | amber `#fbbf24` |
+| Test Karo | Answer exam-style questions and finish interactive challenges | green `#4ade80` |
+
+Navigation is free backwards and to any step already visited, and forward
+only one step at a time through the Next Step button. The current step lives
+in the `?step=` search param, so the browser back button moves between
+visited steps and a lab link can open directly on a later step.
+
+## Models
+
+The MVP set is five models. Only Linear Regression has a lab so far. The
+other four show a Coming soon page at their lab URL until their labs are
+built.
+
+| Model | Lab |
+| ----- | --- |
+| Linear Regression | Live at `/models/linear` |
+| Logistic Regression | Coming soon |
+| Decision Tree | Coming soon |
+| K-Nearest Neighbours | Coming soon |
+| K-Means | Coming soon |
+
+The home page also lists four foundations mini-labs: Train / Test Split,
+Overfitting vs Underfitting, Bias and Variance, and How to Read a Loss Curve.
+
+## Home page
+
+The home page is a SaaS-style landing page: hero, how it works, features,
+model map with progress per model, foundations, why SeekhoML is different,
+a free to use note, FAQ, and footer. When a lab is partly done, the home
+page shows "Continue where you left off" with the next unfinished step.
+
+## Logo and site icon
+
+The logo is a neubrutalist rounded square on dark navy `#0a0f1e`, with five
+scatter dots in the five step accent colours rising from bottom left to top
+right, and a bold white regression line with an arrowhead. No text lives
+inside the mark, so it stays readable at small sizes. The wordmark reads
+Seekho in white with ML in teal.
+
+Files:
+
+- `src/app/icon.svg`: the site icon served at `/icon.svg`
+- `public/apple-icon.svg`: the Apple touch icon
+- `public/seekhoml-logo.svg`: the standalone logo file
+- `src/components/Logo.tsx`: the `Logo` component used in the home page
+  header and the lab shell
 
 ## Stack
 
-- **Framework:** Next.js 16 (App Router) + TypeScript + React 19
-- **Styling:** Tailwind CSS 4
-- **Visuals:** D3.js + Canvas, KaTeX, Framer Motion (from Phase 1 on)
+- **Framework:** Next.js 16.5.1 (App Router) + TypeScript + React 19.3.1
+- **Styling:** Tailwind CSS 4.3.3, dark lab theme on `#0a0f1e`
+- **Design:** Neubrutalism with a realistic glassmorphism effect and
+  animations (Framer Motion). Tokens live in `src/lib/design-tokens.ts` and
+  are mirrored as CSS variables in `src/app/globals.css`. The live theme
+  reference is at `/design-system`.
+- **Visuals:** D3.js + Canvas, KaTeX, Framer Motion
 - **ML:** Models written in plain TypeScript and run in the browser, no
   black-box libraries, no backend ML in V1
-- **Tests:** Vitest + Testing Library
+- **Tests:** Vitest 5.1.2 + Testing Library
 - **Deployment:** Vercel only (free tier). No custom build config needed.
+  Every push to `main` auto-deploys.
+
+## Project structure
+
+```text
+SeekhoML
+├── README.md
+├── AGENTS.md
+├── docs/
+│   ├── architecture.md
+│   └── contributing.md
+├── content/
+│   ├── models/linear.json      # Linear Regression content file
+│   └── specs/
+│       ├── TEMPLATE.md         # Blank spec sheet form
+│       ├── README.md           # Spec sheet rules
+│       └── linear.md           # Completed Linear Regression spec
+├── public/
+│   ├── apple-icon.svg
+│   └── seekhoml-logo.svg
+└── src/
+    ├── app/
+    │   ├── page.tsx             # Home page
+    │   ├── layout.tsx           # Root layout, metadata, viewport
+    │   ├── icon.svg             # Site icon
+    │   ├── design-system/page.tsx
+    │   └── models/[slug]/page.tsx   # Lab route, Coming soon for other slugs
+    ├── components/
+    │   ├── Logo.tsx
+    │   ├── ScatterPlot.tsx      # Draggable points, touch aware
+    │   ├── LossChart.tsx
+    │   ├── FormulaPanel.tsx
+    │   ├── TrainControls.tsx
+    │   ├── QuizEngine.tsx
+    │   ├── ChallengePanel.tsx
+    │   ├── lab/
+    │   │   ├── LabShell.tsx     # Reusable five-step shell
+    │   │   ├── StepNav.tsx
+    │   │   └── LinearLab.tsx    # Linear Regression lab panels
+    │   └── ui/                  # Button, Card, Slider
+    └── lib/
+        ├── design-tokens.ts     # Step accents, colours, glass, motion
+        ├── models/
+        │   ├── types.ts         # Shared ModelModule interface
+        │   └── linear.ts        # Linear Regression reference module
+        ├── content/model-content.ts   # Content format parser
+        ├── specs/model-spec.ts        # Spec parser and cross-check
+        ├── home/
+        │   ├── model-map.ts     # Five MVP models, four foundations
+        │   └── landing.ts       # Home page sections, FAQ
+        ├── lab/navigation.ts    # Step parsing and reachability
+        ├── progress/progress.ts # localStorage progress
+        └── challenges/challenge-checks.ts
+```
 
 ## Model interface and content format
 
@@ -44,7 +171,64 @@ Formula, Train controls, Quiz topics, and Challenges. Every section is
 required, and every number in a spec must match the model content file
 and the model module. The parser and cross-check live in
 `src/lib/specs/model-spec.ts`; Linear Regression (`content/specs/linear.md`)
-is the completed reference spec.
+is the completed reference spec. See `content/specs/README.md` for the
+spec rules.
+
+## Linear Regression lab
+
+The reference lab, at `/models/linear`:
+
+- **Data:** six points: (0, 1), (1, 2.8), (2, 5.2), (3, 6.9), (4, 9.1),
+  (5, 10.8). The model is `y = mx + c`, trained by full-batch gradient
+  descent on mean squared error (MSE), starting at m = 0, c = 0, with
+  default learning rate 0.01 and range 0.001 to 1.
+- **Dekho:** 4 stages. **Khelo:** 4 controls: slope slider, intercept
+  slider, outlier toggle, drag to add a point.
+- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
+  steps, learning rate 0.01) and `fit-hidden-dataset` (fit a hidden
+  dataset to MSE below 0.05, max 50 steps).
+- **Challenge target note:** the least squares fit of the six lab points
+  has MSE 0.02184, so a target below that can never pass. The 0.05 target
+  is reachable: with learning rate 0.01, MSE falls below 0.05 in 52 steps.
+
+## Progress
+
+Progress is saved in localStorage under the key `seekhoml-progress-v1`
+(`src/lib/progress/progress.ts`). For each model it stores completed steps,
+the best quiz score, and the ids of passed challenges. Finishing a quiz or
+passing a challenge marks the Test Karo step complete. Only the best quiz
+score is kept. Reading and writing never throw: missing, corrupt, or
+blocked storage returns an empty store instead of breaking the page.
+
+## Responsive and touch
+
+The lab works on phone widths: the root viewport is `device-width` with
+initial scale 1, and `ScatterPlot` measures its container with a
+`ResizeObserver` so it shrinks to fit. Touch drag uses pointer events with
+pointer capture, a 16 rendered pixel touch hit radius, and a cancelled
+touch resets the drag instead of adding a point on release.
+
+## How to add a model
+
+Use Linear Regression as the template. One model needs all four parts,
+and the spec must be written before the lab UI:
+
+1. **Model module:** `src/lib/models/<id>.ts` implementing `ModelModule`
+   from `src/lib/models/types.ts`, with tests in
+   `src/lib/models/<id>.test.ts`.
+2. **Content file:** `content/models/<id>.json`, validated by
+   `parseModelContent()` in `src/lib/content/model-content.ts`.
+3. **Spec sheet:** `content/specs/<id>.md` copied from
+   `content/specs/TEMPLATE.md`, with every number matching the content
+   file and the model module. The cross-check in
+   `src/lib/specs/model-spec.ts` enforces this.
+4. **Lab UI:** a lab component like `src/components/lab/LinearLab.tsx`
+   that renders the five step panels through `LabShell`, wired into
+   `src/app/models/[slug]/page.tsx`. Until this step is done, the slug
+   shows the Coming soon page. Add the model to `MODEL_MAP` in
+   `src/lib/home/model-map.ts` with `available: true` only when its lab
+   is live.
 
 ## How to run
 
@@ -57,15 +241,15 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
 
-| Script            | What it does                              |
-| ----------------- | ----------------------------------------- |
-| `npm run dev`     | Start the development server              |
-| `npm run build`   | Production build (must pass before push)  |
-| `npm run start`   | Run the production build locally          |
-| `npm run lint`    | ESLint                                    |
-| `npm run typecheck` | `tsc --noEmit`                          |
-| `npm run test`    | Run the Vitest suite once                 |
-| `npm run test:watch` | Run Vitest in watch mode               |
+| Script | What it does |
+| ------ | ------------ |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build (must pass before push) |
+| `npm run start` | Run the production build locally |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run test` | Run the Vitest suite once |
+| `npm run test:watch` | Run Vitest in watch mode |
 
 ## Deploy on Vercel
 
@@ -77,6 +261,12 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Workflow
 
 Test-driven and step-by-step: every step is written, then verified
-(`npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`, page
+(`npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, page
 renders), and only then pushed to `main`. One step at a time, no step is
-started before the previous one is verified and pushed.
+started before the previous one is verified and pushed. At the end of a
+phase, the whole phase is verified before the next phase starts. See
+`docs/contributing.md` for the full workflow, and `docs/architecture.md`
+for how the code fits together.
+
+README and docs are updated in the same commit as any user facing change,
+never left behind a code change.

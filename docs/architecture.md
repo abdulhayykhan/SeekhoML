@@ -1,0 +1,152 @@
+# Architecture
+
+SeekhoML is a Next.js 16 App Router app in TypeScript. All ML runs in the
+browser in plain TypeScript. There is no backend ML in V1 and no database.
+Progress is stored in the browser localStorage.
+
+## Stack
+
+- Next.js 16.5.1 (App Router), React 19.3.1, TypeScript
+- Tailwind CSS 4.3.3, dark lab theme on `#0a0f1e`
+- D3.js + Canvas for charts, KaTeX for formulas, Framer Motion for
+  animation
+- Vitest 5.1.2 + Testing Library for tests
+- Vercel only for hosting. Every push to `main` auto-deploys.
+
+## Routes
+
+| Route | What it is |
+| ----- | ---------- |
+| `/` | Home page: SaaS-style landing page with the model map |
+| `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. Only `linear` has a lab; other slugs show a Coming soon page |
+| `/icon.svg` | Site icon, from `src/app/icon.svg` |
+| `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
+
+`generateStaticParams()` in the lab route returns one param per id in
+`MODEL_IDS`, so all five MVP model slugs are pre-rendered.
+
+## App Router layout
+
+- `src/app/layout.tsx` sets the title, description, icons (`/icon.svg`
+  and `/apple-icon.svg`), the Geist fonts, and the viewport
+  (`device-width`, initial scale 1) for phone rendering. It imports the
+  KaTeX CSS and `globals.css`.
+- `src/app/globals.css` holds the design tokens as CSS variables and the
+  glassmorphism styles (`.lab-glass`), plus the neubrutalist button and
+  card styles.
+- `src/app/page.tsx` is the home page. It reads progress with
+  `readProgress()` and shows "Continue where you left off" when a lab is
+  partly done. Its sections (hero, how it works, features, model map,
+  foundations, why SeekhoML is different, free note, FAQ, footer) draw
+  their copy from `src/lib/home/landing.ts` and `src/lib/home/model-map.ts`.
+
+## Design tokens
+
+`src/lib/design-tokens.ts` is the single source of truth for the theme:
+the five step ids and order, the locked step accents (Dekho teal
+`#2dd4bf`, Khelo indigo `#818cf8`, Samjho violet `#a78bfa`, Train amber
+`#fbbf24`, Test green `#4ade80`), lab colours, chart colours, fonts, and
+the neubrutalism and glass tokens (border widths, hard shadows, radii,
+blur, inner glow) and motion durations. The same values are mirrored as
+CSS variables in `src/app/globals.css`.
+
+## LabShell and StepNav
+
+`src/components/lab/LabShell.tsx` is the reusable shell around every
+model lab. It knows nothing about any single model: it receives the model
+title, tagline, model id, and one panel of content per step, and renders
+the five steps in the locked order with their accent colours.
+
+- The current step lives in the `?step=` search param and defaults to
+  Dekho.
+- Navigation is free backwards and to any step already visited, and
+  forward only one step at a time through the Next Step button.
+- Leaving a step through Next, or finishing from the last step, reports
+  that step through `onStepComplete` so the caller can save it to
+  progress. Going back never completes a step.
+- `src/components/lab/StepNav.tsx` renders the step navigation. Clicks
+  to a step that has not been reached yet are blocked.
+- The pure navigation rules (parse the step param, next and previous
+  step, reachable steps, furthest visited step) live in
+  `src/lib/lab/navigation.ts` and are tested without rendering.
+
+`src/components/lab/LinearLab.tsx` is the Linear Regression lab. It owns
+the draggable points, the slope and intercept, and the training state,
+and passes one panel per step to `LabShell`.
+
+## Shared lab components
+
+In `src/components/`, each component covers one lab concern and is used
+by the lab panels:
+
+- `ScatterPlot.tsx`: draggable points, touch aware (pointer events with
+  pointer capture, 16 rendered pixel touch hit radius, cancelled touch
+  resets the drag), sized by `ResizeObserver`.
+- `LossChart.tsx`: the live loss curve from the training loss history.
+- `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
+  when KaTeX cannot parse.
+- `TrainControls.tsx`: Step, Play, Speed, Reset and the learning rate.
+- `QuizEngine.tsx`: exam-style quiz, keeps the best score.
+- `ChallengePanel.tsx`: interactive challenges with a named check
+  function.
+- `Logo.tsx`: the SeekhoML mark and wordmark.
+- `src/components/ui/`: `Button`, `Card`, `Slider`.
+
+## Progress module
+
+`src/lib/progress/progress.ts` reads and writes the progress store in
+localStorage under the key `seekhoml-progress-v1`. Per model it stores
+completed steps, the best quiz score, and passed challenge ids. Functions:
+`readProgress`, `writeProgress`, `completeStep`, `recordQuizScore`,
+`recordChallengePassed`, `updateProgress`, `completedStepCount`,
+`nextIncompleteStep`, `findContinueTarget`. Every function tolerates
+missing or corrupt data and never throws for a storage failure.
+
+## Model interface
+
+`src/lib/models/types.ts` defines `ModelModule`: `createInitialState()`,
+`trainStep()`, `predict()`, and `loss()`. `trainStep()` returns a new
+state and never mutates the state it was given. `loss()` is computed from
+the same predictions `predict()` returns, so the chart, the formula, and
+the loss value can never disagree. `MODEL_IDS` lists the five MVP model
+ids: `linear`, `logistic`, `decision-tree`, `knn`, `kmeans`.
+
+`src/lib/models/linear.ts` is the reference module: Linear Regression,
+`y = mx + c`, full-batch gradient descent on MSE, starting at m = 0,
+c = 0, default learning rate 0.01.
+
+## Content format
+
+`src/lib/content/model-content.ts` defines the content file shape for
+`content/models/<id>.json`: Dekho stages, Khelo controls, Samjho
+sentences, a formula template with live value keys, train settings with
+gradient descent update rules, quiz questions, and challenge rules with a
+named check function. `parseModelContent()` throws a clear error listing
+every problem when a file does not match the format.
+
+## Spec cross-check
+
+`src/lib/specs/model-spec.ts` parses a spec sheet from
+`content/specs/<id>.md` and checks it two ways: structural validation
+(all seven sections present, non-empty, in order) and a cross-check
+against the model content file, so the numbers in a spec can never drift
+away from the content the lab actually uses. The spec template is
+`content/specs/TEMPLATE.md` and the rules are in `content/specs/README.md`.
+
+## Challenges
+
+`src/lib/challenges/challenge-checks.ts` holds the named check functions
+referenced by challenge rules, for example `checkLossBelowTarget` and
+`checkFitHiddenDataset`. The Linear Regression challenge
+`reach-mse-below-0-05` targets MSE below 0.05 in at most 100 steps; the
+least squares fit of the six lab points has MSE 0.02184, so the target is
+reachable and a target below 0.02184 would not be.
+
+## Testing
+
+Tests use Vitest + Testing Library and live next to the code they cover
+(`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
+all passing. Run them with `npm test`. Typecheck with
+`npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
+All four must pass before a push. See `docs/contributing.md`.

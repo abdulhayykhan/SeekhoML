@@ -29,7 +29,12 @@ Live site: https://seekhoml.vercel.app/
   Khelo panel is a complete playground, with vertical error lines on
   the shared ScatterPlot, drag and add points, slope and intercept
   sliders, an outlier toggle that shows the MSE with and without the
-  outlier, and a Reset points control.
+  outlier, and a Reset points control. Step 2.4 done: the Samjho panel
+  now shows live numbers from the learner's own line and points, with
+  a per-point breakdown table (x, y, prediction, error, squared error),
+  the MSE as the mean of the squared errors, live gradients for m and
+  c, and a one-step preview of m and c after one gradient descent step
+  at the current learning rate.
 
 ## The five steps
 
@@ -204,6 +209,13 @@ The reference lab, at `/models/linear`:
   indicator. With reduced motion on, autoplay is off and the learner
   steps through manually. **Khelo:** 4 controls: slope slider, intercept
   slider, outlier toggle, drag to add a point.
+- **Samjho:** the two live formulas (y = mx + c and MSE) plus a
+  per-point breakdown table (x, y, prediction, error, squared error)
+  with the MSE as the mean of the squared errors, live gradients for m
+  and c, and a one-step preview of m and c after one gradient descent
+  step at the current learning rate. All numbers come from the same
+  shared state and the same model module as Khelo and Train, so the
+  panels can never disagree.
 - **Quiz:** 6 questions with four options each, in `QuizEngine`.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
   steps, learning rate 0.01) and `fit-hidden-dataset` (fit a hidden

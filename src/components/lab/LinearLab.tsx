@@ -7,9 +7,10 @@
  * draggable points, the slope and intercept, and the training state.
  * Dekho uses DekhoPlayer, Phase 2 Step 2.2, Khelo uses the shared
  * ScatterPlot with vertical error lines, Phase 2 Step 2.3, Samjho uses
- * FormulaPanel with live values, and Train uses TrainControls plus
- * LossChart driven by the existing linear model module. The Khelo
- * panel is a complete playground: drag and add points, slope and
+ * FormulaPanel with live values plus a per-point breakdown table, live
+ * gradients, and a one-step preview, Phase 2 Step 2.4, and Train uses
+ * TrainControls plus LossChart driven by the existing linear model
+ * module. The Khelo panel is a complete playground: drag and add points, slope and
  * intercept sliders, an outlier toggle that shows the MSE with and
  * without the outlier, and a Reset points control. QuizEngine and
  * ChallengePanel are Step 1.4.
@@ -35,6 +36,7 @@ import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import type { StepId } from "@/lib/design-tokens";
+import { computeSamjhoNumbers } from "@/lib/lab/samjho";
 import {
   completeStep,
   getModelProgress,
@@ -141,6 +143,12 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
   );
   const mse = meanSquaredError(allPoints, slope, intercept);
   const mseWithoutOutlier = meanSquaredError(points, slope, intercept);
+  const samjho = computeSamjhoNumbers(
+    allPoints,
+    slope,
+    intercept,
+    learningRate,
+  );
   const dataset: Dataset = useMemo(
     () => allPoints.map((point) => ({ x: [point.x], y: point.y })),
     [allPoints],
@@ -305,6 +313,73 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
+        <h3 className="mt-6 text-lg font-semibold">
+          Your line, point by point
+        </h3>
+        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-muted">
+                <th scope="col" className="px-3 py-2 font-medium">
+                  x
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  y
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Prediction
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Error
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Squared error
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {samjho.rows.map((row, index) => (
+                <tr
+                  key={index}
+                  className="border-b border-border font-mono text-foreground"
+                >
+                  <td className="px-3 py-2">{row.x.toFixed(2)}</td>
+                  <td className="px-3 py-2">{row.y.toFixed(2)}</td>
+                  <td className="px-3 py-2">{row.prediction.toFixed(2)}</td>
+                  <td className="px-3 py-2">{row.error.toFixed(2)}</td>
+                  <td className="px-3 py-2">
+                    {row.squaredError.toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="font-mono font-semibold text-foreground">
+                <td colSpan={4} className="px-3 py-2">
+                  Total
+                </td>
+                <td className="px-3 py-2">
+                  {samjho.squaredErrorTotal.toFixed(2)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p className="mt-3 text-base leading-7 text-muted">
+          {`MSE is the mean of the squared errors: ${samjho.squaredErrorTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.mse.toFixed(2)}.`}
+        </p>
+        <h3 className="mt-6 text-lg font-semibold">
+          How the line moves next
+        </h3>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Gradient for m: ${samjho.gradientSlope.toFixed(2)}`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Gradient for c: ${samjho.gradientIntercept.toFixed(2)}`}
+        </p>
+        <p className="mt-3 text-base leading-7 text-muted">
+          {`After one step at learning rate ${learningRate}: m = ${samjho.nextSlope.toFixed(4)}, c = ${samjho.nextIntercept.toFixed(4)}.`}
+        </p>
       </div>
     ),
     train: (

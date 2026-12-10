@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { LinearLab } from "./LinearLab";
@@ -184,6 +184,94 @@ describe("LinearLab Khelo playground, Step 2.3", () => {
     fireEvent.pointerUp(plot, { clientX: 460, clientY: 172 });
 
     expect(screen.getByText(/Current MSE: 33.72/)).toBeInTheDocument();
+  });
+});
+
+describe("LinearLab Samjho live numbers, Step 2.4", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("shows a per-point breakdown table with a live MSE total for the current line", () => {
+    render(<LinearLab initialStep={"samjho" as StepId} />);
+
+    const table = screen.getByRole("table");
+    // Header row, six point rows, and one total row.
+    expect(within(table).getAllByRole("row")).toHaveLength(8);
+    expect(
+      screen.getByRole("columnheader", { name: "Squared error" }),
+    ).toBeInTheDocument();
+    // At m = 0, c = 0 every prediction is 0, so the last point (5, 10.8)
+    // has squared error 116.64 and the total is 282.94.
+    const rows = within(table).getAllByRole("row");
+    expect(rows[6]).toHaveTextContent("10.80");
+    expect(rows[6]).toHaveTextContent("116.64");
+    expect(rows[7]).toHaveTextContent("Total");
+    expect(rows[7]).toHaveTextContent("282.94");
+    expect(
+      screen.getByText("MSE is the mean of the squared errors: 282.94 / 6 = 47.16."),
+    ).toBeInTheDocument();
+  });
+
+  it("updates the breakdown, gradients, and one-step preview when the line moves", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    fireEvent.change(screen.getByRole("slider", { name: "Slope m" }), {
+      target: { value: "2" },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: "Intercept c" }), {
+      target: { value: "1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Next: Samjho/i }));
+
+    // Predictions 1, 3, 5, 7, 9, 11. Squared errors 0, 0.04, 0.04,
+    // 0.01, 0.01, 0.04. Total 0.14, MSE 0.02.
+    const table = screen.getByRole("table");
+    const rows = within(table).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("0.00");
+    expect(rows[2]).toHaveTextContent("0.04");
+    expect(rows[7]).toHaveTextContent("0.14");
+    expect(
+      screen.getByText("MSE is the mean of the squared errors: 0.14 / 6 = 0.02."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Gradient for m: 0.23")).toBeInTheDocument();
+    expect(screen.getByText("Gradient for c: 0.07")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "After one step at learning rate 0.01: m = 1.9977, c = 0.9993.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("shows gradients and a one-step preview for the starting line", () => {
+    render(<LinearLab initialStep={"samjho" as StepId} />);
+
+    // Gradients at m = 0, c = 0 are -41.43 for m and -11.93 for c,
+    // so one step at learning rate 0.01 gives m = 0.4143, c = 0.1193.
+    expect(screen.getByText("Gradient for m: -41.43")).toBeInTheDocument();
+    expect(screen.getByText("Gradient for c: -11.93")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "After one step at learning rate 0.01: m = 0.4143, c = 0.1193.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the 4 sentences and the two formula panels", () => {
+    render(<LinearLab initialStep={"samjho" as StepId} />);
+
+    expect(
+      screen.getByText(
+        "Linear regression fits one straight line through the points.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Training moves m and c a little at a time to lower the mean squared error.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
   });
 });
 

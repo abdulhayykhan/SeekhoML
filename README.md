@@ -25,7 +25,11 @@ Live site: https://seekhoml.vercel.app/
   in 40 steps at learning rate 0.01, inside the 50 step limit). Step 2.2
   done: the Dekho panel is an animated player driven by the content
   stages, with Play, Pause, Replay, Step forward, Step back, a stage
-  indicator, live MSE, and reduced motion support.
+  indicator, live MSE, and reduced motion support. Step 2.3 done: the
+  Khelo panel is a complete playground, with vertical error lines on
+  the shared ScatterPlot, drag and add points, slope and intercept
+  sliders, an outlier toggle that shows the MSE with and without the
+  outlier, and a Reset points control.
 
 ## The five steps
 

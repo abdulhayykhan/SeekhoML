@@ -5,6 +5,9 @@
  *
  * D3 builds the scales and the axes, Canvas draws the points so dragging
  * stays fast, and an SVG path draws the fitted line when one is given.
+ * With showErrors, the SVG also draws one vertical dashed line per
+ * point from the point down to the fitted line, so the learner sees
+ * each point error and how it changes when the line moves.
  * Pointer events cover mouse and touch: dragging a point calls
  * onPointMove with the new coordinates, pressing empty space calls
  * onPointAdd. The plot never crashes when the canvas context is
@@ -39,6 +42,7 @@ export interface ScatterPlotProps {
   xDomain: [number, number];
   yDomain: [number, number];
   line?: (x: number) => number;
+  showErrors?: boolean;
   onPointMove?: (index: number, point: ScatterPoint) => void;
   onPointAdd?: (point: ScatterPoint) => void;
   draggable?: boolean;
@@ -60,6 +64,7 @@ export function ScatterPlot({
   xDomain,
   yDomain,
   line,
+  showErrors = false,
   onPointMove,
   onPointAdd,
   draggable = true,
@@ -324,6 +329,21 @@ export function ScatterPlot({
               strokeWidth={2}
             />
           ) : null}
+          {showErrors && line
+            ? points.map((point) => (
+                <line
+                  key={`${point.x},${point.y}`}
+                  data-testid="scatter-error-line"
+                  x1={xScale(point.x)}
+                  y1={yScale(point.y)}
+                  x2={xScale(point.x)}
+                  y2={yScale(line(point.x))}
+                  stroke={CHART_COLORS.series[5]}
+                  strokeWidth={1.5}
+                  strokeDasharray="4 3"
+                />
+              ))
+            : null}
           <text
             x={MARGIN.left + innerWidth / 2}
             y={effectiveHeight - 4}

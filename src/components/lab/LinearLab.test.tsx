@@ -112,6 +112,81 @@ describe("LinearLab wiring, Step 1.3", () => {
   });
 });
 
+describe("LinearLab Khelo playground, Step 2.3", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("shows one vertical error line per point in the Khelo panel", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    expect(screen.getAllByTestId("scatter-error-line")).toHaveLength(6);
+  });
+
+  it("shows the MSE with and without the outlier, and explains the sensitivity", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    fireEvent.change(screen.getByRole("slider", { name: "Slope m" }), {
+      target: { value: "2" },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: "Intercept c" }), {
+      target: { value: "1" },
+    });
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Add an outlier point" }),
+    );
+
+    // Six points give MSE 0.02 at m = 2, c = 1. The outlier (5.5, 2)
+    // is 10 away from the line, so it adds 100 to the squared error
+    // sum: (0.14 + 100) / 7 = 14.31.
+    expect(screen.getByText(/MSE with outlier: 14.31/)).toBeInTheDocument();
+    expect(screen.getByText(/MSE without outlier: 0.02/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "One far away point pulls the line and raises the error.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTestId("scatter-error-line")).toHaveLength(7);
+  });
+
+  it("shows a single current MSE when the outlier is off", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    expect(screen.getByText(/Current MSE: 47.16/)).toBeInTheDocument();
+    expect(screen.queryByText(/MSE with outlier/)).not.toBeInTheDocument();
+  });
+
+  it("resets the points to the original six after adding a point", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    const plot = screen.getByTestId("scatter-plot");
+    fireEvent.pointerDown(plot, { clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(plot, { clientX: 100, clientY: 100 });
+    expect(screen.getByText("7 points")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset points" }));
+
+    expect(screen.getByText("6 points")).toBeInTheDocument();
+    expect(screen.getByText(/Current MSE: 47.16/)).toBeInTheDocument();
+    expect(screen.getAllByTestId("scatter-error-line")).toHaveLength(6);
+  });
+
+  it("updates the MSE when a point is dragged", () => {
+    render(<LinearLab initialStep={"khelo" as StepId} />);
+
+    const plot = screen.getByTestId("scatter-plot");
+    // Point (5, 10.8) sits at pixel (460, 47.2). Dragging it down to
+    // y = 6, pixel y 172, changes the squared error sum from 282.94
+    // to 202.30, so the MSE at slope 0 and intercept 0 becomes 33.72.
+    fireEvent.pointerDown(plot, { clientX: 460, clientY: 47.2 });
+    fireEvent.pointerMove(plot, { clientX: 460, clientY: 172 });
+    fireEvent.pointerUp(plot, { clientX: 460, clientY: 172 });
+
+    expect(screen.getByText(/Current MSE: 33.72/)).toBeInTheDocument();
+  });
+});
+
 describe("LinearLab progress saving, Step 1.5", () => {
   beforeEach(() => {
     window.localStorage.clear();

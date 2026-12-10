@@ -6,10 +6,12 @@
  * Client component that owns the shared local state for the lab: the
  * draggable points, the slope and intercept, and the training state.
  * Dekho uses DekhoPlayer, Phase 2 Step 2.2, Khelo uses the shared
- * ScatterPlot, Samjho uses FormulaPanel with live
- * values, and Train uses TrainControls plus LossChart driven by the
- * existing linear model module. This is dummy and local state only: the
- * full Linear Regression lab is Phase 2, and QuizEngine and
+ * ScatterPlot with vertical error lines, Phase 2 Step 2.3, Samjho uses
+ * FormulaPanel with live values, and Train uses TrainControls plus
+ * LossChart driven by the existing linear model module. The Khelo
+ * panel is a complete playground: drag and add points, slope and
+ * intercept sliders, an outlier toggle that shows the MSE with and
+ * without the outlier, and a Reset points control. QuizEngine and
  * ChallengePanel are Step 1.4.
  *
  * Progress saving, Step 1.5: the lab owns the saved progress for the
@@ -29,6 +31,7 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
+import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import type { StepId } from "@/lib/design-tokens";
@@ -69,12 +72,17 @@ function meanSquaredError(
   if (points.length === 0) {
     return 0;
   }
-  let total = 0;
-  for (const point of points) {
-    const error = point.y - (slope * point.x + intercept);
-    total += error * error;
-  }
-  return total / points.length;
+  // The same mean squared error maths as the shared linear model
+  // module, so the Khelo readout can never disagree with Samjho,
+  // Train, or Test.
+  const dataset: Dataset = points.map((point) => ({
+    x: [point.x],
+    y: point.y,
+  }));
+  return linearRegression.loss(
+    createLinearRegressionState({ slope, intercept }),
+    dataset,
+  );
 }
 
 export function LinearLab({ initialStep }: { initialStep: StepId }) {
@@ -132,6 +140,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     [points, showOutlier],
   );
   const mse = meanSquaredError(allPoints, slope, intercept);
+  const mseWithoutOutlier = meanSquaredError(points, slope, intercept);
   const dataset: Dataset = useMemo(
     () => allPoints.map((point) => ({ x: [point.x], y: point.y })),
     [allPoints],
@@ -158,6 +167,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         y: Math.round(point.y * 100) / 100,
       },
     ]);
+  }
+
+  function resetPoints() {
+    setPoints(INITIAL_POINTS);
   }
 
   function trainOneStep() {
@@ -204,6 +217,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             xDomain={[0, 6]}
             yDomain={[0, 12]}
             line={(x) => slope * x + intercept}
+            showErrors
             onPointMove={movePoint}
             onPointAdd={addPoint}
             ariaLabel="Training points"
@@ -238,9 +252,32 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           />
           Add an outlier point
         </label>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Current MSE: ${mse.toFixed(2)}`}
-        </p>
+        <div className="mt-5">
+          <Button
+            variant="secondary"
+            accent="khelo"
+            onClick={resetPoints}
+          >
+            Reset points
+          </Button>
+        </div>
+        {showOutlier ? (
+          <div className="mt-3 space-y-3">
+            <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+              {`MSE with outlier: ${mse.toFixed(2)}`}
+            </p>
+            <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+              {`MSE without outlier: ${mseWithoutOutlier.toFixed(2)}`}
+            </p>
+            <p className="text-base leading-7 text-muted">
+              One far away point pulls the line and raises the error.
+            </p>
+          </div>
+        ) : (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+            {`Current MSE: ${mse.toFixed(2)}`}
+          </p>
+        )}
       </div>
     ),
     samjho: (

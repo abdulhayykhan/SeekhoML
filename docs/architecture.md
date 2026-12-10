@@ -88,7 +88,9 @@ by the lab panels:
 
 - `ScatterPlot.tsx`: draggable points, touch aware (pointer events with
   pointer capture, 16 rendered pixel touch hit radius, cancelled touch
-  resets the drag), sized by `ResizeObserver`.
+  resets the drag), sized by `ResizeObserver`. With `showErrors` it
+  draws one vertical dashed line per point from the point to the
+  fitted line, so the learner sees each point error.
 - `src/components/lab/DekhoPlayer.tsx`: the Dekho animated walkthrough.
   Play, Pause, Replay, Step forward, Step back, and a stage indicator.
   The chart is a plain SVG with points, the line, and vertical error

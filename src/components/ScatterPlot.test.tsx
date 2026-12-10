@@ -161,6 +161,34 @@ describe("ScatterPlot", () => {
     expect(screen.getByTestId("scatter-line")).toBeInTheDocument();
   });
 
+  it("draws no error lines by default, even when a line is given", () => {
+    renderPlot({ line: (x) => x });
+    expect(screen.queryByTestId("scatter-error-line")).not.toBeInTheDocument();
+  });
+
+  it("draws one vertical error line per point from the point to the line", () => {
+    renderPlot({ line: (x) => x, showErrors: true });
+    const lines = screen.getAllByTestId("scatter-error-line");
+    expect(lines).toHaveLength(3);
+    // Point (2, 4): x pixel 140.8, point y pixel 203.2, line y pixel 265.6.
+    const first = lines[0];
+    expect(parseFloat(first.getAttribute("x1") ?? "")).toBeCloseTo(140.8, 5);
+    expect(parseFloat(first.getAttribute("y1") ?? "")).toBeCloseTo(203.2, 5);
+    expect(parseFloat(first.getAttribute("x2") ?? "")).toBeCloseTo(140.8, 5);
+    expect(parseFloat(first.getAttribute("y2") ?? "")).toBeCloseTo(265.6, 5);
+    // Point (5, 5) sits exactly on the line y = x, so its error line
+    // has zero length.
+    const second = lines[1];
+    expect(parseFloat(second.getAttribute("x1") ?? "")).toBeCloseTo(292, 5);
+    expect(parseFloat(second.getAttribute("y1") ?? "")).toBeCloseTo(172, 5);
+    expect(parseFloat(second.getAttribute("y2") ?? "")).toBeCloseTo(172, 5);
+  });
+
+  it("draws no error lines when no line is given", () => {
+    renderPlot({ showErrors: true });
+    expect(screen.queryByTestId("scatter-error-line")).not.toBeInTheDocument();
+  });
+
   it("renders with no points and no crash", () => {
     renderPlot({ points: [] });
     expect(screen.getByText("0 points")).toBeInTheDocument();

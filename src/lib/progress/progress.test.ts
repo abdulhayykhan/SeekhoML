@@ -4,12 +4,17 @@ import type { StepId } from "../design-tokens";
 
 import {
   PROGRESS_STORAGE_KEY,
+  completeStep,
   completedStepCount,
   emptyModelProgress,
   findContinueTarget,
   nextIncompleteStep,
   normalizeModelProgress,
   readProgress,
+  recordChallengePassed,
+  recordQuizScore,
+  updateProgress,
+  writeProgress,
 } from "./progress";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -206,5 +211,130 @@ describe("progress storage", () => {
         },
       }),
     ).toBeNull();
+  });
+});
+
+describe("progress writes", () => {
+  it("completes a step in STEP_ORDER order and never duplicates it", () => {
+    const store = {
+      linear: {
+        completedSteps: ["khelo"] as StepId[],
+        bestQuizScore: null,
+        challengesPassed: [],
+      },
+    };
+    const next = completeStep(store, "linear", "dekho");
+    expect(next.linear?.completedSteps).toEqual(["dekho", "khelo"]);
+    expect(completeStep(next, "linear", "dekho").linear?.completedSteps).toEqual([
+      "dekho",
+      "khelo",
+    ]);
+    expect(store.linear.completedSteps).toEqual(["khelo"]);
+  });
+
+  it("completing a step creates the model entry when there is none", () => {
+    const next = completeStep({}, "knn", "dekho");
+    expect(next).toEqual({
+      knn: {
+        completedSteps: ["dekho"],
+        bestQuizScore: null,
+        challengesPassed: [],
+      },
+    });
+  });
+
+  it("keeps the best quiz score and marks the test step complete", () => {
+    const scored = recordQuizScore({}, "linear", 80);
+    expect(scored.linear).toEqual({
+      completedSteps: ["test"],
+      bestQuizScore: 80,
+      challengesPassed: [],
+    });
+    expect(recordQuizScore(scored, "linear", 60).linear?.bestQuizScore).toBe(
+      80,
+    );
+    expect(recordQuizScore(scored, "linear", 90).linear?.bestQuizScore).toBe(
+      90,
+    );
+  });
+
+  it("ignores a quiz score outside 0 to 100", () => {
+    expect(recordQuizScore({}, "linear", 101)).toEqual({});
+    expect(recordQuizScore({}, "linear", -1)).toEqual({});
+    expect(recordQuizScore({}, "linear", Number.NaN)).toEqual({});
+  });
+
+  it("records a passed challenge once and marks the test step complete", () => {
+    const passed = recordChallengePassed({}, "linear", "reach-mse-below-0-01");
+    expect(passed.linear).toEqual({
+      completedSteps: ["test"],
+      bestQuizScore: null,
+      challengesPassed: ["reach-mse-below-0-01"],
+    });
+    expect(
+      recordChallengePassed(passed, "linear", "reach-mse-below-0-01").linear
+        ?.challengesPassed,
+    ).toEqual(["reach-mse-below-0-01"]);
+  });
+
+  it("ignores an empty challenge id", () => {
+    expect(recordChallengePassed({}, "linear", "   ")).toEqual({});
+    expect(recordChallengePassed({}, "linear", "")).toEqual({});
+  });
+
+  it("writes the store as JSON under the locked key", () => {
+    const storage = memoryStorage();
+    const store = {
+      linear: {
+        completedSteps: ["dekho"] as StepId[],
+        bestQuizScore: null,
+        challengesPassed: [],
+      },
+    };
+    expect(writeProgress(store, storage)).toBe(true);
+    expect(readProgress(storage)).toEqual(store);
+  });
+
+  it("writeProgress returns false instead of throwing when storage fails", () => {
+    const store = {
+      linear: {
+        completedSteps: ["dekho"] as StepId[],
+        bestQuizScore: null,
+        challengesPassed: [],
+      },
+    };
+    expect(writeProgress(store, null)).toBe(false);
+    const throwing = memoryStorage();
+    throwing.setItem = () => {
+      throw new Error("quota exceeded");
+    };
+    expect(writeProgress(store, throwing)).toBe(false);
+  });
+
+  it("updateProgress reads, updates, writes, and returns the new store", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: null,
+          challengesPassed: [],
+        },
+      }),
+    });
+    const next = updateProgress("linear", (model) => ({
+      ...model,
+      bestQuizScore: 75,
+    }), storage);
+    expect(next.linear?.bestQuizScore).toBe(75);
+    expect(next.linear?.completedSteps).toEqual(["dekho"]);
+    expect(readProgress(storage)).toEqual(next);
+  });
+
+  it("updateProgress keeps working in memory when the write fails", () => {
+    const next = updateProgress("linear", (model) => ({
+      ...model,
+      bestQuizScore: 75,
+    }), null);
+    expect(next.linear?.bestQuizScore).toBe(75);
   });
 });

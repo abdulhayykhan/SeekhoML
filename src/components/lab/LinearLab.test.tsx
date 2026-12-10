@@ -1,10 +1,42 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { LinearLab } from "./LinearLab";
 import type { StepId } from "@/lib/design-tokens";
+import {
+  PROGRESS_STORAGE_KEY,
+  type ProgressStore,
+} from "@/lib/progress/progress";
+
+const CORRECT_ANSWERS = [
+  "One straight line that best fits the points",
+  "7",
+  "9",
+  "0",
+  "m increases",
+  "The loss grows and the line diverges",
+];
+
+function savedProgress(): ProgressStore {
+  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+  return raw ? (JSON.parse(raw) as ProgressStore) : {};
+}
+
+function answerQuizCorrectly() {
+  for (const answer of CORRECT_ANSWERS) {
+    fireEvent.click(screen.getByRole("button", { name: answer }));
+    const nextButton = screen.getByRole("button", {
+      name: /Next question|See results/i,
+    });
+    fireEvent.click(nextButton);
+  }
+}
 
 describe("LinearLab wiring, Step 1.3", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.pushState({}, "", "/");
+  });
   it("shows the ScatterPlot and live MSE in the Khelo panel", () => {
     render(<LinearLab initialStep={"khelo" as StepId} />);
 
@@ -71,5 +103,89 @@ describe("LinearLab wiring, Step 1.3", () => {
     expect(screen.getByText("Watch a line learn to fit")).toBeInTheDocument();
     expect(screen.getByText("The points")).toBeInTheDocument();
     expect(screen.getByText(/arrives in Phase 2/)).toBeInTheDocument();
+  });
+});
+
+describe("LinearLab progress saving, Step 1.5", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("saves the best quiz score and the test step when the quiz finishes", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    answerQuizCorrectly();
+
+    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(savedProgress().linear).toEqual({
+      completedSteps: ["test"],
+      bestQuizScore: 100,
+      challengesPassed: [],
+    });
+  });
+
+  it("keeps the best quiz score when a later retake scores lower", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    answerQuizCorrectly();
+    fireEvent.click(screen.getByRole("button", { name: "Retake quiz" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "One curved boundary between two classes",
+      }),
+    );
+    expect(screen.getByText("Incorrect")).toBeInTheDocument();
+
+    expect(savedProgress().linear?.bestQuizScore).toBe(100);
+  });
+
+  it("saves a passed challenge and the test step to progress", () => {
+    render(<LinearLab initialStep={"train" as StepId} />);
+
+    fireEvent.change(
+      screen.getByRole("slider", { name: "Learning rate" }),
+      { target: { value: "0.05" } },
+    );
+    const stepButton = screen.getByRole("button", { name: "Step" });
+    for (let index = 0; index < 50; index += 1) {
+      fireEvent.click(stepButton);
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Check Fit the hidden dataset",
+      }),
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(savedProgress().linear?.challengesPassed).toEqual([
+      "fit-hidden-dataset",
+    ]);
+    expect(savedProgress().linear?.completedSteps).toContain("test");
+  });
+
+  it("marks the step left as complete when Next moves to the next step", () => {
+    render(<LinearLab initialStep={"dekho" as StepId} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+
+    expect(savedProgress().linear?.completedSteps).toEqual(["dekho"]);
+  });
+
+  it("shows saved progress on the home page after a refresh", async () => {
+    const { unmount } = render(<LinearLab initialStep={"dekho" as StepId} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+    expect(savedProgress().linear?.completedSteps).toEqual(["dekho"]);
+
+    unmount();
+    const { default: Home } = await import("../../app/page");
+    render(<Home />);
+
+    await screen.findByText("Continue where you left off");
+    expect(
+      screen.getByRole("link", { name: /Continue/i }),
+    ).toHaveAttribute("href", "/models/linear?step=khelo");
   });
 });

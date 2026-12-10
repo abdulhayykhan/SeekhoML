@@ -10,9 +10,15 @@
  * existing linear model module. This is dummy and local state only: the
  * full Linear Regression lab is Phase 2, and QuizEngine and
  * ChallengePanel are Step 1.4.
+ *
+ * Progress saving, Step 1.5: the lab owns the saved progress for the
+ * Linear Regression model. Leaving a step through Next, finishing the
+ * quiz, and passing a challenge all write to localStorage through the
+ * progress module, so the home page model map and Continue where you
+ * left off reflect the real progress after a refresh.
  */
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { ChallengePanel } from "@/components/ChallengePanel";
@@ -24,6 +30,15 @@ import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import type { StepId } from "@/lib/design-tokens";
+import {
+  completeStep,
+  getModelProgress,
+  readProgress,
+  recordChallengePassed,
+  recordQuizScore,
+  writeProgress,
+  type ProgressStore,
+} from "@/lib/progress/progress";
 import {
   createLinearRegressionState,
   linearRegression,
@@ -63,25 +78,37 @@ function meanSquaredError(
 export function LinearLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(linearContentJson);
 
-  // Quiz and challenge results are reported through callbacks only.
-  // Step 1.5 saves the reported results to progress.
+  // Saved progress is loaded after mount, like the home page does, so
+  // the first render matches the server render.
+  const [progress, setProgress] = useState<ProgressStore>({});
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setProgress(readProgress());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Write the next store to localStorage and keep it in state. Writes
+  // are safe when localStorage is unavailable: writeProgress returns
+  // false instead of throwing, and the lab keeps working.
+  function persist(next: ProgressStore): void {
+    writeProgress(next);
+    setProgress(next);
+  }
+
+  function handleStepComplete(step: StepId): void {
+    persist(completeStep(progress, "linear", step));
+  }
+
   function handleQuizComplete(result: QuizResult): void {
-    void result;
+    persist(recordQuizScore(progress, "linear", result.percentage));
   }
 
   function handleChallengeComplete(challengeId: string, passed: boolean): void {
-    void challengeId;
-    void passed;
-  }
-
-  function handleChallengeAttempt(
-    challengeId: string,
-    passed: boolean,
-    message: string,
-  ): void {
-    void challengeId;
-    void passed;
-    void message;
+    if (!passed) {
+      return;
+    }
+    persist(recordChallengePassed(progress, "linear", challengeId));
   }
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
@@ -318,7 +345,6 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
               stepCount: trainState.step,
             }}
             onChallengeComplete={handleChallengeComplete}
-            onAttempt={handleChallengeAttempt}
           />
         </div>
       </div>
@@ -332,6 +358,8 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       tagline={content.tagline}
       steps={steps}
       initialStep={initialStep}
+      completedSteps={getModelProgress(progress, "linear").completedSteps}
+      onStepComplete={handleStepComplete}
     />
   );
 }

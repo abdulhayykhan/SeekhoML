@@ -22,6 +22,7 @@ function panels() {
 function renderShell(props: {
   initialStep?: StepId;
   completedSteps?: StepId[];
+  onStepComplete?: (step: StepId) => void;
 } = {}) {
   return render(
     <LabShell
@@ -218,6 +219,53 @@ describe("LabShell", () => {
     expect(
       screen.getByRole("link", { name: /Back to model map/i }),
     ).toHaveAttribute("href", "/");
+  });
+
+  it("reports the step left as complete when Next is clicked", () => {
+    const completed: StepId[] = [];
+    renderShell({ onStepComplete: (step) => completed.push(step) });
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+    expect(completed).toEqual(["dekho"]);
+    fireEvent.click(screen.getByRole("button", { name: /Next: Samjho/i }));
+    expect(completed).toEqual(["dekho", "khelo"]);
+  });
+
+  it("does not report a step as complete when going back", () => {
+    const completed: StepId[] = [];
+    renderShell({ onStepComplete: (step) => completed.push(step) });
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Back$/i }));
+    expect(completed).toEqual(["dekho"]);
+  });
+
+  it("reports the test step as complete when Finish lab is clicked", () => {
+    const completed: StepId[] = [];
+    renderShell({ onStepComplete: (step) => completed.push(step) });
+
+    for (let index = 0; index < 4; index += 1) {
+      fireEvent.click(screen.getByRole("button", { name: /^Next:/i }));
+    }
+    expect(completed).toEqual(["dekho", "khelo", "samjho", "train"]);
+    fireEvent.click(screen.getByRole("link", { name: /Finish lab/i }));
+    expect(completed).toEqual(["dekho", "khelo", "samjho", "train", "test"]);
+  });
+
+  it("shows Done for a step when the completed steps prop changes", () => {
+    const { rerender } = renderShell({ completedSteps: [] });
+
+    expect(stepButton("Dekho")).not.toHaveTextContent("Done");
+    rerender(
+      <LabShell
+        modelId="linear"
+        title="Linear Regression"
+        tagline="Fit one straight line through the points."
+        steps={panels()}
+        completedSteps={["dekho"]}
+      />,
+    );
+    expect(stepButton("Dekho")).toHaveTextContent("Done");
   });
 
   it("renders the current step area as a glass panel in the current step accent", () => {

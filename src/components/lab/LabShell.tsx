@@ -14,6 +14,11 @@
  * blocked. The current step lives in the ?step= search param, so the
  * browser back button moves between visited steps, and a lab link can
  * open directly on a later step.
+ *
+ * Step completion, Step 1.5: leaving a step through Next, or finishing
+ * the lab from the last step, reports that step through onStepComplete,
+ * so the caller can save it to progress. Going back never completes a
+ * step.
  */
 
 import { motion, MotionConfig } from "framer-motion";
@@ -51,6 +56,7 @@ export interface LabShellProps {
   initialStep?: StepId;
   completedSteps?: StepId[];
   onStepChange?: (step: StepId) => void;
+  onStepComplete?: (step: StepId) => void;
 }
 
 export function LabShell({
@@ -61,30 +67,34 @@ export function LabShell({
   initialStep = "dekho",
   completedSteps: completedStepsProp = [],
   onStepChange,
+  onStepComplete,
 }: LabShellProps) {
   const [currentStep, setCurrentStep] = useState<StepId>(initialStep);
   const [furthestStep, setFurthestStep] = useState<StepId>(initialStep);
-  const [completedSteps, setCompletedSteps] =
-    useState<StepId[]>(completedStepsProp);
+  const [savedCompletedSteps, setSavedCompletedSteps] = useState<StepId[]>(
+    [],
+  );
 
   // Saved progress is read after mount, like the home page does, so the
   // first render matches the server render and the Done marks appear once
   // the saved progress is known.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const saved = getModelProgress(readProgress(), modelId).completedSteps;
-      setCompletedSteps((previous) => {
-        const merged = STEP_ORDER.filter(
-          (step) => previous.includes(step) || saved.includes(step),
-        );
-        return merged.length === previous.length &&
-          merged.every((step, index) => step === previous[index])
-          ? previous
-          : merged;
-      });
+      setSavedCompletedSteps(
+        getModelProgress(readProgress(), modelId).completedSteps,
+      );
     }, 0);
     return () => window.clearTimeout(timer);
   }, [modelId]);
+
+  // Completed steps come from two sources: the saved progress read after
+  // mount, and the completed steps the caller reports live, for example
+  // after a quiz finish. Deriving the union during render keeps both in
+  // view without waiting for a refresh.
+  const completedSteps = STEP_ORDER.filter(
+    (step) =>
+      completedStepsProp.includes(step) || savedCompletedSteps.includes(step),
+  );
 
   /**
    * Move to a step and record it in the URL. The caller decides what is
@@ -119,8 +129,10 @@ export function LabShell({
     if (next === null) {
       return;
     }
+    // Leaving a step through Next marks it complete.
+    onStepComplete?.(currentStep);
     applyStep(next, furthestVisitedAfter(next, furthestStep));
-  }, [applyStep, currentStep, furthestStep]);
+  }, [applyStep, currentStep, furthestStep, onStepComplete]);
 
   const goBack = useCallback(() => {
     const previous = previousStep(currentStep);
@@ -225,6 +237,7 @@ export function LabShell({
         ) : (
           <Link
             href="/"
+            onClick={() => onStepComplete?.("test")}
             className="lab-btn lab-btn-primary"
             style={{ "--btn-accent": accent.color } as CSSProperties}
           >

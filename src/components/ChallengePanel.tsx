@@ -12,7 +12,7 @@
  * view with the target and a short explanation of how to reach it.
  *
  * Results are reported through onAttempt and onChallengeComplete only.
- * This component never writes to storage: Step 1.5 saves the reported
+ * This component never writes to storage: the lab saves the reported
  * results to progress.
  */
 

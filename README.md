@@ -18,7 +18,11 @@ Live site: https://seekhoml.vercel.app/
 - **Phase 1: done, gate passed.** Lab shell, home page model map, shared lab
   components, quiz and challenges, progress saved in localStorage, responsive
   and touch pass, logo and site icon. 220 tests in 23 files, all passing.
-- **Phase 2: in progress.** The next models after Linear Regression.
+- **Phase 2: in progress.** Linear Regression lab, built step by step from
+  its audited spec. Step 2.1 done: the spec is checked against the model
+  module with real arithmetic, and the hidden dataset is defined
+  (points (0, 1), (1, 2), (2, 3), (3, 4) on y = x + 1, MSE below 0.05
+  in 40 steps at learning rate 0.01, inside the 50 step limit).
 
 ## The five steps
 

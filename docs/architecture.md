@@ -141,7 +141,10 @@ referenced by challenge rules, for example `checkLossBelowTarget` and
 `checkFitHiddenDataset`. The Linear Regression challenge
 `reach-mse-below-0-05` targets MSE below 0.05 in at most 100 steps; the
 least squares fit of the six lab points has MSE 0.02184, so the target is
-reachable and a target below 0.02184 would not be.
+reachable and a target below 0.02184 would not be. The hidden dataset
+for `fit-hidden-dataset` is defined in `content/specs/linear.md`: the
+points (0, 1), (1, 2), (2, 3), (3, 4) on y = x + 1, which reach MSE
+below 0.05 in 40 steps at learning rate 0.01, inside the 50 step limit.
 
 ## Testing
 

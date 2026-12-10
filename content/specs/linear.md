@@ -68,9 +68,17 @@ the best line.
 
 Worked checks: m = 2, c = 1, x = 3 gives y = 7. With m = 1 and c = 0,
 the point (2, 5) has prediction 2, error 3, and squared error is 9.
-Points that lie exactly on y = 2x + 1 have MSE is 0.
+For points that lie exactly on y = 2x + 1, the MSE is 0.
 
 ## Challenges
 
 - `reach-mse-below-0-05`: **Reach MSE below 0.05**, target 0.05, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
 - `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Use the slope and intercept sliders first to get close, then train in small steps.
+
+Hidden dataset: the points (0, 1), (1, 2), (2, 3), (3, 4), which lie on
+y = x + 1, so a perfect fit has MSE 0. The learner never sees these
+points. The lab swaps them in when the challenge runs, and the learner
+fits them by watching the loss while moving the sliders and training.
+From m = 0, c = 0 at learning rate 0.01, training on the hidden dataset
+reaches MSE below 0.05 in 40 steps, inside the 50 step limit. The swap
+itself is wired into the lab in Step 2.6, Test Karo.

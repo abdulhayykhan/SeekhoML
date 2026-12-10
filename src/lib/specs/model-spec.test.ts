@@ -136,6 +136,8 @@ describe("linear regression spec", () => {
       learningRate: 0.01,
     });
     expect(result.previousLoss).toBeCloseTo(21, 10);
+    expect(result.gradients?.slope).toBeCloseTo(-17, 10);
+    expect(result.gradients?.intercept).toBeCloseTo(-8, 10);
     expect(result.state.parameters.slope).toBeCloseTo(0.17, 10);
     expect(result.state.parameters.intercept).toBeCloseTo(0.08, 10);
     expect(result.loss).toBeCloseTo(17.61835, 4);
@@ -144,12 +146,46 @@ describe("linear regression spec", () => {
     expect(markdown).toContain("17.61835");
   });
 
+  it("defines the hidden dataset and shows it is fittable in 50 steps", () => {
+    const markdown = readSpec("linear.md");
+    // The hidden dataset is defined in the spec, not in the content file,
+    // so the learner never sees the points in the lab UI.
+    expect(markdown).toContain("(0, 1), (1, 2), (2, 3), (3, 4)");
+    expect(markdown).toContain("y = x + 1");
+    const hiddenDataset: Dataset = [
+      { x: [0], y: 1 },
+      { x: [1], y: 2 },
+      { x: [2], y: 3 },
+      { x: [3], y: 4 },
+    ];
+    const perfect = createLinearRegressionState({ slope: 1, intercept: 1 });
+    expect(linearRegression.loss(perfect, hiddenDataset)).toBe(0);
+    let state = createLinearRegressionState({ slope: 0, intercept: 0 });
+    let steps = 0;
+    let loss = linearRegression.loss(state, hiddenDataset);
+    while (loss >= 0.05 && steps < 50) {
+      const result = linearRegression.trainStep(state, hiddenDataset, {
+        learningRate: 0.01,
+      });
+      state = result.state;
+      loss = result.loss;
+      steps += 1;
+    }
+    expect(steps).toBe(40);
+    expect(loss).toBeLessThan(0.05);
+    expect(markdown).toContain("40 steps");
+  });
+
   it("warns that a learning rate of 1 diverges on the same data", () => {
     const markdown = readSpec("linear.md");
     const start = createLinearRegressionState({ slope: 0, intercept: 0 });
     const result = linearRegression.trainStep(start, PERFECT_LINE, {
       learningRate: 1,
     });
+    expect(result.gradients?.slope).toBeCloseTo(-17, 10);
+    expect(result.gradients?.intercept).toBeCloseTo(-8, 10);
+    expect(result.state.parameters.slope).toBeCloseTo(17, 10);
+    expect(result.state.parameters.intercept).toBeCloseTo(8, 10);
     expect(result.loss).toBeCloseTo(1151.5, 4);
     expect(markdown).toContain("1151.5");
   });

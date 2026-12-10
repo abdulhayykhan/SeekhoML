@@ -15,8 +15,10 @@
 import { useMemo, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
+import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
+import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Slider } from "@/components/ui/Slider";
@@ -58,30 +60,29 @@ function meanSquaredError(
   return total / points.length;
 }
 
-function PlaceholderPanel({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <div className="mt-3 space-y-3 text-base leading-7 text-muted">
-        {children}
-      </div>
-      <p className="mt-5 rounded-lg border border-border bg-surface-raised px-4 py-3 text-sm leading-6 text-muted">
-        The interactive version of this step arrives in a later step. This
-        panel shows the real content for now, so the lab reads correctly
-        end to end.
-      </p>
-    </div>
-  );
-}
-
 export function LinearLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(linearContentJson);
+
+  // Quiz and challenge results are reported through callbacks only.
+  // Step 1.5 saves the reported results to progress.
+  function handleQuizComplete(result: QuizResult): void {
+    void result;
+  }
+
+  function handleChallengeComplete(challengeId: string, passed: boolean): void {
+    void challengeId;
+    void passed;
+  }
+
+  function handleChallengeAttempt(
+    challengeId: string,
+    passed: boolean,
+    message: string,
+  ): void {
+    void challengeId;
+    void passed;
+    void message;
+  }
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
   const [slope, setSlope] = useState(0);
@@ -293,19 +294,34 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       </div>
     ),
     test: (
-      <PlaceholderPanel title="Test what you learned">
-        <p>{`A quiz of ${content.quiz.length} questions, plus ${content.challenges.length} challenges:`}</p>
-        <ul className="list-disc space-y-1 pl-5">
-          {content.challenges.map((challenge) => (
-            <li key={challenge.id}>
-              <span className="font-semibold text-foreground">
-                {challenge.title}
-              </span>
-              {` - ${challenge.description}`}
-            </li>
-          ))}
-        </ul>
-      </PlaceholderPanel>
+      <div>
+        <h2 className="text-xl font-semibold">Test what you learned</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges against your live training loss. Train first if you have no loss yet.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {trainedLoss === null
+            ? `Current loss (MSE): ${mse.toFixed(4)} from the Khelo line. Train in the Train step for a trained loss.`
+            : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+        </p>
+        <div className="mt-5">
+          <QuizEngine
+            questions={content.quiz}
+            onComplete={handleQuizComplete}
+          />
+        </div>
+        <div className="mt-5">
+          <ChallengePanel
+            challenges={content.challenges}
+            labState={{
+              loss: trainedLoss ?? mse,
+              stepCount: trainState.step,
+            }}
+            onChallengeComplete={handleChallengeComplete}
+            onAttempt={handleChallengeAttempt}
+          />
+        </div>
+      </div>
     ),
   };
 

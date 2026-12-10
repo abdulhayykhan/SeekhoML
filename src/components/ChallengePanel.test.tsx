@@ -1,0 +1,212 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { ChallengePanel } from "./ChallengePanel";
+import type { Challenge } from "@/lib/content/model-content";
+import type { ChallengeLabState } from "@/lib/challenges/challenge-checks";
+
+const LOSS_CHALLENGE: Challenge = {
+  id: "reach-mse-below-0-01",
+  title: "Reach MSE below 0.01",
+  description: "Train the line until its mean squared error falls below 0.01.",
+  target: 0.01,
+  targetLabel: "MSE below 0.01",
+  maxSteps: 100,
+  check: "checkLossBelowTarget",
+  hint: "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+};
+
+const HIDDEN_CHALLENGE: Challenge = {
+  id: "fit-hidden-dataset",
+  title: "Fit the hidden dataset",
+  description:
+    "Fit a line to a hidden dataset until its mean squared error falls below 0.05.",
+  target: 0.05,
+  targetLabel: "MSE below 0.05 on the hidden dataset",
+  maxSteps: 50,
+  check: "checkFitHiddenDataset",
+  hint: "Use the slope and intercept sliders first to get close, then train in small steps.",
+};
+
+const ACCURACY_CHALLENGE: Challenge = {
+  id: "reach-accuracy",
+  title: "Reach accuracy above 0.9",
+  description: "Classify the points until accuracy rises above 0.9.",
+  target: 0.9,
+  targetLabel: "Accuracy above 0.9",
+  maxSteps: 50,
+  check: "checkAccuracyAboveTarget",
+  hint: "Accuracy challenges need a classifier model.",
+};
+
+function renderPanel(
+  challenges: Challenge[] = [LOSS_CHALLENGE],
+  labState: ChallengeLabState = { loss: 0.005, stepCount: 10 },
+) {
+  const handlers = {
+    onChallengeComplete: vi.fn(),
+    onAttempt: vi.fn(),
+  };
+  render(
+    <ChallengePanel
+      challenges={challenges}
+      labState={labState}
+      {...handlers}
+    />,
+  );
+  return handlers;
+}
+
+describe("ChallengePanel", () => {
+  it("renders each challenge with title, description, target label, and a Check button", () => {
+    renderPanel([LOSS_CHALLENGE, HIDDEN_CHALLENGE]);
+
+    expect(screen.getByText("Reach MSE below 0.01")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Train the line until its mean squared error falls below 0.01.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("MSE below 0.01")).toBeInTheDocument();
+    expect(screen.getByText("Fit the hidden dataset")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Check Fit the hidden dataset" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+      ),
+    ).not.toBeInTheDocument();
+  });
+
+  it("passes checkLossBelowTarget when the current loss is below the target", () => {
+    const { onChallengeComplete, onAttempt } = renderPanel();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(screen.getByText(/is below the target/)).toBeInTheDocument();
+    expect(onAttempt).toHaveBeenCalledWith(
+      "reach-mse-below-0-01",
+      true,
+      expect.any(String),
+    );
+    expect(onChallengeComplete).toHaveBeenCalledWith(
+      "reach-mse-below-0-01",
+      true,
+    );
+    expect(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+    ).toBeDisabled();
+  });
+
+  it("fails checkLossBelowTarget when the current loss is above the target", () => {
+    const { onChallengeComplete, onAttempt } = renderPanel(
+      [LOSS_CHALLENGE],
+      { loss: 2.5, stepCount: 3 },
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.01" }),
+    );
+
+    expect(screen.getByText(/Not yet/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+    expect(onAttempt).toHaveBeenCalledWith(
+      "reach-mse-below-0-01",
+      false,
+      expect.any(String),
+    );
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+  });
+
+  it("shows the hint after two failed attempts", () => {
+    renderPanel([LOSS_CHALLENGE], { loss: 2.5, stepCount: 3 });
+    const checkButton = screen.getByRole("button", {
+      name: "Check Reach MSE below 0.01",
+    });
+
+    fireEvent.click(checkButton);
+    expect(
+      screen.queryByText(
+        "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+      ),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(checkButton);
+    expect(
+      screen.getByText(
+        "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("passes checkFitHiddenDataset when the loss is below its target", () => {
+    const { onChallengeComplete } = renderPanel([HIDDEN_CHALLENGE], {
+      loss: 0.04,
+      stepCount: 5,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Fit the hidden dataset" }),
+    );
+
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(onChallengeComplete).toHaveBeenCalledWith(
+      "fit-hidden-dataset",
+      true,
+    );
+  });
+
+  it("reports a clear not available message for checkAccuracyAboveTarget", () => {
+    const { onChallengeComplete } = renderPanel([ACCURACY_CHALLENGE], {
+      loss: 0.01,
+      accuracy: 0.95,
+      stepCount: 5,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Check Reach accuracy above 0.9",
+      }),
+    );
+
+    expect(screen.getByText(/not available yet/)).toBeInTheDocument();
+    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+  });
+
+  it("shows a solution view with the target after giving up", () => {
+    renderPanel([LOSS_CHALLENGE], { loss: 2.5, stepCount: 3 });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Give up on Reach MSE below 0.01" }),
+    );
+
+    expect(screen.getByText("Solution")).toBeInTheDocument();
+    expect(screen.getAllByText("MSE below 0.01").length).toBeGreaterThan(0);
+    expect(screen.getByText(/train in small steps/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Check Reach MSE below 0.01" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("handles an empty challenge list without crashing", () => {
+    const onChallengeComplete = vi.fn();
+    render(
+      <ChallengePanel
+        challenges={[]}
+        labState={{ loss: 0.005, stepCount: 1 }}
+        onChallengeComplete={onChallengeComplete}
+      />,
+    );
+
+    expect(screen.getByText("No challenges yet.")).toBeInTheDocument();
+    expect(onChallengeComplete).not.toHaveBeenCalled();
+  });
+});

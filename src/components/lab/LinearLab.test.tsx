@@ -39,6 +39,32 @@ describe("LinearLab wiring, Step 1.3", () => {
     expect(screen.getByText(/Step 1, MSE/)).toBeInTheDocument();
   });
 
+  it("shows the real quiz and challenges in the Test panel", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    expect(screen.getByText("Test what you learned")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(
+      screen.getByText("What does linear regression learn from the data?"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Reach MSE below 0.01")).toBeInTheDocument();
+    expect(screen.getByText("Fit the hidden dataset")).toBeInTheDocument();
+    expect(screen.getAllByText(/Current loss/).length).toBeGreaterThan(0);
+  });
+
+  it("answers the first real quiz question in the Test panel", () => {
+    render(<LinearLab initialStep={"test" as StepId} />);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "One straight line that best fits the points",
+      }),
+    );
+
+    expect(screen.getByText("Correct")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next question" })).toBeInTheDocument();
+  });
+
   it("keeps the Dekho stage list with the Phase 2 animation note", () => {
     render(<LinearLab initialStep={"dekho" as StepId} />);
 

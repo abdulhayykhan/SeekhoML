@@ -1,0 +1,218 @@
+"use client";
+
+/**
+ * ChallengePanel, Phase 1 Step 1.4.
+ *
+ * One card per challenge, checked against the live lab state the caller
+ * passes in. Check runs the named checker: checkLossBelowTarget and
+ * checkFitHiddenDataset read the current loss, while the other two
+ * checkers report that they are not available yet. After two failed
+ * attempts the hint appears. A pass shows the passed state and reports
+ * it once through onChallengeComplete. Giving up shows the solution
+ * view with the target and a short explanation of how to reach it.
+ *
+ * Results are reported through onAttempt and onChallengeComplete only.
+ * This component never writes to storage: Step 1.5 saves the reported
+ * results to progress.
+ */
+
+import { motion } from "framer-motion";
+import { useState } from "react";
+
+import { Button } from "./ui/Button";
+import {
+  challengeSolution,
+  runChallengeCheck,
+  type ChallengeLabState,
+} from "@/lib/challenges/challenge-checks";
+import type { Challenge } from "@/lib/content/model-content";
+
+export type { ChallengeLabState };
+
+export interface ChallengePanelProps {
+  challenges: Challenge[];
+  labState: ChallengeLabState;
+  onChallengeComplete?: (challengeId: string, passed: boolean) => void;
+  onAttempt?: (challengeId: string, passed: boolean, message: string) => void;
+}
+
+interface ChallengeState {
+  attempts: number;
+  passed: boolean;
+  givenUp: boolean;
+  lastMessage: string | null;
+}
+
+const EMPTY_STATE: ChallengeState = {
+  attempts: 0,
+  passed: false,
+  givenUp: false,
+  lastMessage: null,
+};
+
+export function ChallengePanel({
+  challenges,
+  labState,
+  onChallengeComplete,
+  onAttempt,
+}: ChallengePanelProps) {
+  const [states, setStates] = useState<Record<string, ChallengeState>>({});
+
+  function stateFor(challengeId: string): ChallengeState {
+    return states[challengeId] ?? EMPTY_STATE;
+  }
+
+  function checkChallenge(challenge: Challenge) {
+    const previous = stateFor(challenge.id);
+    if (previous.passed || previous.givenUp) {
+      return;
+    }
+    const result = runChallengeCheck(challenge, labState);
+    setStates((prior) => ({
+      ...prior,
+      [challenge.id]: {
+        attempts: previous.attempts + 1,
+        passed: result.passed,
+        givenUp: false,
+        lastMessage: result.message,
+      },
+    }));
+    onAttempt?.(challenge.id, result.passed, result.message);
+    if (result.passed) {
+      onChallengeComplete?.(challenge.id, true);
+    }
+  }
+
+  function giveUp(challenge: Challenge) {
+    const previous = stateFor(challenge.id);
+    if (previous.passed || previous.givenUp) {
+      return;
+    }
+    setStates((prior) => ({
+      ...prior,
+      [challenge.id]: { ...previous, givenUp: true },
+    }));
+  }
+
+  if (challenges.length === 0) {
+    return (
+      <div className="lab-card">
+        <h3 className="lab-card-title">Challenges</h3>
+        <p className="text-base leading-7 text-muted">No challenges yet.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="lab-card">
+        <h3 className="lab-card-title">Challenges</h3>
+        <p className="text-base leading-7 text-muted">
+          {labState.loss === null
+            ? "No loss yet. Train in the Train step first, then come back and check a challenge."
+            : `Current loss: ${labState.loss.toFixed(4)} after ${labState.stepCount} training steps.`}
+        </p>
+      </div>
+      {challenges.map((challenge) => {
+        const state = stateFor(challenge.id);
+        const showHint =
+          !state.passed && !state.givenUp && state.attempts >= 2;
+        return (
+          <motion.article
+            key={challenge.id}
+            className="lab-card"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h4 className="text-lg font-bold text-foreground">
+                {challenge.title}
+              </h4>
+              {state.passed ? (
+                <span
+                  className="rounded-full border px-3 py-1 text-xs font-bold"
+                  style={{
+                    borderColor: "#4ade80",
+                    color: "#4ade80",
+                    background: "rgba(74, 222, 128, 0.12)",
+                  }}
+                >
+                  Passed
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-2 text-base leading-7 text-muted">
+              {challenge.description}
+            </p>
+            <p className="mt-3 text-base text-foreground">
+              <span className="font-semibold">Target: </span>
+              {challenge.targetLabel}
+              <span className="text-muted">
+                {` (max ${challenge.maxSteps} steps)`}
+              </span>
+            </p>
+            {state.lastMessage && !state.givenUp ? (
+              <p
+                role="status"
+                className={`mt-3 rounded-lg border px-4 py-3 text-base leading-7 ${
+                  state.passed ? "" : "text-foreground"
+                }`}
+                style={
+                  state.passed
+                    ? {
+                        borderColor: "#4ade80",
+                        background: "rgba(74, 222, 128, 0.10)",
+                        color: "#eef2f8",
+                      }
+                    : undefined
+                }
+              >
+                {state.lastMessage}
+              </p>
+            ) : null}
+            {showHint ? (
+              <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
+                <span className="font-semibold">Hint: </span>
+                {challenge.hint}
+              </p>
+            ) : null}
+            {state.givenUp ? (
+              <div className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
+                <p className="font-bold text-foreground">Solution</p>
+                <p className="mt-1 text-base leading-7 text-foreground">
+                  <span className="font-semibold">Target: </span>
+                  {challenge.targetLabel}
+                </p>
+                <p className="mt-1 text-base leading-7 text-muted">
+                  {challengeSolution(challenge)}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button
+                  variant="primary"
+                  accent="test"
+                  disabled={state.passed}
+                  onClick={() => checkChallenge(challenge)}
+                  aria-label={`Check ${challenge.title}`}
+                >
+                  Check
+                </Button>
+                <Button
+                  variant="secondary"
+                  accent="test"
+                  disabled={state.passed}
+                  onClick={() => giveUp(challenge)}
+                  aria-label={`Give up on ${challenge.title}`}
+                >
+                  Give up
+                </Button>
+              </div>
+            )}
+          </motion.article>
+        );
+      })}
+    </div>
+  );
+}

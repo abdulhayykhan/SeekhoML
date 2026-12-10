@@ -1,26 +1,147 @@
 @import "tailwindcss";
 
+/*
+ * SeekhoML design tokens, Phase 0 Step 0.2.
+ * Dark lab theme with one accent per step. These CSS variables mirror
+ * src/lib/design-tokens.ts, which is the single source of truth.
+ * Keep the two files in sync when a token changes.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --lab-background: #0a0f1e;
+  --lab-surface: #111a2e;
+  --lab-surface-raised: #16223c;
+  --lab-border: #243349;
+  --lab-text: #eef2f8;
+  --lab-muted-text: #94a3b8;
+  --lab-dekho: #2dd4bf;
+  --lab-khelo: #818cf8;
+  --lab-samjho: #a78bfa;
+  --lab-train: #fbbf24;
+  --lab-test: #4ade80;
+  --lab-chart-1: #2dd4bf;
+  --lab-chart-2: #818cf8;
+  --lab-chart-3: #a78bfa;
+  --lab-chart-4: #fbbf24;
+  --lab-chart-5: #4ade80;
+  --lab-chart-6: #fb7185;
+  --lab-chart-grid: #243349;
+  --lab-chart-axis: #64748b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--lab-background);
+  --color-surface: var(--lab-surface);
+  --color-surface-raised: var(--lab-surface-raised);
+  --color-border: var(--lab-border);
+  --color-foreground: var(--lab-text);
+  --color-muted: var(--lab-muted-text);
+  --color-dekho: var(--lab-dekho);
+  --color-khelo: var(--lab-khelo);
+  --color-samjho: var(--lab-samjho);
+  --color-train: var(--lab-train);
+  --color-test: var(--lab-test);
+  --color-chart-1: var(--lab-chart-1);
+  --color-chart-2: var(--lab-chart-2);
+  --color-chart-3: var(--lab-chart-3);
+  --color-chart-4: var(--lab-chart-4);
+  --color-chart-5: var(--lab-chart-5);
+  --color-chart-6: var(--lab-chart-6);
+  --color-chart-grid: var(--lab-chart-grid);
+  --color-chart-axis: var(--lab-chart-axis);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--lab-background);
+  color: var(--lab-text);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Shared component styles. Later phases reuse these classes through the
+ * Button, Card, and Slider components in src/components/ui.
+ */
+@layer components {
+  .lab-card {
+    background: var(--lab-surface);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .lab-card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--lab-text);
+    margin-bottom: 0.75rem;
+  }
+
+  .lab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .lab-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .lab-btn:focus-visible {
+    outline: 2px solid var(--lab-text);
+    outline-offset: 2px;
+  }
+
+  .lab-btn-primary {
+    background: var(--btn-accent, var(--lab-dekho));
+    color: #0a0f1e;
+    border: 1px solid transparent;
+  }
+
+  .lab-btn-primary:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .lab-btn-secondary {
+    background: var(--lab-surface-raised);
+    color: var(--lab-text);
+    border: 1px solid var(--lab-border);
+  }
+
+  .lab-btn-secondary:hover:not(:disabled) {
+    border-color: var(--btn-accent, var(--lab-dekho));
+  }
+
+  .lab-btn-ghost {
+    background: transparent;
+    color: var(--lab-muted-text);
+    border: 1px solid transparent;
+  }
+
+  .lab-btn-ghost:hover:not(:disabled) {
+    color: var(--lab-text);
+  }
+
+  .lab-slider {
+    width: 100%;
+    accent-color: var(--slider-accent, var(--lab-dekho));
+    cursor: pointer;
+  }
+
+  .lab-slider:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { PROGRESS_STORAGE_KEY } from "@/lib/progress/progress";
@@ -21,10 +21,58 @@ describe("SeekhoML home page", () => {
       screen.getByRole("heading", { name: "SeekhoML" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
+      screen.getAllByText(
         "Learn core machine learning by seeing it, playing with it, and training it yourself.",
       ),
-    ).toBeInTheDocument();
+    ).toHaveLength(2);
+  });
+
+  it("renders top navigation with section links and a Start learning action", () => {
+    render(<Home />);
+
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "SeekhoML" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(
+      within(nav).getByRole("link", { name: "How it works" }),
+    ).toHaveAttribute("href", "#how-it-works");
+    expect(within(nav).getByRole("link", { name: "Models" })).toHaveAttribute(
+      "href",
+      "#models",
+    );
+    expect(
+      within(nav).getByRole("link", { name: "Why SeekhoML" }),
+    ).toHaveAttribute("href", "#why-seekhoml");
+    expect(within(nav).getByRole("link", { name: "FAQ" })).toHaveAttribute(
+      "href",
+      "#faq",
+    );
+    expect(
+      within(nav).getByRole("link", { name: "Start learning" }),
+    ).toHaveAttribute("href", "#models");
+  });
+
+  it("renders the hero with both calls to action and honest facts", () => {
+    render(<Home />);
+
+    expect(
+      screen.getAllByRole("link", { name: "Start with Linear Regression" }),
+    ).toHaveLength(3);
+    expect(
+      screen.getByRole("link", { name: "Browse the model map" }),
+    ).toHaveAttribute("href", "#models");
+    for (const fact of [
+      "5 models",
+      "5 steps per lab",
+      "In-browser models",
+      "Free to use",
+    ]) {
+      // "Free to use" also appears as the heading of the free section,
+      // so it matches more than one element on the page.
+      expect(screen.getAllByText(fact).length).toBeGreaterThanOrEqual(1);
+    }
   });
 
   it("renders all five models in order with type, tagline, and five steps", () => {
@@ -42,10 +90,12 @@ describe("SeekhoML home page", () => {
         screen.getByRole("heading", { name: title }),
       ).toBeInTheDocument();
     }
-    const headings = screen
+    const modelsSection = document.getElementById("models");
+    expect(modelsSection).not.toBeNull();
+    const headings = within(modelsSection as HTMLElement)
       .getAllByRole("heading", { level: 3 })
       .map((heading) => heading.textContent);
-    expect(headings.slice(0, 5)).toEqual(titles);
+    expect(headings).toEqual(titles);
 
     expect(screen.getByText("Fit one straight line through the points."))
       .toBeInTheDocument();
@@ -56,7 +106,55 @@ describe("SeekhoML home page", () => {
     expect(screen.getByText("Clustering")).toBeInTheDocument();
 
     for (const step of ["Dekho", "Khelo", "Samjho", "Train Karo", "Test Karo"]) {
-      expect(screen.getAllByText(step)).toHaveLength(5);
+      expect(screen.getAllByText(step)).toHaveLength(6);
+    }
+  });
+
+  it("renders How it works cards in step order with a description and a learner action", () => {
+    render(<Home />);
+
+    const section = document.getElementById("how-it-works");
+    expect(section).not.toBeNull();
+    const headings = within(section as HTMLElement)
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual([
+      "Dekho",
+      "Khelo",
+      "Samjho",
+      "Train Karo",
+      "Test Karo",
+    ]);
+    expect(
+      screen.getByText("Watch the model work on real points before you touch anything."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Drag points and move sliders to change the model yourself."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Take the quiz and complete challenges to check what you learned."),
+    ).toBeInTheDocument();
+  });
+
+  it("renders at least six features drawn from the product", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole("heading", { name: "Features" }),
+    ).toBeInTheDocument();
+    for (const title of [
+      "Interactive sliders and drag and drop",
+      "Live formulas",
+      "Step by step training",
+      "Live loss curve",
+      "Exam style quiz",
+      "Interactive challenges",
+      "Models that run in the browser",
+      "Progress saved in the browser",
+    ]) {
+      expect(
+        screen.getByRole("heading", { name: title }),
+      ).toBeInTheDocument();
     }
   });
 
@@ -80,6 +178,22 @@ describe("SeekhoML home page", () => {
     expect(screen.getAllByText("Mini-lab")).toHaveLength(4);
   });
 
+  it("renders Why SeekhoML is different and the free to use note", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole("heading", { name: "Why SeekhoML is different" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/the same five steps for every model/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Free to use" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/no account needed/i)).toBeInTheDocument();
+    expect(screen.getByText(/saved in your browser/i)).toBeInTheDocument();
+  });
+
   it("shows 0 of 5 steps for every model when no progress exists", () => {
     render(<Home />);
 
@@ -101,9 +215,13 @@ describe("SeekhoML home page", () => {
   it("shows a start action linking to the Linear Regression lab when no progress exists", () => {
     render(<Home />);
 
-    expect(
-      screen.getByRole("link", { name: /Start with Linear Regression/i }),
-    ).toHaveAttribute("href", "/models/linear");
+    const startLinks = screen.getAllByRole("link", {
+      name: /Start with Linear Regression/i,
+    });
+    expect(startLinks).toHaveLength(3);
+    for (const link of startLinks) {
+      expect(link).toHaveAttribute("href", "/models/linear");
+    }
     expect(
       screen.queryByText("Continue where you left off"),
     ).not.toBeInTheDocument();
@@ -133,7 +251,7 @@ describe("SeekhoML home page", () => {
     ).toHaveAttribute("aria-valuenow", "2");
     expect(screen.getByText(/Best quiz score: 80%/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /Start with Linear Regression/i }),
+      screen.queryByText("No progress yet. Your first lab is Linear Regression."),
     ).not.toBeInTheDocument();
   });
 
@@ -143,8 +261,8 @@ describe("SeekhoML home page", () => {
 
     expect(await screen.findAllByText("0 of 5 steps")).toHaveLength(5);
     expect(
-      screen.getByRole("link", { name: /Start with Linear Regression/i }),
-    ).toBeInTheDocument();
+      screen.getAllByRole("link", { name: /Start with Linear Regression/i }),
+    ).toHaveLength(3);
   });
 
   it("links only the Linear Regression card to its lab, and the rest stay Coming soon", () => {
@@ -177,9 +295,10 @@ describe("SeekhoML home page", () => {
       .filter((link) =>
         (link.getAttribute("href") ?? "").startsWith("/models/"),
       );
-    expect(labLinks).toHaveLength(2);
-    expect(labLinks[0]).toHaveAttribute("href", "/models/linear");
-    expect(labLinks[1]).toHaveAttribute("href", "/models/linear");
+    expect(labLinks).toHaveLength(4);
+    for (const link of labLinks) {
+      expect(link).toHaveAttribute("href", "/models/linear");
+    }
   });
 
   it("marks completed steps on a model card", async () => {
@@ -197,5 +316,67 @@ describe("SeekhoML home page", () => {
       .getByRole("heading", { name: "Linear Regression" })
       .closest("article");
     expect(within(linearCard as HTMLElement).getByText("Done")).toBeInTheDocument();
+  });
+
+  it("opens and closes FAQ answers with accessible disclosure controls", () => {
+    render(<Home />);
+
+    const questions = [
+      "Is SeekhoML free?",
+      "Do I need an account?",
+      "Do I need to know Python?",
+      "Which models can I learn?",
+      "How long does one lab take?",
+      "Does my progress save?",
+    ];
+    for (const question of questions) {
+      const button = screen.getByRole("button", { name: question });
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    }
+
+    const freeButton = screen.getByRole("button", { name: "Is SeekhoML free?" });
+    fireEvent.click(freeButton);
+    expect(freeButton).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByText("Yes. SeekhoML is free to use, and there is no paid plan in V1."),
+    ).toBeInTheDocument();
+
+    fireEvent.click(freeButton);
+    expect(freeButton).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByText("Yes. SeekhoML is free to use, and there is no paid plan in V1."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders the footer with section links, the GitHub link, and the browser note", () => {
+    render(<Home />);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: "How it works" })).toHaveAttribute(
+      "href",
+      "#how-it-works",
+    );
+    expect(within(footer).getByRole("link", { name: "Models" })).toHaveAttribute(
+      "href",
+      "#models",
+    );
+    expect(within(footer).getByRole("link", { name: "Why SeekhoML" })).toHaveAttribute(
+      "href",
+      "#why-seekhoml",
+    );
+    expect(within(footer).getByRole("link", { name: "FAQ" })).toHaveAttribute(
+      "href",
+      "#faq",
+    );
+    expect(within(footer).getByRole("link", { name: /GitHub/i })).toHaveAttribute(
+      "href",
+      "https://github.com/abdulhayykhan/SeekhoML",
+    );
+    expect(
+      within(footer).getByText(/models run in your browser/i),
+    ).toBeInTheDocument();
+    expect(
+      within(footer).getByText(/Your progress is saved in this browser only/i),
+    ).toBeInTheDocument();
   });
 });

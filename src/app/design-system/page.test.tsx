@@ -44,4 +44,29 @@ describe("design system check page", () => {
     expect(screen.getByText("Muted text")).toBeInTheDocument();
     expect(screen.getByText("Chart series")).toBeInTheDocument();
   });
+
+  it("shows the new neubrutalism and glassmorphism theme", () => {
+    const { container } = render(<DesignSystemPage />);
+
+    expect(
+      screen.getByRole("heading", { name: "Glass panels" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Neubrutalism" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Glass panel example")).toBeInTheDocument();
+    expect(screen.getByText("Neubrutalist card example")).toBeInTheDocument();
+    expect(container.querySelector(".lab-glass")).not.toBeNull();
+    expect(container.querySelector(".lab-card")).not.toBeNull();
+  });
+
+  it("shows each step accent in the new style", () => {
+    render(<DesignSystemPage />);
+
+    for (const step of ["dekho", "khelo", "samjho", "train", "test"]) {
+      expect(
+        screen.getAllByRole("button", { name: new RegExp(step, "i") }).length,
+      ).toBeGreaterThanOrEqual(1);
+    }
+  });
 });

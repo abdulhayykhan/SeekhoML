@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
   CHART_COLORS,
   FONTS,
+  GLASS_TOKENS,
   LAB_COLORS,
+  MOTION_TOKENS,
+  NEUBRUTALISM_TOKENS,
   STEP_ACCENTS,
   STEP_ORDER,
   type StepId,
@@ -70,5 +75,70 @@ describe("design tokens", () => {
   it("defines the sans and mono font tokens", () => {
     expect(FONTS.sans).toContain("Geist");
     expect(FONTS.mono).toContain("Geist Mono");
+  });
+
+  it("defines neubrutalism tokens with bold borders and hard shadows", () => {
+    expect(NEUBRUTALISM_TOKENS.borderWidth).toBe("2px");
+    expect(NEUBRUTALISM_TOKENS.borderWidthThick).toBe("3px");
+    expect(NEUBRUTALISM_TOKENS.shadowColor).toMatch(HEX);
+    expect(NEUBRUTALISM_TOKENS.shadow).toContain("4px 4px 0 0");
+    expect(NEUBRUTALISM_TOKENS.shadowSmall).toContain("3px 3px 0 0");
+    expect(NEUBRUTALISM_TOKENS.shadowLarge).toContain("6px 6px 0 0");
+    expect(NEUBRUTALISM_TOKENS.shadow).toContain(
+      NEUBRUTALISM_TOKENS.shadowColor,
+    );
+    expect(NEUBRUTALISM_TOKENS.radiusCard).toBe("0.75rem");
+    expect(NEUBRUTALISM_TOKENS.radiusButton).toBe("0.5rem");
+  });
+
+  it("defines realistic glassmorphism tokens", () => {
+    expect(GLASS_TOKENS.background).toContain("rgba(");
+    expect(GLASS_TOKENS.backgroundStrong).toContain("rgba(");
+    expect(GLASS_TOKENS.border).toContain("rgba(");
+    expect(GLASS_TOKENS.highlight).toContain("rgba(");
+    expect(GLASS_TOKENS.blur).toBe("16px");
+    expect(GLASS_TOKENS.innerGlow).toContain("inset 0 1px 0");
+  });
+
+  it("defines motion tokens with short, smooth durations", () => {
+    expect(MOTION_TOKENS.durationFast).toBe("0.15s");
+    expect(MOTION_TOKENS.durationBase).toBe("0.25s");
+    expect(MOTION_TOKENS.durationSlow).toBe("0.4s");
+    expect(MOTION_TOKENS.ease).toContain("cubic-bezier");
+  });
+
+  it("keeps the new tokens in sync with the CSS variables in globals.css", () => {
+    const css = readFileSync(
+      path.join(process.cwd(), "src/app/globals.css"),
+      "utf8",
+    );
+    const values = [
+      ...Object.values(NEUBRUTALISM_TOKENS),
+      ...Object.values(GLASS_TOKENS),
+      ...Object.values(MOTION_TOKENS),
+    ];
+    for (const value of values) {
+      expect(css).toContain(value);
+    }
+    for (const variable of [
+      "--lab-border-width",
+      "--lab-border-width-thick",
+      "--lab-shadow",
+      "--lab-shadow-small",
+      "--lab-shadow-large",
+      "--lab-shadow-color",
+      "--lab-glass-background",
+      "--lab-glass-background-strong",
+      "--lab-glass-border",
+      "--lab-glass-highlight",
+      "--lab-glass-blur",
+      "--lab-glass-inner-glow",
+      "--lab-motion-fast",
+      "--lab-motion-base",
+      "--lab-motion-slow",
+      "--lab-motion-ease",
+    ]) {
+      expect(css).toContain(variable);
+    }
   });
 });

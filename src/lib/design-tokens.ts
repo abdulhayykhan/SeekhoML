@@ -1,5 +1,6 @@
 /**
- * SeekhoML design tokens, Phase 0 Step 0.2.
+ * SeekhoML design tokens, Phase 0 Step 0.2, restyled with neubrutalism
+ * and realistic glassmorphism.
  *
  * Single source of truth for the dark lab theme. The same values are
  * mirrored as CSS variables in src/app/globals.css so Tailwind utilities
@@ -69,4 +70,59 @@ export interface Fonts {
 export const FONTS: Fonts = {
   sans: "Geist, Arial, Helvetica, sans-serif",
   mono: "Geist Mono, ui-monospace, monospace",
+};
+
+export interface NeubrutalismTokens {
+  borderWidth: string;
+  borderWidthThick: string;
+  shadowColor: string;
+  shadow: string;
+  shadowSmall: string;
+  shadowLarge: string;
+  radiusCard: string;
+  radiusButton: string;
+}
+
+export const NEUBRUTALISM_TOKENS: NeubrutalismTokens = {
+  borderWidth: "2px",
+  borderWidthThick: "3px",
+  shadowColor: "#000000",
+  shadow: "4px 4px 0 0 #000000",
+  shadowSmall: "3px 3px 0 0 #000000",
+  shadowLarge: "6px 6px 0 0 #000000",
+  radiusCard: "0.75rem",
+  radiusButton: "0.5rem",
+};
+
+export interface GlassTokens {
+  background: string;
+  backgroundStrong: string;
+  border: string;
+  highlight: string;
+  blur: string;
+  innerGlow: string;
+}
+
+export const GLASS_TOKENS: GlassTokens = {
+  background: "rgba(255, 255, 255, 0.06)",
+  backgroundStrong: "rgba(255, 255, 255, 0.09)",
+  border: "rgba(255, 255, 255, 0.18)",
+  highlight: "rgba(255, 255, 255, 0.28)",
+  blur: "16px",
+  innerGlow:
+    "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.04)",
+};
+
+export interface MotionTokens {
+  durationFast: string;
+  durationBase: string;
+  durationSlow: string;
+  ease: string;
+}
+
+export const MOTION_TOKENS: MotionTokens = {
+  durationFast: "0.15s",
+  durationBase: "0.25s",
+  durationSlow: "0.4s",
+  ease: "cubic-bezier(0.22, 1, 0.36, 1)",
 };

@@ -68,9 +68,10 @@ export default function DesignSystemPage() {
           Design system
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-7 text-muted">
-          The locked dark lab theme for SeekhoML. One accent per step, shared
-          button, card, and slider styles, and one chart palette. Later labs
-          reuse these tokens instead of inventing new colours.
+          The locked dark lab theme for SeekhoML, restyled with neubrutalism
+          and realistic glassmorphism. One accent per step, bold borders with
+          hard offset shadows, translucent glass panels, and smooth motion.
+          Later labs reuse these tokens instead of inventing new colours.
         </p>
       </header>
 
@@ -91,8 +92,70 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section
+          title="Neubrutalism"
+          description="Bold 2px borders, hard offset shadows, and chunky shapes. Cards and buttons lift a little on hover and press down on tap."
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card title="Neubrutalist card example">
+              <p className="text-sm leading-6 text-muted">
+                This card uses a bold border and a hard offset shadow. Hover
+                it to see the small lift, and press its button to feel the
+                tap.
+              </p>
+              <div className="mt-4">
+                <Button accent="train">Neubrutalist button</Button>
+              </div>
+            </Card>
+            <div className="lab-card lab-motion-fade border-t-4">
+              <h2 className="lab-card-title">Hard shadow, strong contrast</h2>
+              <p className="text-sm leading-6 text-muted">
+                The shadow is solid black, offset by 4px, with no blur. Text
+                stays high contrast on the dark surface, and touch targets
+                stay at least 44px tall.
+              </p>
+            </div>
+          </div>
+        </Section>
+
+        <Section
+          title="Glass panels"
+          description="Translucent panels with backdrop blur, a light border, a soft top highlight, and a faint inner glow. Text stays fully readable on glass."
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="lab-glass lab-motion-fade">
+              <h3 className="lab-glass-title">Glass panel example</h3>
+              <p className="text-sm leading-6 text-foreground">
+                This panel sits over the dark background with blur and a
+                light reflection at the top, so it reads as glass, not as a
+                flat card.
+              </p>
+              <div className="mt-4">
+                <Button accent="dekho" variant="secondary">
+                  Glass action
+                </Button>
+              </div>
+            </div>
+            <div className="lab-glass">
+              <h3 className="lab-glass-title">Glass over colour</h3>
+              <p className="text-sm leading-6 text-foreground">
+                Glass works over accent colour too. The blur softens what is
+                behind the panel while the text keeps its strong contrast.
+              </p>
+              <div
+                className="mt-4 h-10 rounded-lg border-2 border-border"
+                style={{
+                  background:
+                    "linear-gradient(90deg, #2dd4bf, #818cf8, #a78bfa)",
+                }}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        </Section>
+
+        <Section
           title="Step accents"
-          description="Every lab step has one accent colour, used for its buttons, sliders, and highlights."
+          description="Every lab step has one accent colour, used for its buttons, sliders, and highlights, now in the neubrutalist style."
         >
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {STEP_ORDER.map((step) => (

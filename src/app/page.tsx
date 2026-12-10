@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * SeekhoML home page, Phase 1 Step 1.1.
+ * SeekhoML home page, Phase 1 Step 1.1b.
  *
- * A model map of the five MVP models, a foundations section with four
- * short mini-labs, progress per model read from localStorage, and a
- * continue or start action at the top. The Linear Regression card links
- * to its lab at /models/linear, and the start and continue actions link
- * there too, with the continue action opening the next incomplete step.
+ * A SaaS style landing page: top navigation, hero, a continue or start
+ * action, How it works, features, the model map with progress per model,
+ * foundations mini-labs, Why SeekhoML is different, a free to use note,
+ * FAQ, and a footer. The Linear Regression card links to its lab at
+ * /models/linear, and the start and continue actions link there too,
+ * with the continue action opening the next incomplete step.
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
 import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
+import { FAQS, FEATURES, HERO_FACTS, HOW_IT_WORKS } from "@/lib/home/landing";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
 import { labStepHref } from "@/lib/lab/navigation";
 import {
@@ -23,8 +25,16 @@ import {
   type ProgressStore,
 } from "@/lib/progress/progress";
 
+const NAV_LINKS = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Models", href: "#models" },
+  { label: "Why SeekhoML", href: "#why-seekhoml" },
+  { label: "FAQ", href: "#faq" },
+];
+
 export default function Home() {
   const [progress, setProgress] = useState<ProgressStore>({});
+  const [openFaqs, setOpenFaqs] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -38,224 +48,505 @@ export default function Home() {
     ? MODEL_MAP.find((model) => model.id === continueTarget.modelId)
     : undefined;
 
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
-      <header className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          SeekhoML
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-muted">
-          Learn core machine learning by seeing it, playing with it, and
-          training it yourself.
-        </p>
-        <p className="mx-auto mt-3 max-w-xl text-base leading-7 text-muted">
-          Five models, five steps each. Start with Linear Regression and work
-          through the map at your own pace.
-        </p>
-      </header>
+  function toggleFaq(index: number) {
+    setOpenFaqs((current) => {
+      const next = new Set(current);
+      if (next.has(index)) {
+        next.delete(index);
+      } else {
+        next.add(index);
+      }
+      return next;
+    });
+  }
 
-      {continueTarget && continueModel ? (
-        <section
-          aria-label="Continue where you left off"
-          className="lab-card mt-10 flex flex-col gap-4 border-2 sm:flex-row sm:items-center sm:justify-between"
-          style={{ borderColor: STEP_ACCENTS.dekho.color }}
-        >
-          <div>
-            <h2 className="text-xl font-semibold">
-              Continue where you left off
-            </h2>
-            <p className="mt-1 text-muted">
-              {`${continueModel.title} - Next up: ${STEP_ACCENTS[continueTarget.nextStep].label}`}
-            </p>
-          </div>
+  return (
+    <div id="top" className="min-h-screen w-full bg-background text-foreground">
+      <nav
+        aria-label="Main navigation"
+        className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur"
+      >
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4">
+          <Link href="/" className="text-lg font-bold tracking-tight">
+            SeekhoML
+          </Link>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-foreground">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <Link
-            href={labStepHref(continueModel.id, continueTarget.nextStep)}
-            className="lab-btn lab-btn-primary shrink-0"
+            href="#models"
+            className="lab-btn lab-btn-primary ml-auto"
             style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
           >
-            Continue {continueModel.title}
+            Start learning
           </Link>
-        </section>
-      ) : (
+        </div>
+      </nav>
+
+      <main className="mx-auto w-full max-w-6xl px-6">
+        <header className="pt-16 text-center sm:pt-20">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
+            SeekhoML
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-muted sm:text-xl">
+            Learn core machine learning by seeing it, playing with it, and
+            training it yourself.
+          </p>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted">
+            Every lab runs the model in your browser. Change the data, move
+            the sliders, and watch the fit, the formula, and the loss change
+            with you.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href="/models/linear"
+              className="lab-btn lab-btn-primary px-6 py-3 text-base"
+              style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
+            >
+              Start with Linear Regression
+            </Link>
+            <Link
+              href="#models"
+              className="lab-btn lab-btn-secondary px-6 py-3 text-base"
+            >
+              Browse the model map
+            </Link>
+          </div>
+          <ul className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2">
+            {HERO_FACTS.map((fact) => (
+              <li
+                key={fact}
+                className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium"
+              >
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </header>
+
+        {continueTarget && continueModel ? (
+          <section
+            aria-label="Continue where you left off"
+            className="lab-card mt-14 flex flex-col gap-4 border-2 sm:flex-row sm:items-center sm:justify-between"
+            style={{ borderColor: STEP_ACCENTS.dekho.color }}
+          >
+            <div>
+              <h2 className="text-xl font-semibold">
+                Continue where you left off
+              </h2>
+              <p className="mt-1 text-muted">
+                {`${continueModel.title} - Next up: ${STEP_ACCENTS[continueTarget.nextStep].label}`}
+              </p>
+            </div>
+            <Link
+              href={labStepHref(continueModel.id, continueTarget.nextStep)}
+              className="lab-btn lab-btn-primary shrink-0"
+              style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
+            >
+              Continue {continueModel.title}
+            </Link>
+          </section>
+        ) : (
+          <section
+            aria-label="Start learning"
+            className="mt-14 flex flex-col items-center gap-4 text-center"
+          >
+            <Link
+              href="/models/linear"
+              className="lab-btn lab-btn-primary"
+              style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
+            >
+              Start with Linear Regression
+            </Link>
+            <p className="text-sm text-muted">
+              No progress yet. Your first lab is Linear Regression.
+            </p>
+          </section>
+        )}
+
         <section
-          aria-label="Start learning"
-          className="mt-10 flex flex-col items-center gap-4 text-center"
+          id="how-it-works"
+          aria-labelledby="how-it-works-heading"
+          className="mt-20"
         >
+          <h2 id="how-it-works-heading" className="text-2xl font-bold sm:text-3xl">
+            How it works
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            Every lab follows the same five steps, in the same order, so you
+            always know what comes next.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {HOW_IT_WORKS.map((step, index) => (
+              <article
+                key={step.id}
+                aria-labelledby={`how-${step.id}-title`}
+                className="lab-card flex flex-col border-t-4"
+                style={{ borderTopColor: step.color }}
+              >
+                <span
+                  className="w-fit rounded-full px-2 py-1 text-xs font-semibold"
+                  style={{ background: step.color, color: "#0a0f1e" }}
+                >
+                  {`Step ${index + 1}`}
+                </span>
+                <h3
+                  id={`how-${step.id}-title`}
+                  className="mt-3 text-lg font-semibold leading-7"
+                >
+                  {step.label}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {step.description}
+                </p>
+                <p className="mt-4 text-sm leading-6">
+                  <span className="font-semibold">You will: </span>
+                  {step.learnerDoes}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="features"
+          aria-labelledby="features-heading"
+          className="mt-20"
+        >
+          <h2 id="features-heading" className="text-2xl font-bold sm:text-3xl">
+            Features
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            Everything a lab gives you, built around doing the work yourself.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((feature, index) => (
+              <article
+                key={feature.title}
+                aria-labelledby={`feature-${index}`}
+                className="lab-card flex flex-col"
+              >
+                <h3
+                  id={`feature-${index}`}
+                  className="text-base font-semibold leading-6"
+                >
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {feature.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="models" aria-labelledby="models-heading" className="mt-20">
+          <h2 id="models-heading" className="text-2xl font-bold sm:text-3xl">
+            Model map
+          </h2>
+          <p className="mt-2 text-muted">
+            Every model follows the same five steps, from watching it work to
+            testing what you learned.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {MODEL_MAP.map((model) => {
+              const modelProgress = getModelProgress(progress, model.id);
+              const completedCount = modelProgress.completedSteps.length;
+              const percent = Math.round((completedCount / 5) * 100);
+              return (
+                <article
+                  key={model.id}
+                  id={`model-${model.id}`}
+                  aria-labelledby={`model-${model.id}-title`}
+                  className="lab-card flex flex-col"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3
+                      id={`model-${model.id}-title`}
+                      className="text-lg font-semibold leading-7"
+                    >
+                      {model.title}
+                    </h3>
+                    <span className="shrink-0 rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted">
+                      {model.type}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    {model.tagline}
+                  </p>
+                  <ol className="mt-4 flex flex-wrap gap-2">
+                    {STEP_ORDER.map((step) => {
+                      const done = modelProgress.completedSteps.includes(step);
+                      return (
+                        <li
+                          key={step}
+                          className="flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-xs font-medium"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full"
+                            style={{ background: STEP_ACCENTS[step].color }}
+                          />
+                          {STEP_ACCENTS[step].label}
+                          {done ? (
+                            <span className="font-semibold text-test">Done</span>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <div className="mt-5">
+                    <div
+                      role="progressbar"
+                      aria-label={`${model.title} progress`}
+                      aria-valuenow={completedCount}
+                      aria-valuemin={0}
+                      aria-valuemax={5}
+                      className="h-2 w-full overflow-hidden rounded-full bg-border"
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${percent}%`,
+                          background: STEP_ACCENTS.dekho.color,
+                        }}
+                      />
+                    </div>
+                    <p className="mt-2 text-sm text-muted">
+                      {`${completedCount} of 5 steps${
+                        modelProgress.bestQuizScore !== null
+                          ? ` - Best quiz score: ${modelProgress.bestQuizScore}%`
+                          : ""
+                      }${
+                        modelProgress.challengesPassed.length > 0
+                          ? ` - ${modelProgress.challengesPassed.length} ${
+                              modelProgress.challengesPassed.length === 1
+                                ? "challenge"
+                                : "challenges"
+                            } passed`
+                          : ""
+                      }`}
+                    </p>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+                    {model.available ? (
+                      <span className="rounded-full bg-test px-2.5 py-1 text-xs font-semibold text-background">
+                        Available
+                      </span>
+                    ) : (
+                      <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted">
+                        Coming soon
+                      </span>
+                    )}
+                    {model.available ? (
+                      <Link
+                        href={`/models/${model.id}`}
+                        className="lab-btn lab-btn-primary"
+                      >
+                        Open lab
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="lab-btn lab-btn-secondary"
+                      >
+                        Coming soon
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          id="foundations"
+          aria-labelledby="foundations-heading"
+          className="mt-20"
+        >
+          <h2 id="foundations-heading" className="text-2xl font-bold sm:text-3xl">
+            Foundations
+          </h2>
+          <p className="mt-2 text-muted">
+            Four short mini-labs that build the ideas every model uses.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {FOUNDATIONS.map((item) => (
+              <article
+                key={item.id}
+                aria-labelledby={`foundation-${item.id}-title`}
+                className="lab-card flex flex-col"
+              >
+                <span className="w-fit rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted">
+                  Mini-lab
+                </span>
+                <h3
+                  id={`foundation-${item.id}-title`}
+                  className="mt-3 text-base font-semibold leading-6"
+                >
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {item.description}
+                </p>
+                <p className="mt-4 text-xs font-medium text-muted">
+                  Short mini-lab
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section
+          id="why-seekhoml"
+          aria-labelledby="why-seekhoml-heading"
+          className="mt-20"
+        >
+          <h2 id="why-seekhoml-heading" className="text-2xl font-bold sm:text-3xl">
+            Why SeekhoML is different
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            Reading or watching shows you the idea. SeekhoML lets you operate
+            the model yourself.
+          </p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-3">
+            <article className="lab-card">
+              <h3 className="text-base font-semibold leading-6">
+                Operate it, do not just read it
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Reading about a model or watching a video shows you the idea.
+                In a SeekhoML lab you operate the model yourself, so the idea
+                becomes something you have done.
+              </p>
+            </article>
+            <article className="lab-card">
+              <h3 className="text-base font-semibold leading-6">
+                The same five steps for every model
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Every model follows Dekho, Khelo, Samjho, Train Karo, and
+                Test Karo, so once you learn the shape of one lab, the next
+                one feels familiar.
+              </p>
+            </article>
+            <article className="lab-card">
+              <h3 className="text-base font-semibold leading-6">
+                Real numbers from live state
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                The charts, formulas, and scores come from the model running
+                in your browser right now, not from a pre-recorded animation.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section
+          id="free"
+          aria-labelledby="free-heading"
+          className="lab-card mt-20 border-2 text-center"
+          style={{ borderColor: STEP_ACCENTS.dekho.color }}
+        >
+          <h2 id="free-heading" className="text-2xl font-bold sm:text-3xl">
+            Free to use
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted">
+            SeekhoML is free to use. There is no account needed in V1, and
+            your progress is saved in your browser.
+          </p>
           <Link
             href="/models/linear"
-            className="lab-btn lab-btn-primary"
+            className="lab-btn lab-btn-primary mt-6"
             style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
           >
             Start with Linear Regression
           </Link>
-          <p className="text-sm text-muted">
-            No progress yet. Your first lab is Linear Regression.
-          </p>
         </section>
-      )}
 
-      <section id="models" aria-labelledby="models-heading" className="mt-14">
-        <h2 id="models-heading" className="text-2xl font-bold">
-          Model map
-        </h2>
-        <p className="mt-2 text-muted">
-          Every model follows the same five steps, from watching it work to
-          testing what you learned.
-        </p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {MODEL_MAP.map((model) => {
-            const modelProgress = getModelProgress(progress, model.id);
-            const completedCount = modelProgress.completedSteps.length;
-            const percent = Math.round((completedCount / 5) * 100);
-            return (
-              <article
-                key={model.id}
-                id={`model-${model.id}`}
-                aria-labelledby={`model-${model.id}-title`}
-                className="lab-card flex flex-col"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h3
-                    id={`model-${model.id}-title`}
-                    className="text-lg font-semibold leading-7"
-                  >
-                    {model.title}
-                  </h3>
-                  <span className="shrink-0 rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted">
-                    {model.type}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  {model.tagline}
-                </p>
-                <ol className="mt-4 flex flex-wrap gap-2">
-                  {STEP_ORDER.map((step) => {
-                    const done = modelProgress.completedSteps.includes(step);
-                    return (
-                      <li
-                        key={step}
-                        className="flex items-center gap-1.5 rounded-full border border-border px-2 py-1 text-xs font-medium"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 rounded-full"
-                          style={{ background: STEP_ACCENTS[step].color }}
-                        />
-                        {STEP_ACCENTS[step].label}
-                        {done ? (
-                          <span className="font-semibold text-test">Done</span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ol>
-                <div className="mt-5">
-                  <div
-                    role="progressbar"
-                    aria-label={`${model.title} progress`}
-                    aria-valuenow={completedCount}
-                    aria-valuemin={0}
-                    aria-valuemax={5}
-                    className="h-2 w-full overflow-hidden rounded-full bg-border"
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${percent}%`,
-                        background: STEP_ACCENTS.dekho.color,
-                      }}
-                    />
-                  </div>
-                  <p className="mt-2 text-sm text-muted">
-                    {`${completedCount} of 5 steps${
-                      modelProgress.bestQuizScore !== null
-                        ? ` - Best quiz score: ${modelProgress.bestQuizScore}%`
-                        : ""
-                    }${
-                      modelProgress.challengesPassed.length > 0
-                        ? ` - ${modelProgress.challengesPassed.length} ${
-                            modelProgress.challengesPassed.length === 1
-                              ? "challenge"
-                              : "challenges"
-                          } passed`
-                        : ""
-                    }`}
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
-                  {model.available ? (
-                    <span className="rounded-full bg-test px-2.5 py-1 text-xs font-semibold text-background">
-                      Available
-                    </span>
-                  ) : (
-                    <span className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted">
-                      Coming soon
-                    </span>
-                  )}
-                  {model.available ? (
-                    <Link
-                      href={`/models/${model.id}`}
-                      className="lab-btn lab-btn-primary"
-                    >
-                      Open lab
-                    </Link>
-                  ) : (
+        <section id="faq" aria-labelledby="faq-heading" className="mt-20">
+          <h2 id="faq-heading" className="text-2xl font-bold sm:text-3xl">
+            Frequently asked questions
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            Short, direct answers about using SeekhoML.
+          </p>
+          <div className="mt-6 flex flex-col gap-3">
+            {FAQS.map((faq, index) => {
+              const open = openFaqs.has(index);
+              return (
+                <div key={faq.question} className="lab-card">
+                  <h3 className="text-base font-semibold leading-6">
                     <button
                       type="button"
-                      disabled
-                      className="lab-btn lab-btn-secondary"
+                      aria-expanded={open}
+                      aria-controls={`faq-answer-${index}`}
+                      onClick={() => toggleFaq(index)}
+                      className="flex w-full items-center justify-between gap-4 py-4 text-left"
                     >
-                      Coming soon
+                      {faq.question}
+                      <span aria-hidden="true" className="shrink-0 text-muted">
+                        {open ? "-" : "+"}
+                      </span>
                     </button>
-                  )}
+                  </h3>
+                  {open ? (
+                    <p
+                      id={`faq-answer-${index}`}
+                      className="pb-4 text-sm leading-6 text-muted"
+                    >
+                      {faq.answer}
+                    </p>
+                  ) : null}
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+              );
+            })}
+          </div>
+        </section>
+      </main>
 
-      <section
-        id="foundations"
-        aria-labelledby="foundations-heading"
-        className="mt-14"
-      >
-        <h2 id="foundations-heading" className="text-2xl font-bold">
-          Foundations
-        </h2>
-        <p className="mt-2 text-muted">
-          Four short mini-labs that build the ideas every model uses.
-        </p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {FOUNDATIONS.map((item) => (
-            <article
-              key={item.id}
-              aria-labelledby={`foundation-${item.id}-title`}
-              className="lab-card flex flex-col"
-            >
-              <span className="w-fit rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted">
-                Mini-lab
-              </span>
-              <h3
-                id={`foundation-${item.id}-title`}
-                className="mt-3 text-base font-semibold leading-6"
+      <footer className="mt-20 border-t border-border">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-lg font-bold tracking-tight">SeekhoML</p>
+            <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+              Learn core machine learning by seeing it, playing with it, and
+              training it yourself.
+            </p>
+            <p className="mt-3 text-sm text-muted">
+              The models run in your browser.
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Your progress is saved in this browser only.
+            </p>
+          </div>
+          <nav aria-label="Footer navigation" className="flex flex-col gap-2 text-sm font-medium">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-muted hover:text-foreground"
               >
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-muted">
-                {item.description}
-              </p>
-              <p className="mt-4 text-xs font-medium text-muted">
-                Short mini-lab
-              </p>
-            </article>
-          ))}
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href="https://github.com/abdulhayykhan/SeekhoML"
+              className="text-muted hover:text-foreground"
+            >
+              GitHub
+            </Link>
+          </nav>
         </div>
-      </section>
-
-      <footer className="mt-14 border-t border-border pt-6 text-center text-sm text-muted">
-        Your progress is saved in this browser only.
       </footer>
-    </main>
+    </div>
   );
 }

@@ -10,10 +10,12 @@
  * FormulaPanel with live values plus a per-point breakdown table, live
  * gradients, and a one-step preview, Phase 2 Step 2.4, and Train uses
  * TrainControls plus LossChart driven by the existing linear model
- * module. The Khelo panel is a complete playground: drag and add points, slope and
- * intercept sliders, an outlier toggle that shows the MSE with and
- * without the outlier, and a Reset points control. QuizEngine and
- * ChallengePanel are Step 1.4.
+ * module, with a step-by-step mechanics view, a plain English loss
+ * status, and a divergence warning, Phase 2 Step 2.5. The Khelo panel
+ * is a complete playground: drag and add points, slope and intercept
+ * sliders, an outlier toggle that shows the MSE with and without the
+ * outlier, and a Reset points control. QuizEngine and ChallengePanel
+ * are Step 1.4.
  *
  * Progress saving, Step 1.5: the lab owns the saved progress for the
  * Linear Regression model. Leaving a step through Next, finishing the
@@ -22,10 +24,11 @@
  * left off reflect the real progress after a refresh.
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
@@ -37,6 +40,12 @@ import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import type { StepId } from "@/lib/design-tokens";
 import { computeSamjhoNumbers } from "@/lib/lab/samjho";
+import {
+  TRAIN_STEP_CAP,
+  computeTrainMechanics,
+  describeLossStatus,
+  type TrainMechanics as TrainMechanicsData,
+} from "@/lib/lab/train";
 import {
   completeStep,
   getModelProgress,
@@ -131,6 +140,20 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
   const [trainState, setTrainState] = useState(() =>
     createLinearRegressionState({ slope: 0, intercept: 0 }),
   );
+  // A ref mirror of the training state, kept current on every step and
+  // reset. Play calls trainOneStep from a timer, so the step must read
+  // the latest state even if React has not re-rendered between ticks.
+  const trainStateRef = useRef(trainState);
+  useEffect(() => {
+    trainStateRef.current = trainState;
+  }, [trainState]);
+  // Set when a step grows the loss. trainOneStep refuses to run another
+  // step while it is set, so Play stops by itself even if the timer
+  // fires again before React re-renders. Lowering the learning rate or
+  // resetting clears it, so the learner can try again.
+  const divergedRef = useRef(false);
+  const [lastMechanics, setLastMechanics] =
+    useState<TrainMechanicsData | null>(null);
   const [learningRate, setLearningRate] = useState(
     content.train.defaultLearningRate,
   );
@@ -182,14 +205,41 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
   }
 
   function trainOneStep() {
-    setTrainState((previous) =>
-      linearRegression.trainStep(previous, dataset, { learningRate }).state,
+    const previous = trainStateRef.current;
+    if (previous.step >= TRAIN_STEP_CAP || divergedRef.current) {
+      setPlaying(false);
+      return;
+    }
+    const result = linearRegression.trainStep(previous, dataset, {
+      learningRate,
+    });
+    trainStateRef.current = result.state;
+    setTrainState(result.state);
+    setLastMechanics(
+      computeTrainMechanics(previous, result, allPoints, learningRate),
     );
+    // A step that grows the loss has overshot the best line, so Play
+    // stops by itself instead of running away.
+    if (result.loss > result.previousLoss) {
+      divergedRef.current = true;
+      setPlaying(false);
+    }
   }
 
   function resetTraining() {
     setPlaying(false);
-    setTrainState(createLinearRegressionState({ slope: 0, intercept: 0 }));
+    divergedRef.current = false;
+    const initial = createLinearRegressionState({ slope: 0, intercept: 0 });
+    trainStateRef.current = initial;
+    setTrainState(initial);
+    setLastMechanics(null);
+  }
+
+  function handleLearningRateChange(value: number) {
+    // A new learning rate is a new attempt, so a past divergence no
+    // longer blocks training.
+    divergedRef.current = false;
+    setLearningRate(value);
   }
 
   const trainedLoss =
@@ -198,10 +248,42 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       : null;
   const trainStatus =
     trainState.step === 0
-      ? "No training yet. Press Step or Play to run the first training step."
+      ? "Step 0. Press Step or Play to run the first training step."
       : `Step ${trainState.step}, MSE ${trainedLoss?.toFixed(4)}. ` +
         `Slope ${trainState.parameters.slope.toFixed(2)}, ` +
         `intercept ${trainState.parameters.intercept.toFixed(2)}.`;
+
+  // The loss status reads the loss before training plus the loss after
+  // every step, so it can say whether the loss is falling, has stopped
+  // improving, or is growing.
+  const initialLoss =
+    dataset.length === 0
+      ? 0
+      : linearRegression.loss(
+          createLinearRegressionState({ slope: 0, intercept: 0 }),
+          dataset,
+        );
+  const lossStatus = describeLossStatus([
+    initialLoss,
+    ...trainState.lossHistory,
+  ]);
+  const diverged = lossStatus.kind === "diverging";
+  const reachedCap = trainState.step >= TRAIN_STEP_CAP;
+
+  // Before any step, the mechanics view previews what the next step
+  // will do, computed as a dry run through the model module without
+  // changing the training state. After a step, it shows the mechanics
+  // of the step that just ran.
+  const previewMechanics =
+    trainState.step === 0 && dataset.length > 0
+      ? computeTrainMechanics(
+          trainState,
+          linearRegression.trainStep(trainState, dataset, { learningRate }),
+          allPoints,
+          learningRate,
+        )
+      : null;
+  const shownMechanics = lastMechanics ?? previewMechanics;
 
   const steps: Record<StepId, ReactNode> = {
     dekho: (
@@ -410,9 +492,35 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             onPause={() => setPlaying(false)}
             onReset={resetTraining}
             onSpeedChange={setSpeed}
-            onLearningRateChange={setLearningRate}
+            onLearningRateChange={handleLearningRateChange}
           />
         </div>
+        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+          {lossStatus.text}
+        </p>
+        {diverged ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border-2 border-[#f87171] bg-[#f87171]/10 px-4 py-3 text-base leading-7 text-foreground"
+          >
+            The loss grew instead of shrinking. The learning rate is too
+            high, so the step overshot the best line. Training stopped.
+            Lower the learning rate and press Reset to try again.
+          </p>
+        ) : null}
+        {reachedCap ? (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
+            {`Reached the ${TRAIN_STEP_CAP} step limit. Press Reset to train again.`}
+          </p>
+        ) : null}
+        {shownMechanics ? (
+          <div className="mt-5">
+            <TrainMechanics
+              mechanics={shownMechanics}
+              completed={lastMechanics !== null}
+            />
+          </div>
+        ) : null}
         <div className="mt-5">
           <LossChart
             lossHistory={trainState.lossHistory}

@@ -34,7 +34,13 @@ Live site: https://seekhoml.vercel.app/
   a per-point breakdown table (x, y, prediction, error, squared error),
   the MSE as the mean of the squared errors, live gradients for m and
   c, and a one-step preview of m and c after one gradient descent step
-  at the current learning rate.
+  at the current learning rate. Step 2.5 done: the Train Karo panel is
+  complete, with Step and Play that train through the model module
+  (Play stops by itself at 100 steps or when the loss diverges), a
+  step-by-step mechanics view of the forward pass, loss, gradients,
+  and parameter update with live numbers, a plain English loss status
+  line, and a warning when a too-high learning rate overshoots the
+  best line.
 
 ## The five steps
 
@@ -216,6 +222,14 @@ The reference lab, at `/models/linear`:
   step at the current learning rate. All numbers come from the same
   shared state and the same model module as Khelo and Train, so the
   panels can never disagree.
+- **Train Karo:** Step, Play, Pause, Reset, a speed control, and a
+  learning rate slider (0.001 to 1), a live MSE loss curve, a
+  step-by-step mechanics view (forward pass, loss, gradients,
+  parameter update) with live numbers from the model module, a plain
+  English loss status line, and a warning plus an automatic stop when
+  a too-high learning rate makes the loss grow. Play stops by itself
+  at 100 steps. A learning rate of 1 grows the loss from 47.16 to
+  16539.23 in one step, because the step overshoots the best line.
 - **Quiz:** 6 questions with four options each, in `QuizEngine`.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
   steps, learning rate 0.01) and `fit-hidden-dataset` (fit a hidden

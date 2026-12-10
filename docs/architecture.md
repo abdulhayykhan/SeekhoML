@@ -79,7 +79,13 @@ walkthrough driven by the Dekho stages in the content file, with the
 stage maths in `src/lib/lab/dekho.ts`. The first line is y = x, the
 best fit is the least squares line through the lab points, and the MSE
 shown is computed through the shared linear model module, so it can
-never disagree with the other steps.
+never disagree with the other steps. Its Train panel is
+`src/components/lab/TrainMechanics.tsx` (Phase 2 Step 2.5): the
+mechanics of each gradient descent step from `src/lib/lab/train.ts`,
+forward pass, loss, gradients, and parameter update, all computed
+through the shared linear model module, plus a plain English loss
+status and a divergence warning. Play stops by itself at 100 steps
+or when a step grows the loss.
 
 ## Shared lab components
 
@@ -99,6 +105,10 @@ by the lab panels:
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: Step, Play, Speed, Reset and the learning rate.
+  Play advances on a timer that calls the step callback.
+- `src/components/lab/TrainMechanics.tsx`: the step-by-step view of one
+  gradient descent step, in order, with the parameter update
+  highlighted when the step just ran.
 - `QuizEngine.tsx`: exam-style quiz, keeps the best score.
 - `ChallengePanel.tsx`: interactive challenges with a named check
   function.

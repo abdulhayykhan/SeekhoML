@@ -3,9 +3,8 @@
 Learn core machine learning by seeing it, playing with it, and training it
 yourself.
 
-SeekhoML is a visually interactive learning platform for core ML models,
-aligned to the DUET BS AI Machine Learning syllabus (Lectures 1–22). Every
-model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
+SeekhoML is a visually interactive learning platform for core ML models.
+Every model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
 Karo, Test Karo** — animated diagrams, sliders and drag-and-drop, live
 formulas, step-by-step training with live loss curves, and exam-style tests
 with interactive challenges.

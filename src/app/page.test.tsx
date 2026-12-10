@@ -1,9 +1,19 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { PROGRESS_STORAGE_KEY } from "@/lib/progress/progress";
 
 import Home from "./page";
 
+function saveProgress(value: unknown) {
+  window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(value));
+}
+
 describe("SeekhoML home page", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it("renders the SeekhoML title and tagline", () => {
     render(<Home />);
 
@@ -15,5 +25,158 @@ describe("SeekhoML home page", () => {
         "Learn core machine learning by seeing it, playing with it, and training it yourself.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("renders all five models in order with type, tagline, and five steps", () => {
+    render(<Home />);
+
+    const titles = [
+      "Linear Regression",
+      "Logistic Regression",
+      "Decision Tree",
+      "K-Nearest Neighbours",
+      "K-Means",
+    ];
+    for (const title of titles) {
+      expect(
+        screen.getByRole("heading", { name: title }),
+      ).toBeInTheDocument();
+    }
+    const headings = screen
+      .getAllByRole("heading", { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings.slice(0, 5)).toEqual(titles);
+
+    expect(screen.getByText("Fit one straight line through the points."))
+      .toBeInTheDocument();
+    expect(screen.getByText("Draw a boundary that separates two classes."))
+      .toBeInTheDocument();
+    expect(screen.getByText("Regression")).toBeInTheDocument();
+    expect(screen.getAllByText("Classification")).toHaveLength(3);
+    expect(screen.getByText("Clustering")).toBeInTheDocument();
+
+    for (const step of ["Dekho", "Khelo", "Samjho", "Train Karo", "Test Karo"]) {
+      expect(screen.getAllByText(step)).toHaveLength(5);
+    }
+  });
+
+  it("renders all four foundations as short mini-labs", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole("heading", { name: "Foundations" }),
+    ).toBeInTheDocument();
+    for (const title of [
+      "Train / Test Split",
+      "Overfitting vs Underfitting",
+      "Bias and Variance",
+      "How to Read a Loss Curve",
+    ]) {
+      expect(
+        screen.getByRole("heading", { name: title }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getAllByText("Short mini-lab")).toHaveLength(4);
+    expect(screen.getAllByText("Mini-lab")).toHaveLength(4);
+  });
+
+  it("shows 0 of 5 steps for every model when no progress exists", () => {
+    render(<Home />);
+
+    expect(screen.getAllByText("0 of 5 steps")).toHaveLength(5);
+    for (const title of [
+      "Linear Regression",
+      "Logistic Regression",
+      "Decision Tree",
+      "K-Nearest Neighbours",
+      "K-Means",
+    ]) {
+      const bar = screen.getByRole("progressbar", {
+        name: `${title} progress`,
+      });
+      expect(bar).toHaveAttribute("aria-valuenow", "0");
+    }
+  });
+
+  it("shows a start action and no continue card when no progress exists", () => {
+    render(<Home />);
+
+    expect(
+      screen.getByRole("link", { name: /Start with Linear Regression/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Continue where you left off"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows progress, a continue card, and the next step when progress exists", async () => {
+    saveProgress({
+      linear: {
+        completedSteps: ["dekho", "khelo"],
+        bestQuizScore: 80,
+        challengesPassed: [],
+      },
+    });
+    render(<Home />);
+
+    expect(
+      await screen.findByText("Continue where you left off"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Continue Linear Regression/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Next up: Samjho/)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 5 steps/)).toBeInTheDocument();
+    expect(screen.getAllByText("0 of 5 steps")).toHaveLength(4);
+    expect(
+      screen.getByRole("progressbar", { name: "Linear Regression progress" }),
+    ).toHaveAttribute("aria-valuenow", "2");
+    expect(screen.getByText(/Best quiz score: 80%/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Start with Linear Regression/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows corrupt saved progress as 0 of 5 with no error", async () => {
+    window.localStorage.setItem(PROGRESS_STORAGE_KEY, "not json {");
+    render(<Home />);
+
+    expect(await screen.findAllByText("0 of 5 steps")).toHaveLength(5);
+    expect(
+      screen.getByRole("link", { name: /Start with Linear Regression/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("marks only Linear Regression available and the rest Coming soon, with no lab links", () => {
+    render(<Home />);
+
+    expect(screen.getByText("Available")).toBeInTheDocument();
+    expect(screen.getAllByText("Coming soon")).toHaveLength(8);
+    const links = screen.getAllByRole("link");
+    for (const link of links) {
+      expect(link.getAttribute("href") ?? "").not.toMatch(/^\/lab/);
+    }
+    const linearCard = screen
+      .getByRole("heading", { name: "Linear Regression" })
+      .closest("article");
+    expect(linearCard).not.toBeNull();
+    expect(within(linearCard as HTMLElement).queryByText("Coming soon")).toBeNull();
+  });
+
+  it("marks completed steps on a model card", async () => {
+    saveProgress({
+      linear: {
+        completedSteps: ["dekho"],
+        bestQuizScore: null,
+        challengesPassed: [],
+      },
+    });
+    render(<Home />);
+
+    await screen.findByText("Continue where you left off");
+    const linearCard = screen
+      .getByRole("heading", { name: "Linear Regression" })
+      .closest("article");
+    expect(within(linearCard as HTMLElement).getByText("Done")).toBeInTheDocument();
   });
 });

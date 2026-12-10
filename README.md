@@ -5,7 +5,7 @@ yourself.
 
 SeekhoML is a visually interactive learning platform for core ML models.
 Every model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
-Karo, Test Karo** — animated diagrams, sliders and drag-and-drop, live
+Karo, Test Karo**, animated diagrams, sliders and drag-and-drop, live
 formulas, step-by-step training with live loss curves, and exam-style tests
 with interactive challenges.
 
@@ -14,7 +14,7 @@ with interactive challenges.
 - **Framework:** Next.js 16 (App Router) + TypeScript + React 19
 - **Styling:** Tailwind CSS 4
 - **Visuals:** D3.js + Canvas, KaTeX, Framer Motion (from Phase 1 on)
-- **ML:** Models written in plain TypeScript and run in the browser — no
+- **ML:** Models written in plain TypeScript and run in the browser, no
   black-box libraries, no backend ML in V1
 - **Tests:** Vitest + Testing Library
 - **Deployment:** Vercel only (free tier). No custom build config needed.
@@ -51,5 +51,5 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Test-driven and step-by-step: every step is written, then verified
 (`npm run build`, `npx tsc --noEmit`, `npm run lint`, `npm test`, page
-renders), and only then pushed to `main`. One step at a time — no step is
+renders), and only then pushed to `main`. One step at a time, no step is
 started before the previous one is verified and pushed.

@@ -1,0 +1,76 @@
+# Linear Regression spec
+
+Model id: `linear`
+Tagline: Fit one straight line through the points.
+
+## Overview
+
+Linear regression fits one straight line through a scatter of points.
+After this lab the learner can read the slope and intercept off a line,
+predict y for a new x, explain mean squared error, and train the line
+with gradient descent. The lab uses small two-column datasets with one
+input x and one target y. The line has two parameters, the slope m and
+the intercept c, and training lowers the mean squared error (MSE).
+
+## Dekho stages
+
+1. **The points** (8s): A scatter of points appears. Each point is one example with an input x and a target y.
+2. **A first line tries to fit** (10s): A straight line appears through the points. At first it misses most of them.
+3. **Errors become visible** (12s): Vertical lines join each point to the line. A long line means a large error for that point.
+4. **The errors shrink** (10s): The line moves a little at a time. The vertical lines get shorter as the line fits better.
+
+## Khelo controls
+
+- `slope`: **Slope m**, slider, range -5 to 5, step 0.1, default 0.
+- `intercept`: **Intercept c**, slider, range -5 to 5, step 0.1, default 0.
+- `outlier`: **Add an outlier point**, toggle, default off.
+- `add-point`: **Add a point by dragging**, drag.
+
+## Formula
+
+- Formula: `y = mx + c`
+- Formula (plain): `y = m * x + c`
+- Formula (KaTeX): `y = mx + c`
+- Loss formula: `MSE = (1 / n) * sum((y - prediction) ^ 2)`
+- Loss formula (KaTeX): `MSE = \frac{1}{n} \sum (y - \hat{y})^2`
+- Live values: m (Slope), c (Intercept), mse (Mean squared error).
+
+## Train controls
+
+- Method: gradient-descent
+- Loss: MSE
+- Default learning rate: 0.01
+- Learning rate range: 0.001 to 1
+- Lab controls: Step, Play, Speed, Reset.
+- Update rules:
+  - m: `m = m - learningRate * gradientM`
+  - c: `c = c - learningRate * gradientC`
+
+Worked step: from m = 0, c = 0, one gradient descent step at learning
+rate 0.01 on the points (0, 1), (1, 3), (2, 5), (3, 7), which lie on
+y = 2x + 1, gives m = 0.17, c = 0.08, and loss 17.61835, down from 21.
+The gradients in that step are -17 for m and -8 for c, so each parameter
+moves against its gradient: 0 minus 0.01 times -17 is 0.17, and
+0 minus 0.01 times -8 is 0.08.
+
+Caution: a learning rate of 1 on the same data diverges. After one step
+the loss grows to 1151.5 instead of falling, because the step overshoots
+the best line.
+
+## Quiz topics
+
+- **What linear regression does**: What does linear regression learn from the data? Correct answer: "One straight line that best fits the points".
+- **Using y = mx + c**: With m = 2 and c = 1, what is y when x = 3? Correct answer: "7".
+- **Squared error**: With m = 1 and c = 0, what is the squared error for the point (2, 5)? Correct answer: "9".
+- **Mean squared error**: The points (0, 1), (1, 3), and (2, 5) lie on y = 2x + 1. What is the MSE? Correct answer: "0".
+- **Gradient descent update**: In the update m := m - learningRate * gradientM, the gradient for m is negative. What happens to m? Correct answer: "m increases".
+- **Learning rate**: What happens when the learning rate is far too high? Correct answer: "The loss grows and the line diverges".
+
+Worked checks: m = 2, c = 1, x = 3 gives y = 7. With m = 1 and c = 0,
+the point (2, 5) has prediction 2, error 3, and squared error is 9.
+Points that lie exactly on y = 2x + 1 have MSE is 0.
+
+## Challenges
+
+- `reach-mse-below-0-01`: **Reach MSE below 0.01**, target 0.01, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
+- `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Use the slope and intercept sliders first to get close, then train in small steps.

@@ -36,6 +36,16 @@ content file; it throws a clear error listing every problem when a file
 does not match the format. Linear Regression is the reference model
 (`src/lib/models/linear.ts`, `content/models/linear.json`).
 
+## Spec sheets
+
+Every model has one spec sheet in `content/specs/<id>.md`, written from
+`content/specs/TEMPLATE.md`: Overview, Dekho stages, Khelo controls,
+Formula, Train controls, Quiz topics, and Challenges. Every section is
+required, and every number in a spec must match the model content file
+and the model module. The parser and cross-check live in
+`src/lib/specs/model-spec.ts`; Linear Regression (`content/specs/linear.md`)
+is the completed reference spec.
+
 ## How to run
 
 ```bash

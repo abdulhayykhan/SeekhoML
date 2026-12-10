@@ -1,0 +1,228 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import linearContent from "../../../content/models/linear.json";
+import { parseModelContent } from "../content/model-content";
+import {
+  createLinearRegressionState,
+  linearRegression,
+} from "../models/linear";
+import type { Dataset } from "../models/types";
+import {
+  SPEC_SECTIONS,
+  parseModelSpec,
+  validateModelSpecText,
+  validateSpecAgainstContent,
+} from "./model-spec";
+
+const specsDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../content/specs",
+);
+
+function readSpec(name: string): string {
+  return readFileSync(path.join(specsDir, name), "utf8");
+}
+
+function removeSection(markdown: string, section: string): string {
+  const lines = markdown.split("\n");
+  const start = lines.findIndex((line) => line === `## ${section}`);
+  expect(start).toBeGreaterThanOrEqual(0);
+  let end = lines.findIndex(
+    (line, index) => index > start && line.startsWith("## "),
+  );
+  if (end === -1) {
+    end = lines.length;
+  }
+  return [...lines.slice(0, start), ...lines.slice(end)].join("\n");
+}
+
+// A perfect line, y = 2x + 1, so the correct answers are known exactly.
+const PERFECT_LINE: Dataset = [
+  { x: [0], y: 1 },
+  { x: [1], y: 3 },
+  { x: [2], y: 5 },
+  { x: [3], y: 7 },
+];
+
+describe("spec sheet template", () => {
+  it("has every required section, in order, with guidance on what belongs in it", () => {
+    const template = readSpec("TEMPLATE.md");
+    expect(SPEC_SECTIONS).toEqual([
+      "Overview",
+      "Dekho stages",
+      "Khelo controls",
+      "Formula",
+      "Train controls",
+      "Quiz topics",
+      "Challenges",
+    ]);
+    expect(validateModelSpecText(template)).toEqual([]);
+    for (const section of SPEC_SECTIONS) {
+      expect(template).toContain(`## ${section}`);
+      expect(template).toContain("What belongs here");
+    }
+  });
+
+  it("is a fill-in form, not a finished spec for a real model", () => {
+    const template = readSpec("TEMPLATE.md");
+    expect(() => parseModelSpec(template)).toThrow("unknown model id");
+  });
+});
+
+describe("linear regression spec", () => {
+  it("parses with no errors and names the model", () => {
+    const spec = parseModelSpec(readSpec("linear.md"));
+    expect(spec.modelId).toBe("linear");
+    expect(spec.title).toBe("Linear Regression");
+    expect(spec.tagline).toBe("Fit one straight line through the points.");
+    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+  });
+
+  it("matches the linear content file on every section", () => {
+    const content = parseModelContent(linearContent);
+    const spec = parseModelSpec(readSpec("linear.md"));
+    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
+    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
+      content.dekho.stages.map((stage) => stage.title),
+    );
+    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
+      content.dekho.stages.map((stage) => stage.durationSeconds),
+    );
+    expect(spec.kheloControls.map((control) => control.id)).toEqual(
+      content.khelo.controls.map((control) => control.id),
+    );
+    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
+    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
+    expect(spec.defaultLearningRate).toBe(
+      content.train.defaultLearningRate,
+    );
+    expect(
+      spec.quiz.map((item) => item.topic),
+    ).toEqual(content.quiz.map((item) => item.topic));
+    expect(
+      spec.quiz.map((item) => item.correctAnswer),
+    ).toEqual(
+      content.quiz.map(
+        (item) => item.options[item.correctOptionIndex],
+      ),
+    );
+    expect(spec.challenges.map((item) => item.id)).toEqual(
+      content.challenges.map((item) => item.id),
+    );
+    expect(spec.challenges.map((item) => item.target)).toEqual(
+      content.challenges.map((item) => item.target),
+    );
+  });
+
+  it("states the worked numbers the model module itself computes", () => {
+    const markdown = readSpec("linear.md");
+    const state = createLinearRegressionState({ slope: 2, intercept: 1 });
+    expect(linearRegression.predict(state, [3])).toBe(7);
+    expect(markdown).toContain("y = 7");
+    const unitState = createLinearRegressionState({ slope: 1, intercept: 0 });
+    const point = { x: [2], y: 5 };
+    const error = (point.y ?? 0) - linearRegression.predict(unitState, point.x);
+    expect(error * error).toBe(9);
+    expect(markdown).toContain("squared error is 9");
+    expect(linearRegression.loss(state, PERFECT_LINE)).toBe(0);
+    expect(markdown).toContain("MSE is 0");
+
+    const start = createLinearRegressionState({ slope: 0, intercept: 0 });
+    const result = linearRegression.trainStep(start, PERFECT_LINE, {
+      learningRate: 0.01,
+    });
+    expect(result.previousLoss).toBeCloseTo(21, 10);
+    expect(result.state.parameters.slope).toBeCloseTo(0.17, 10);
+    expect(result.state.parameters.intercept).toBeCloseTo(0.08, 10);
+    expect(result.loss).toBeCloseTo(17.61835, 4);
+    expect(markdown).toContain("m = 0.17");
+    expect(markdown).toContain("c = 0.08");
+    expect(markdown).toContain("17.61835");
+  });
+
+  it("warns that a learning rate of 1 diverges on the same data", () => {
+    const markdown = readSpec("linear.md");
+    const start = createLinearRegressionState({ slope: 0, intercept: 0 });
+    const result = linearRegression.trainStep(start, PERFECT_LINE, {
+      learningRate: 1,
+    });
+    expect(result.loss).toBeCloseTo(1151.5, 4);
+    expect(markdown).toContain("1151.5");
+  });
+});
+
+describe("spec validation failures", () => {
+  it("fails when a required section is missing", () => {
+    const markdown = removeSection(readSpec("linear.md"), "Challenges");
+    const errors = validateModelSpecText(markdown);
+    expect(errors.join(" ")).toContain("Challenges");
+    expect(errors.join(" ")).toContain("missing");
+    expect(() => parseModelSpec(markdown)).toThrow("Challenges");
+  });
+
+  it("fails when a required section is empty", () => {
+    const markdown = readSpec("linear.md").replace(
+      /## Quiz topics\n[\s\S]*?\n## Challenges/,
+      "## Quiz topics\n\n## Challenges",
+    );
+    const errors = validateModelSpecText(markdown);
+    expect(errors.join(" ")).toContain("Quiz topics");
+    expect(errors.join(" ")).toContain("empty");
+    expect(() => parseModelSpec(markdown)).toThrow("Quiz topics");
+  });
+
+  it("fails on a duplicate section", () => {
+    const markdown = `${readSpec("linear.md")}\n\n## Challenges\n\nExtra copy.\n`;
+    const errors = validateModelSpecText(markdown);
+    expect(errors.join(" ")).toContain("duplicate");
+    expect(() => parseModelSpec(markdown)).toThrow("duplicate");
+  });
+
+  it("fails when sections are out of order", () => {
+    const markdown = readSpec("linear.md");
+    const challenges = removeSection(markdown, "Challenges");
+    const block = markdown.slice(markdown.indexOf("## Challenges"));
+    const reordered = `${block}\n\n${challenges}`;
+    expect(validateModelSpecText(reordered).join(" ")).toContain("order");
+  });
+
+  it("fails when the model id line is missing", () => {
+    const markdown = readSpec("linear.md").replace(
+      /^Model id: `linear`\n/m,
+      "",
+    );
+    expect(validateModelSpecText(markdown).join(" ")).toContain("Model id");
+  });
+
+  it("fails the cross-check when a number in the spec is tampered with", () => {
+    const content = parseModelContent(linearContent);
+    const tamperedTarget = parseModelSpec(
+      readSpec("linear.md").replace("target 0.01,", "target 0.02,"),
+    );
+    expect(validateSpecAgainstContent(tamperedTarget, content)).toContain(
+      "challenges[0].target: spec says 0.02 but content says 0.01",
+    );
+    const tamperedRate = parseModelSpec(
+      readSpec("linear.md").replace(
+        "Default learning rate: 0.01",
+        "Default learning rate: 0.02",
+      ),
+    );
+    expect(validateSpecAgainstContent(tamperedRate, content)).toContain(
+      "train.defaultLearningRate: spec says 0.02 but content says 0.01",
+    );
+    const tamperedAnswer = parseModelSpec(
+      readSpec("linear.md").replace(
+        'Correct answer: "7"',
+        'Correct answer: "8"',
+      ),
+    );
+    expect(
+      validateSpecAgainstContent(tamperedAnswer, content).join(" "),
+    ).toContain("quiz[1].correctAnswer");
+  });
+});

@@ -312,6 +312,28 @@ body {
     animation: lab-fade-in var(--lab-motion-slow) var(--lab-motion-ease) both;
   }
 
+  .lab-step-nav {
+    min-height: 2.75rem;
+    transition:
+      transform var(--lab-motion-base) var(--lab-motion-ease),
+      box-shadow var(--lab-motion-base) var(--lab-motion-ease),
+      border-color var(--lab-motion-fast) ease,
+      background-color var(--lab-motion-fast) ease;
+  }
+
+  .lab-step-nav:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+  }
+
+  .lab-step-nav:active:not(:disabled) {
+    transform: translate(2px, 2px);
+  }
+
+  .lab-step-nav:focus-visible {
+    outline: 3px solid var(--lab-text);
+    outline-offset: 2px;
+  }
+
   .lab-motion-lift {
     transition:
       transform var(--lab-motion-base) var(--lab-motion-ease),
@@ -338,12 +360,14 @@ body {
   .lab-card,
   .lab-btn,
   .lab-slider,
+  .lab-step-nav,
   .lab-motion-lift {
     transition: none;
   }
 
   .lab-card:hover,
   .lab-btn:hover:not(:disabled),
+  .lab-step-nav:hover:not(:disabled),
   .lab-motion-lift:hover {
     transform: none;
   }

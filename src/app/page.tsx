@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
 
 import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
@@ -31,6 +32,18 @@ const NAV_LINKS = [
   { label: "Why SeekhoML", href: "#why-seekhoml" },
   { label: "FAQ", href: "#faq" },
 ];
+
+/**
+ * Shared fade and lift for sections and cards. MotionConfig with
+ * reducedMotion="user" below turns these off when the user prefers
+ * reduced motion, so the page stays still for them.
+ */
+const fadeUp = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.4, ease: "easeOut" },
+} as const;
 
 export default function Home() {
   const [progress, setProgress] = useState<ProgressStore>({});
@@ -61,10 +74,11 @@ export default function Home() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div id="top" className="min-h-screen w-full bg-background text-foreground">
       <nav
         aria-label="Main navigation"
-        className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur"
+        className="sticky top-0 z-10 border-b-2 border-border bg-background/95 shadow-[4px_4px_0_0_#000000] backdrop-blur"
       >
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-4">
           <Link href="/" className="text-lg font-bold tracking-tight">
@@ -90,7 +104,19 @@ export default function Home() {
       </nav>
 
       <main className="mx-auto w-full max-w-6xl px-6">
-        <header className="pt-16 text-center sm:pt-20">
+        <motion.header
+          className="pt-16 text-center sm:pt-20"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+        >
+          <div
+            className="lab-glass px-6 py-10 sm:px-10"
+            style={{
+              borderColor: STEP_ACCENTS.dekho.color,
+              borderWidth: "2px",
+            }}
+          >
           <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
             SeekhoML
           </h1>
@@ -122,19 +148,24 @@ export default function Home() {
             {HERO_FACTS.map((fact) => (
               <li
                 key={fact}
-                className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium"
+                className="rounded-full border-2 border-border bg-surface px-3 py-1.5 text-sm font-medium shadow-[3px_3px_0_0_#000000]"
               >
                 {fact}
               </li>
             ))}
           </ul>
-        </header>
+          </div>
+        </motion.header>
 
         {continueTarget && continueModel ? (
-          <section
+          <motion.section
             aria-label="Continue where you left off"
-            className="lab-card mt-14 flex flex-col gap-4 border-2 sm:flex-row sm:items-center sm:justify-between"
-            style={{ borderColor: STEP_ACCENTS.dekho.color }}
+            className="lab-glass mt-14 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            style={{
+              borderColor: STEP_ACCENTS.dekho.color,
+              borderWidth: "2px",
+            }}
+            {...fadeUp}
           >
             <div>
               <h2 className="text-xl font-semibold">
@@ -151,11 +182,12 @@ export default function Home() {
             >
               Continue {continueModel.title}
             </Link>
-          </section>
+          </motion.section>
         ) : (
-          <section
+          <motion.section
             aria-label="Start learning"
             className="mt-14 flex flex-col items-center gap-4 text-center"
+            {...fadeUp}
           >
             <Link
               href="/models/linear"
@@ -167,13 +199,14 @@ export default function Home() {
             <p className="text-sm text-muted">
               No progress yet. Your first lab is Linear Regression.
             </p>
-          </section>
+          </motion.section>
         )}
 
-        <section
+        <motion.section
           id="how-it-works"
           aria-labelledby="how-it-works-heading"
           className="mt-20"
+          {...fadeUp}
         >
           <h2 id="how-it-works-heading" className="text-2xl font-bold sm:text-3xl">
             How it works
@@ -184,11 +217,19 @@ export default function Home() {
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {HOW_IT_WORKS.map((step, index) => (
-              <article
+              <motion.article
                 key={step.id}
                 aria-labelledby={`how-${step.id}-title`}
                 className="lab-card flex flex-col border-t-4"
                 style={{ borderTopColor: step.color }}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{
+                  duration: 0.4,
+                  ease: "easeOut",
+                  delay: Math.min(index * 0.05, 0.2),
+                }}
               >
                 <span
                   className="w-fit rounded-full px-2 py-1 text-xs font-semibold"
@@ -209,15 +250,16 @@ export default function Home() {
                   <span className="font-semibold">You will: </span>
                   {step.learnerDoes}
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        <section
+        <motion.section
           id="features"
           aria-labelledby="features-heading"
           className="mt-20"
+          {...fadeUp}
         >
           <h2 id="features-heading" className="text-2xl font-bold sm:text-3xl">
             Features
@@ -227,10 +269,18 @@ export default function Home() {
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((feature, index) => (
-              <article
+              <motion.article
                 key={feature.title}
                 aria-labelledby={`feature-${index}`}
                 className="lab-card flex flex-col"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{
+                  duration: 0.4,
+                  ease: "easeOut",
+                  delay: Math.min(index * 0.05, 0.2),
+                }}
               >
                 <h3
                   id={`feature-${index}`}
@@ -241,12 +291,17 @@ export default function Home() {
                 <p className="mt-2 text-sm leading-6 text-muted">
                   {feature.description}
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        <section id="models" aria-labelledby="models-heading" className="mt-20">
+        <motion.section
+          id="models"
+          aria-labelledby="models-heading"
+          className="mt-20"
+          {...fadeUp}
+        >
           <h2 id="models-heading" className="text-2xl font-bold sm:text-3xl">
             Model map
           </h2>
@@ -255,16 +310,24 @@ export default function Home() {
             testing what you learned.
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {MODEL_MAP.map((model) => {
+            {MODEL_MAP.map((model, index) => {
               const modelProgress = getModelProgress(progress, model.id);
               const completedCount = modelProgress.completedSteps.length;
               const percent = Math.round((completedCount / 5) * 100);
               return (
-                <article
+                <motion.article
                   key={model.id}
                   id={`model-${model.id}`}
                   aria-labelledby={`model-${model.id}-title`}
                   className="lab-card flex flex-col"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{
+                    duration: 0.4,
+                    ease: "easeOut",
+                    delay: Math.min(index * 0.05, 0.2),
+                  }}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <h3
@@ -361,16 +424,17 @@ export default function Home() {
                       </button>
                     )}
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
-        </section>
+        </motion.section>
 
-        <section
+        <motion.section
           id="foundations"
           aria-labelledby="foundations-heading"
           className="mt-20"
+          {...fadeUp}
         >
           <h2 id="foundations-heading" className="text-2xl font-bold sm:text-3xl">
             Foundations
@@ -379,11 +443,19 @@ export default function Home() {
             Four short mini-labs that build the ideas every model uses.
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FOUNDATIONS.map((item) => (
-              <article
+            {FOUNDATIONS.map((item, index) => (
+              <motion.article
                 key={item.id}
                 aria-labelledby={`foundation-${item.id}-title`}
                 className="lab-card flex flex-col"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{
+                  duration: 0.4,
+                  ease: "easeOut",
+                  delay: Math.min(index * 0.05, 0.2),
+                }}
               >
                 <span className="w-fit rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted">
                   Mini-lab
@@ -400,15 +472,16 @@ export default function Home() {
                 <p className="mt-4 text-xs font-medium text-muted">
                   Short mini-lab
                 </p>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        <section
+        <motion.section
           id="why-seekhoml"
           aria-labelledby="why-seekhoml-heading"
           className="mt-20"
+          {...fadeUp}
         >
           <h2 id="why-seekhoml-heading" className="text-2xl font-bold sm:text-3xl">
             Why SeekhoML is different
@@ -418,7 +491,7 @@ export default function Home() {
             the model yourself.
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
-            <article className="lab-card">
+            <motion.article className="lab-card" {...fadeUp}>
               <h3 className="text-base font-semibold leading-6">
                 Operate it, do not just read it
               </h3>
@@ -427,8 +500,8 @@ export default function Home() {
                 In a SeekhoML lab you operate the model yourself, so the idea
                 becomes something you have done.
               </p>
-            </article>
-            <article className="lab-card">
+            </motion.article>
+            <motion.article className="lab-card" {...fadeUp}>
               <h3 className="text-base font-semibold leading-6">
                 The same five steps for every model
               </h3>
@@ -437,8 +510,8 @@ export default function Home() {
                 Test Karo, so once you learn the shape of one lab, the next
                 one feels familiar.
               </p>
-            </article>
-            <article className="lab-card">
+            </motion.article>
+            <motion.article className="lab-card" {...fadeUp}>
               <h3 className="text-base font-semibold leading-6">
                 Real numbers from live state
               </h3>
@@ -446,15 +519,19 @@ export default function Home() {
                 The charts, formulas, and scores come from the model running
                 in your browser right now, not from a pre-recorded animation.
               </p>
-            </article>
+            </motion.article>
           </div>
-        </section>
+        </motion.section>
 
-        <section
+        <motion.section
           id="free"
           aria-labelledby="free-heading"
-          className="lab-card mt-20 border-2 text-center"
-          style={{ borderColor: STEP_ACCENTS.dekho.color }}
+          className="lab-glass mt-20 text-center"
+          style={{
+            borderColor: STEP_ACCENTS.dekho.color,
+            borderWidth: "2px",
+          }}
+          {...fadeUp}
         >
           <h2 id="free-heading" className="text-2xl font-bold sm:text-3xl">
             Free to use
@@ -470,9 +547,14 @@ export default function Home() {
           >
             Start with Linear Regression
           </Link>
-        </section>
+        </motion.section>
 
-        <section id="faq" aria-labelledby="faq-heading" className="mt-20">
+        <motion.section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="mt-20"
+          {...fadeUp}
+        >
           <h2 id="faq-heading" className="text-2xl font-bold sm:text-3xl">
             Frequently asked questions
           </h2>
@@ -483,7 +565,14 @@ export default function Home() {
             {FAQS.map((faq, index) => {
               const open = openFaqs.has(index);
               return (
-                <div key={faq.question} className="lab-card">
+                <motion.div
+                  key={faq.question}
+                  className="lab-card"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                >
                   <h3 className="text-base font-semibold leading-6">
                     <button
                       type="button"
@@ -506,14 +595,14 @@ export default function Home() {
                       {faq.answer}
                     </p>
                   ) : null}
-                </div>
+                </motion.div>
               );
             })}
           </div>
-        </section>
+        </motion.section>
       </main>
 
-      <footer className="mt-20 border-t border-border">
+      <footer className="mt-20 border-t-2 border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-lg font-bold tracking-tight">SeekhoML</p>
@@ -548,5 +637,6 @@ export default function Home() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }

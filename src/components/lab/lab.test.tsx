@@ -219,4 +219,58 @@ describe("LabShell", () => {
       screen.getByRole("link", { name: /Back to model map/i }),
     ).toHaveAttribute("href", "/");
   });
+
+  it("renders the current step area as a glass panel in the current step accent", () => {
+    renderShell();
+
+    const panel = screen.getByRole("region", { name: "Dekho step" });
+    expect(panel).toHaveClass("lab-glass");
+    expect(panel.style.borderColor).toBe("rgb(45, 212, 191)");
+  });
+
+  it("keeps the glass step panel and the current accent when the step changes", () => {
+    renderShell();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+    expect(screen.getByText("Khelo panel body")).toBeInTheDocument();
+    const panel = screen.getByRole("region", { name: "Khelo step" });
+    expect(panel).toHaveClass("lab-glass");
+    expect(panel.style.borderColor).toBe("rgb(129, 140, 248)");
+  });
+
+  it("renders StepNav buttons with neubrutalist borders, hard shadows, and a 44px touch target", () => {
+    render(
+      <StepNav
+        currentStep="khelo"
+        furthestStep="khelo"
+        completedSteps={["dekho"]}
+        onSelect={() => {}}
+      />,
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Lab steps" });
+    const buttons = within(nav).getAllByRole("button");
+    expect(buttons).toHaveLength(5);
+    for (const button of buttons) {
+      expect(button).toHaveClass("lab-step-nav");
+      expect(button.style.borderWidth).toBe("2px");
+      expect(button.style.boxShadow).toMatch(/[34]px [34]px/);
+      expect(button).toHaveClass("min-h-11");
+    }
+    expect(stepButton("Khelo").style.boxShadow).toContain("4px 4px");
+    expect(stepButton("Khelo")).toHaveAttribute("aria-current", "step");
+    expect(stepButton("Dekho")).toHaveTextContent("Done");
+  });
+
+  it("still blocks a forward jump from StepNav after a step change, and still allows going back", () => {
+    renderShell();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next: Khelo/i }));
+    expect(stepButton("Train Karo")).toBeDisabled();
+    fireEvent.click(stepButton("Train Karo"));
+    expect(screen.getByText("Khelo panel body")).toBeInTheDocument();
+    fireEvent.click(stepButton("Dekho"));
+    expect(screen.getByText("Dekho panel body")).toBeInTheDocument();
+    expect(stepButton("Dekho")).not.toBeDisabled();
+  });
 });

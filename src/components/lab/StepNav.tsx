@@ -43,13 +43,17 @@ export function StepNav({
                 disabled={!reachable}
                 aria-current={isCurrent ? "step" : undefined}
                 onClick={() => onSelect(step)}
-                className="flex w-full flex-col items-start gap-1 rounded-lg border px-3 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                className="lab-step-nav flex min-h-11 w-full flex-col items-start gap-1 rounded-lg border-2 px-3 py-3 text-left disabled:cursor-not-allowed disabled:opacity-50"
                 style={
                   {
                     borderColor: isCurrent ? accent.color : "var(--lab-border)",
                     background: isCurrent
                       ? "var(--lab-surface-raised)"
                       : "var(--lab-surface)",
+                    borderWidth: "2px",
+                    boxShadow: isCurrent
+                      ? "4px 4px 0 0 #000000"
+                      : "3px 3px 0 0 #000000",
                     "--step-accent": accent.color,
                   } as CSSProperties
                 }

@@ -379,4 +379,70 @@ describe("SeekhoML home page", () => {
       within(footer).getByText(/Your progress is saved in this browser only/i),
     ).toBeInTheDocument();
   });
+
+  it("renders the hero inside a glass panel with neubrutalist buttons", () => {
+    render(<Home />);
+
+    const heading = screen.getByRole("heading", { name: "SeekhoML" });
+    const heroPanel = heading.closest(".lab-glass");
+    expect(heroPanel).not.toBeNull();
+    const startLink = within(heroPanel as HTMLElement).getByRole("link", {
+      name: "Start with Linear Regression",
+    });
+    expect(startLink).toHaveClass("lab-btn");
+    expect(startLink).toHaveClass("lab-btn-primary");
+  });
+
+  it("renders the continue panel and the free panel as glass panels", async () => {
+    saveProgress({
+      linear: {
+        completedSteps: ["dekho", "khelo"],
+        bestQuizScore: 80,
+        challengesPassed: [],
+      },
+    });
+    render(<Home />);
+
+    const continueHeading = await screen.findByText(
+      "Continue where you left off",
+    );
+    expect(continueHeading.closest(".lab-glass")).not.toBeNull();
+    const freeHeading = screen.getByRole("heading", { name: "Free to use" });
+    expect(freeHeading.closest(".lab-glass")).not.toBeNull();
+  });
+
+  it("renders How it works, Features, Model map, and Foundations cards with neubrutalist card styling", () => {
+    render(<Home />);
+
+    for (const sectionId of [
+      "how-it-works",
+      "features",
+      "models",
+      "foundations",
+    ]) {
+      const section = document.getElementById(sectionId);
+      expect(section).not.toBeNull();
+      const cards = within(section as HTMLElement).getAllByRole("article");
+      expect(cards.length).toBeGreaterThan(0);
+      for (const card of cards) {
+        expect(card).toHaveClass("lab-card");
+      }
+    }
+    const whySection = document.getElementById("why-seekhoml");
+    expect(whySection).not.toBeNull();
+    const whyCards = within(whySection as HTMLElement).getAllByRole("article");
+    expect(whyCards).toHaveLength(3);
+    for (const card of whyCards) {
+      expect(card).toHaveClass("lab-card");
+    }
+  });
+
+  it("renders FAQ items as neubrutalist cards", () => {
+    render(<Home />);
+
+    const faqSection = document.getElementById("faq");
+    expect(faqSection).not.toBeNull();
+    const question = screen.getByRole("button", { name: "Is SeekhoML free?" });
+    expect(question.closest(".lab-card")).not.toBeNull();
+  });
 });

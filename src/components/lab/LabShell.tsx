@@ -16,6 +16,7 @@
  * open directly on a later step.
  */
 
+import { motion, MotionConfig } from "framer-motion";
 import Link from "next/link";
 import {
   useCallback,
@@ -154,11 +155,17 @@ export function LabShell({
   const previous = previousStep(currentStep);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
+    <MotionConfig reducedMotion="user">
+      <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
       <Link href="/" className="text-sm font-medium text-muted hover:text-foreground">
         {"< Back to model map"}
       </Link>
-      <header className="mt-6">
+      <motion.header
+        className="mt-6"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+      >
         <p className="text-sm font-semibold" style={{ color: accent.color }}>
           {`Step ${currentIndex + 1} of 5`}
         </p>
@@ -168,7 +175,7 @@ export function LabShell({
         <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">
           {tagline}
         </p>
-      </header>
+      </motion.header>
 
       <div className="mt-8">
         <StepNav
@@ -179,13 +186,23 @@ export function LabShell({
         />
       </div>
 
-      <section
+      <motion.section
         aria-label={`${accent.label} step`}
-        className="lab-card mt-6"
-        style={{ borderColor: accent.color }}
+        className="lab-glass mt-6"
+        style={{ borderColor: accent.color, borderWidth: "2px" }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        {steps[currentStep]}
-      </section>
+        <motion.div
+          key={currentStep}
+          initial={{ opacity: 0, x: 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+        >
+          {steps[currentStep]}
+        </motion.div>
+      </motion.section>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
@@ -215,6 +232,7 @@ export function LabShell({
           </Link>
         )}
       </div>
-    </main>
+      </main>
+    </MotionConfig>
   );
 }

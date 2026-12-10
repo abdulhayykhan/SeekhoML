@@ -61,6 +61,16 @@ Live site: https://seekhoml.vercel.app/
   learning rate 0.01, and the hidden dataset reaches below 0.05 in 40
   steps, with the visible fit failing the hidden challenge at hidden
   MSE 3.5.
+- **Phase 3: in progress.** Logistic Regression spec and model module
+  done: the spec is checked against the model module with real
+  arithmetic, and the hidden dataset is defined (points (0, 0),
+  (1, 0), (2, 1), (3, 1), separated between 1 and 2, log loss below
+  0.20 in 27 steps at learning rate 1, inside the 50 step limit). The
+  lab dataset is eight points, class 0 for x below 4 and class 1 for
+  x from 4 on, trained by gradient descent on log loss from w = 0,
+  b = 0 at learning rate 0.5, reaching log loss below 0.20 in 69
+  steps, inside the 100 step limit. The lab itself is not built yet,
+  so `/models/logistic` still shows Coming soon.
 
 ## The five steps
 

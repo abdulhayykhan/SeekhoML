@@ -5,12 +5,21 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import linearContent from "../../../content/models/linear.json";
+import logisticContent from "../../../content/models/logistic.json";
 import { HIDDEN_DATASET } from "../challenges/hidden-dataset";
+import {
+  HIDDEN_DATASET as LOGISTIC_HIDDEN_DATASET,
+  computeHiddenLogLoss,
+} from "../challenges/hidden-dataset-logistic";
 import { parseModelContent } from "../content/model-content";
 import {
   createLinearRegressionState,
   linearRegression,
 } from "../models/linear";
+import {
+  createLogisticRegressionState,
+  logisticRegression,
+} from "../models/logistic";
 import type { Dataset } from "../models/types";
 import {
   SPEC_SECTIONS,
@@ -47,6 +56,19 @@ const PERFECT_LINE: Dataset = [
   { x: [1], y: 3 },
   { x: [2], y: 5 },
   { x: [3], y: 7 },
+];
+
+// The eight points of the Logistic Regression lab: class 0 for x
+// below 4, class 1 for x from 4 on.
+const LAB_POINTS_LOGISTIC: Dataset = [
+  { x: [0], y: 0 },
+  { x: [1], y: 0 },
+  { x: [2], y: 0 },
+  { x: [3], y: 0 },
+  { x: [4], y: 1 },
+  { x: [5], y: 1 },
+  { x: [6], y: 1 },
+  { x: [7], y: 1 },
 ];
 
 describe("spec sheet template", () => {
@@ -186,6 +208,120 @@ describe("linear regression spec", () => {
     expect(result.state.parameters.intercept).toBeCloseTo(8, 10);
     expect(result.loss).toBeCloseTo(1151.5, 4);
     expect(markdown).toContain("1151.5");
+  });
+});
+
+describe("logistic regression spec", () => {
+  it("parses with no errors and names the model", () => {
+    const spec = parseModelSpec(readSpec("logistic.md"));
+    expect(spec.modelId).toBe("logistic");
+    expect(spec.title).toBe("Logistic Regression");
+    expect(spec.tagline).toBe("Draw a boundary that separates two classes.");
+    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+  });
+
+  it("matches the logistic content file on every section", () => {
+    const content = parseModelContent(logisticContent);
+    const spec = parseModelSpec(readSpec("logistic.md"));
+    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
+    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
+      content.dekho.stages.map((stage) => stage.title),
+    );
+    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
+      content.dekho.stages.map((stage) => stage.durationSeconds),
+    );
+    expect(spec.kheloControls.map((control) => control.id)).toEqual(
+      content.khelo.controls.map((control) => control.id),
+    );
+    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
+    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
+    expect(spec.defaultLearningRate).toBe(
+      content.train.defaultLearningRate,
+    );
+    expect(
+      spec.quiz.map((item) => item.topic),
+    ).toEqual(content.quiz.map((item) => item.topic));
+    expect(
+      spec.quiz.map((item) => item.correctAnswer),
+    ).toEqual(
+      content.quiz.map(
+        (item) => item.options[item.correctOptionIndex],
+      ),
+    );
+    expect(spec.challenges.map((item) => item.id)).toEqual(
+      content.challenges.map((item) => item.id),
+    );
+    expect(spec.challenges.map((item) => item.target)).toEqual(
+      content.challenges.map((item) => item.target),
+    );
+  });
+
+  it("states the worked numbers the model module itself computes", () => {
+    const markdown = readSpec("logistic.md");
+    const state = createLogisticRegressionState({ weight: 1, bias: -3.5 });
+    expect(logisticRegression.predict(state, [4])).toBeCloseTo(0.6225, 4);
+    expect(markdown).toContain("p = 0.62");
+    expect(logisticRegression.loss(state, LAB_POINTS_LOGISTIC)).toBeCloseTo(
+      0.196,
+      3,
+    );
+    expect(-Math.log(0.5)).toBeCloseTo(0.69, 2);
+    expect(markdown).toContain("log loss is -log(0.5) = 0.69");
+
+    const start = createLogisticRegressionState({ weight: 0, bias: 0 });
+    const result = logisticRegression.trainStep(start, LAB_POINTS_LOGISTIC, {
+      learningRate: 0.5,
+    });
+    expect(result.previousLoss).toBeCloseTo(0.69315, 4);
+    expect(result.gradients?.weight).toBeCloseTo(-1, 10);
+    expect(result.gradients?.bias).toBeCloseTo(0, 10);
+    expect(result.state.parameters.weight).toBeCloseTo(0.5, 10);
+    expect(result.state.parameters.bias).toBeCloseTo(0, 10);
+    expect(result.loss).toBeCloseTo(0.62076, 4);
+    expect(markdown).toContain("w = 0.5");
+    expect(markdown).toContain("b = 0");
+    expect(markdown).toContain("0.62076");
+  });
+
+  it("defines the hidden dataset and shows it is fittable in 50 steps", () => {
+    const markdown = readSpec("logistic.md");
+    // The hidden dataset is defined in the spec, not in the content file,
+    // so the learner never sees the points in the lab UI.
+    expect(markdown).toContain("(0, 0), (1, 0), (2, 1), (3, 1)");
+    expect(markdown).toContain("between 1 and 2");
+    // The dataset in code is the same dataset the spec defines, so
+    // the spec and the lab can never drift apart.
+    const hiddenDataset: Dataset = LOGISTIC_HIDDEN_DATASET;
+    expect(computeHiddenLogLoss(2, -3)).toBeCloseTo(0.1809, 4);
+    expect(computeHiddenLogLoss(1, -3.5)).toBeCloseTo(0.696, 3);
+    let state = createLogisticRegressionState({ weight: 0, bias: 0 });
+    let steps = 0;
+    let loss = logisticRegression.loss(state, hiddenDataset);
+    while (loss >= 0.2 && steps < 50) {
+      const result = logisticRegression.trainStep(state, hiddenDataset, {
+        learningRate: 1,
+      });
+      state = result.state;
+      loss = result.loss;
+      steps += 1;
+    }
+    expect(steps).toBe(27);
+    expect(loss).toBeLessThan(0.2);
+    expect(markdown).toContain("27 steps");
+  });
+
+  it("warns that a learning rate of 2 diverges on the same data", () => {
+    const markdown = readSpec("logistic.md");
+    const start = createLogisticRegressionState({ weight: 0, bias: 0 });
+    const result = logisticRegression.trainStep(start, LAB_POINTS_LOGISTIC, {
+      learningRate: 2,
+    });
+    expect(result.gradients?.weight).toBeCloseTo(-1, 10);
+    expect(result.gradients?.bias).toBeCloseTo(0, 10);
+    expect(result.state.parameters.weight).toBeCloseTo(2, 10);
+    expect(result.state.parameters.bias).toBeCloseTo(0, 10);
+    expect(result.loss).toBeCloseTo(1.6051, 4);
+    expect(markdown).toContain("1.6051");
   });
 });
 

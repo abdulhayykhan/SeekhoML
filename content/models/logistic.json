@@ -1,0 +1,232 @@
+{
+    "challenges": [
+        {
+            "check": "checkLossBelowTarget",
+            "description": "Train the boundary until its log loss falls below 0.20.",
+            "hint": "Start with a learning rate of 0.5 and use Step to watch the loss fall.",
+            "id": "reach-log-loss-below-0-20",
+            "maxSteps": 100,
+            "target": 0.2,
+            "targetLabel": "Log loss below 0.20",
+            "title": "Reach log loss below 0.20"
+        },
+        {
+            "check": "checkFitHiddenDataset",
+            "description": "Fit a boundary to a hidden dataset until its log loss falls below 0.20.",
+            "hint": "Move the weight and bias sliders in Khelo until the hidden loss falls below 0.20. Training does not change the hidden loss.",
+            "id": "fit-hidden-dataset",
+            "maxSteps": 50,
+            "target": 0.2,
+            "targetLabel": "Log loss below 0.20 on the hidden dataset",
+            "title": "Fit the hidden dataset"
+        }
+    ],
+    "dekho": {
+        "stages": [
+            {
+                "description": "Two groups of points appear. Each point is one example with an input x and a class, 0 or 1.",
+                "durationSeconds": 8,
+                "id": "points",
+                "title": "The points"
+            },
+            {
+                "description": "A sigmoid curve appears and draws a boundary between the classes. At first the boundary sits in the wrong place, at x = 2.",
+                "durationSeconds": 10,
+                "id": "first-line",
+                "title": "A first boundary tries to separate"
+            },
+            {
+                "description": "Vertical lines join each point to the curve. A long line means the curve gives a low probability to the true class for that point.",
+                "durationSeconds": 12,
+                "id": "errors",
+                "title": "Probabilities become visible"
+            },
+            {
+                "description": "The curve moves a little at a time. The boundary moves from x = 2 to x = 3.5 and the log loss falls from 0.33 to 0.20.",
+                "durationSeconds": 10,
+                "id": "errors-shrink",
+                "title": "The boundary moves"
+            }
+        ],
+        "title": "Watch a boundary learn to separate"
+    },
+    "id": "logistic",
+    "khelo": {
+        "controls": [
+            {
+                "defaultValue": 0,
+                "id": "weight",
+                "label": "Weight w",
+                "max": 5,
+                "min": -5,
+                "step": 0.1,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 0,
+                "id": "bias",
+                "label": "Bias b",
+                "max": 5,
+                "min": -5,
+                "step": 0.1,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 0.5,
+                "id": "threshold",
+                "label": "Threshold",
+                "max": 0.9,
+                "min": 0.1,
+                "step": 0.05,
+                "type": "slider"
+            },
+            {
+                "id": "add-point",
+                "label": "Add a point by dragging",
+                "type": "drag"
+            }
+        ],
+        "title": "Move the boundary yourself"
+    },
+    "quiz": [
+        {
+            "correctOptionIndex": 1,
+            "explanation": "Logistic regression draws a boundary that separates two classes, instead of predicting a number.",
+            "id": "definition",
+            "options": [
+                "One straight line that predicts a number",
+                "A boundary that separates two classes",
+                "A set of clusters around centroids",
+                "A tree of yes or no splits"
+            ],
+            "question": "What does logistic regression learn from the data?",
+            "topic": "What logistic regression does"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "The sigmoid of 0 is 1 / (1 + 1) = 0.5, halfway between the two classes.",
+            "id": "sigmoid-zero",
+            "options": [
+                "0",
+                "0.5",
+                "1",
+                "2"
+            ],
+            "question": "What is the sigmoid of 0?",
+            "topic": "Sigmoid value at zero"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "z = 1 * 4 - 3.5 = 0.5, and the sigmoid of 0.5 is 0.62, which is above the threshold 0.5, so the predicted class is 1.",
+            "id": "sigmoid-threshold",
+            "options": [
+                "Class 0, because p is below 0.5",
+                "Class 1, because p is 0.62 and above the threshold",
+                "Class 1, because p is 0.38 and above the threshold",
+                "Neither class, because p is exactly 0.5"
+            ],
+            "question": "With w = 1 and b = -3.5, x = 4 gives p = 0.62. With threshold 0.5, which class is predicted?",
+            "topic": "Sigmoid and threshold"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "For a true class 1 with p = 0.5, the log loss is -log(0.5) = 0.69.",
+            "id": "log-loss-one-point",
+            "options": [
+                "0.69",
+                "0",
+                "1",
+                "0.5"
+            ],
+            "question": "A point has true class 1 and predicted probability 0.5. What is its log loss?",
+            "topic": "Log loss for one point"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "Subtracting a negative number adds to w, so w increases.",
+            "id": "gradient-direction",
+            "options": [
+                "w decreases",
+                "w increases",
+                "w stays the same",
+                "b decreases"
+            ],
+            "question": "In the update w := w - learningRate * gradientW, the gradient for w is negative. What happens to w?",
+            "topic": "Gradient descent update"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "A step that is too large overshoots the best boundary, so the loss grows instead of falling.",
+            "id": "learning-rate",
+            "options": [
+                "The loss falls slowly and steadily",
+                "The loss grows and the boundary swings",
+                "The boundary stops moving",
+                "The log loss becomes 0 in one step"
+            ],
+            "question": "What happens when the learning rate is far too high?",
+            "topic": "Learning rate"
+        }
+    ],
+    "samjho": {
+        "formula": {
+            "id": "sigmoid",
+            "latex": "p = \\frac{1}{1 + e^{-(wx + b)}}",
+            "liveValues": [
+                {
+                    "key": "w",
+                    "label": "Weight",
+                    "parameterKey": "weight",
+                    "source": "parameter"
+                },
+                {
+                    "key": "b",
+                    "label": "Bias",
+                    "parameterKey": "bias",
+                    "source": "parameter"
+                }
+            ],
+            "plain": "p = 1 / (1 + exp(-(w * x + b)))"
+        },
+        "lossFormula": {
+            "id": "log-loss",
+            "latex": "Log\\ loss = -\\frac{1}{n} \\sum (y \\log p + (1 - y) \\log (1 - p))",
+            "liveValues": [
+                {
+                    "key": "logloss",
+                    "label": "Log loss",
+                    "source": "loss"
+                }
+            ],
+            "plain": "Log loss = -(1 / n) * sum(y * log(p) + (1 - y) * log(1 - p))"
+        },
+        "sentences": [
+            "Logistic regression draws a boundary that separates two classes.",
+            "The sigmoid turns the score w times x plus b into a probability between 0 and 1.",
+            "A probability above the threshold predicts class 1, and below it predicts class 0.",
+            "Training moves w and b a little at a time to lower the log loss."
+        ],
+        "title": "The boundary in one formula"
+    },
+    "tagline": "Draw a boundary that separates two classes.",
+    "title": "Logistic Regression",
+    "train": {
+        "defaultLearningRate": 0.5,
+        "learningRateMax": 2,
+        "learningRateMin": 0.01,
+        "lossName": "Log loss",
+        "method": "gradient-descent",
+        "updateRules": [
+            {
+                "latex": "w := w - \\alpha \\frac{\\partial Log\\ loss}{\\partial w}",
+                "parameter": "w",
+                "plain": "w = w - learningRate * gradientW"
+            },
+            {
+                "latex": "b := b - \\alpha \\frac{\\partial Log\\ loss}{\\partial b}",
+                "parameter": "b",
+                "plain": "b = b - learningRate * gradientB"
+            }
+        ]
+    }
+}

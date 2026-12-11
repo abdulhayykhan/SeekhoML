@@ -920,6 +920,23 @@ with interactive challenges.
   649,088 raw (193,859 gzip) before group 6 to 622,909 raw
   (189,177 gzip), with no Framer Motion chunk in either route.
 
+- **Audit fix pass, group 6 (part 3, dead code and render tests):**
+  done. The unused direct dependencies `d3` and `d3-array` are
+  removed from `package.json` and the lockfile, 26 packages
+  pruned. Only the used subpackages stay: `d3-axis`, `d3-scale`,
+  `d3-selection`, and `d3-shape`, with `d3-array` remaining only
+  as a transitive dependency of `d3-scale`. The unused
+  `CLASS_COLORS` export is removed. `foundationStepHref` stays,
+  because the home progress island uses it for continue links.
+  Source-string tests for the lab loader and motion provider are
+  replaced with real render tests in
+  `src/components/audit-group6-render.test.tsx`, which also adds
+  the first direct CheckboxField tests. The leftover starter
+  files `public/file.svg`, `public/globe.svg`, `public/next.svg`,
+  `public/vercel.svg`, and `public/window.svg` have no references,
+  but the snapshot push flow cannot delete files, so they stay
+  until a deletion-capable push removes them.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

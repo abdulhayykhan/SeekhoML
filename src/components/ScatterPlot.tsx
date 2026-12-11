@@ -100,8 +100,6 @@ const MIN_MEASURED_WIDTH = 160;
 /** Colours for point classes and clusters, class 0 sky, 1 rose, 2 violet, 3 green. */
 export const CLUSTER_COLORS = ["#38bdf8", "#fb7185", "#a78bfa", "#4ade80"] as const;
 
-/** Colours for the two classes, class 0 sky and class 1 rose. */
-export const CLASS_COLORS = ["#38bdf8", "#fb7185"] as const;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));

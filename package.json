@@ -13,8 +13,6 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "d3": "^7.9.2",
-    "d3-array": "^3.2.5",
     "d3-axis": "^3.0.1",
     "d3-scale": "^4.0.3",
     "d3-selection": "^3.0.1",

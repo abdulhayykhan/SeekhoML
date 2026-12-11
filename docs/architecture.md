@@ -48,10 +48,18 @@ foundations route does the same with `FOUNDATION_IDS` from
   glassmorphism styles (`.lab-glass`), plus the neubrutalist button and
   card styles.
 - `src/app/page.tsx` is the home page. It reads progress with
-  `readProgress()`, shows the overall progress summary (completion ring
-  across all 9 labs, total challenges passed, and day streak) derived
-  by `overallProgress()` in `src/lib/home/overall-progress.ts`, and
-  shows "Continue where you left off" when a lab is partly done. Its
+  `readProgress()` after mount, showing a neutral loading placeholder
+  that reserves the progress panel space until then, so saved
+  progress never flashes as zero. It shows the overall progress
+  summary (completion ring across all 9 labs, total challenges
+  passed, and day streak) derived by `overallProgress()` in
+  `src/lib/home/overall-progress.ts`, and "Continue where you left
+  off" for the last active lab, model or foundations, with distinct
+  all labs complete and finished lab messages when no lab is partly
+  done. The progress panel exports progress as JSON and resets it
+  after an inline confirm. Import is not available yet. Blocked
+  storage shows the one-time `ProgressStorageNotice`. Home and About
+  start with a skip link to `#main-content`. Its
   sections (hero, how it works, features, model map, foundations, why
   SeekhoML is different, free note, FAQ, footer) draw their copy from
   `src/lib/home/landing.ts` and `src/lib/home/model-map.ts`.
@@ -89,9 +97,12 @@ accent colours.
   scrolls to the top of the shell, instant under reduced motion,
   and announces "Step N of 5" plus the step label in a polite live
   region. First mount never steals focus. Labs start with a skip
-  link to `#lab-content`. The home page has no skip link yet,
-  because the shared layout has no single main target across home,
-  About, and labs.
+  link to `#lab-content`, and home and About start with a skip link
+  to `#main-content`. While Test Karo is incomplete, the shell
+  states beside Finish lab that Test completes on a submitted quiz
+  attempt, a passed challenge, or a given-up challenge, and the
+  shell shows the one-time storage failure notice when the caller
+  reports progress cannot be saved.
 - `src/components/lab/lab-session.tsx` is the in-session store
   LabShell provides for one lab visit. QuizEngine and
   ChallengePanel save snapshots there on every change and restore
@@ -391,34 +402,73 @@ localStorage under the key `seekhoml-progress-v1`. Per lab it stores
 completed steps, the best quiz score, passed challenge ids, and an
 optional `challengesGivenUp` list added by the audit fix pass. The
 list is absent in data saved before it existed and absent when
-empty, so old data reads exactly as before, corrupt ids are
-dropped on read, giving up does not complete the test step, and a
-later pass removes the id from the given-up list. The
-store is keyed by lab id (`LabId`): a model id or a foundations
-mini-lab id from `src/lib/foundations/foundations.ts`, in the one
-store object. Beside the lab entries, an optional `activityDates`
-list holds local calendar dates as YYYY-MM-DD strings. The shared
-write functions stamp today into it, with an injectable date for
-tests, so every lab records activity for the home day streak with no
-lab change. Model-only data saved before the mini-labs existed, and
-data saved before activity dates existed, reads exactly as before,
-with a streak of 0 and no steps, scores, or challenges lost. Unknown
-lab ids are ignored, corrupt activity dates are dropped on read, and
-`findContinueTarget` still tracks model labs only, so "Continue where
-you left off" is unchanged. `currentStreak` counts consecutive
-activity days ending today, or ending yesterday when today has no
-activity yet. The home summary in `src/lib/home/overall-progress.ts`
-derives its totals from the lab id lists, the step order, and the
-shared challenge ids in `src/lib/challenges/challenge-ids.ts`, which
-a test cross-checks against the model content files and the
-foundations challenge constants. Functions: `readProgress`,
-`writeProgress`, `completeStep`, `recordQuizScore`,
-`recordChallengePassed`, `recordChallengeGivenUp`, `updateProgress`,
-`getLabProgress`,
+empty, so old data reads exactly as before, and corrupt ids are
+dropped on read. The store is keyed by lab id (`LabId`): a model id
+or a foundations mini-lab id from `src/lib/foundations/foundations.ts`,
+in the one store object. Beside the lab entries, an optional
+`activityDates` list holds local calendar dates as YYYY-MM-DD
+strings, and an optional `lastActive` entry holds the last lab and
+step the learner was active in. Both are additive: data saved before
+either existed reads exactly as before. A corrupt `lastActive` is
+dropped on read. The shared write functions stamp today into
+`activityDates`, with an injectable date for tests, so every lab
+records activity for the home day streak with no lab change.
+Recording `lastActive` on a step change never stamps an activity
+day. Unknown lab ids are ignored and corrupt activity dates are
+dropped on read. `findContinueTarget` follows `lastActive` when
+that lab is not complete, across models and foundations, pointing
+at the step the learner left unless that step is already complete,
+when it points at the first incomplete step. Old data with no
+`lastActive` falls back to the first partial lab in map order,
+models then foundations. It returns null when no lab is partly
+done, including when every lab is complete, so home can show a
+distinct all labs complete message. `currentStreak` counts
+consecutive activity days ending today, or ending yesterday when
+today has no activity yet. The home summary in
+`src/lib/home/overall-progress.ts` derives its totals from the lab
+id lists, the step order, and the shared challenge ids in
+`src/lib/challenges/challenge-ids.ts`, which a test cross-checks
+against the model content files and the foundations challenge
+constants. Home cards count passed challenges through those known
+ids only, so unknown saved ids never inflate a card.
+
+Test Karo completion rule, audit fix pass group 2: the Test step
+completes only when the learner submits a quiz attempt
+(`recordQuizScore`), passes a challenge
+(`recordChallengePassed`), or gives up on a challenge
+(`recordChallengeGivenUp`). Clicking through to Test or clicking
+Finish lab alone calls `completeStep` for the test step, which
+without quiz or challenge evidence completes nothing and stamps no
+activity day, so completion and the streak cannot be earned by
+clicking alone. Earlier steps complete on Next exactly as before.
+A Test step already saved as complete stays complete, even with no
+evidence, so old progress is never taken away. The learner is never
+trapped: the quiz can always be attempted and a challenge can
+always be given up.
+
+Every lab writes progress through
+`src/components/lab/use-lab-progress.ts`, the one shared hook for
+all 9 labs. Each event reads the saved store fresh, merges in any
+in-memory progress storage could not save, applies the update, and
+writes back, so two open tabs cannot erase each other from a stale
+mount snapshot. A storage event from another tab refreshes the
+lab and home views, including a reset. A failed write, or a failed
+storage probe on mount, sets a flag that shows
+`src/components/ProgressStorageNotice.tsx` once, dismissible, on
+home and in labs, instead of swallowing the failure. The home
+progress panel exports the store as JSON in exactly the saved
+shape through `exportProgressJson` and resets it through
+`resetProgress` after an inline confirm. Import is not available
+yet, so the export is a backup record, not a restore file.
+Functions: `readProgress`, `writeProgress`, `applyProgressUpdate`,
+`mergeProgressStores`, `completeStep`, `hasTestEvidence`,
+`recordLastActive`, `recordQuizScore`, `recordChallengePassed`,
+`recordChallengeGivenUp`, `updateProgress`, `checkProgressStorage`,
+`resetProgress`, `exportProgressJson`, `getLabProgress`,
 `completedStepCount`, `nextIncompleteStep`, `findContinueTarget`,
-`localDateKey`, `normalizeActivityDates`, `currentStreak`. Every
-function tolerates missing or corrupt data and never throws for a
-storage failure.
+`localDateKey`, `normalizeActivityDates`, `normalizeLastActive`,
+`currentStreak`. Every function tolerates missing or corrupt data
+and never throws for a storage failure.
 
 ## Foundations mini-labs
 
@@ -862,6 +912,16 @@ announcement, no duplicate history entry for the current step,
 the lab skip link and locked step hint, and training pausing on
 leaving the Train step with pause and completion announcements,
 in `src/components/lab/audit-fixes-group1.test.tsx` and
+`src/lib/progress/progress.test.ts`. The audit fix pass group 2
+closed with 950 tests in 94 files: read-modify-write progress in
+all 9 labs preserving an external tab write, last-active continue
+across models and foundations with all-complete and finished-lab
+states, the home loading placeholder, one storage failure notice
+on home and in labs, Test completion only by quiz submission,
+challenge pass, or give-up with old completed Test steps kept,
+known challenge counts on home cards, reset after confirm, export
+JSON shape, and home and About skip links, in
+`src/components/lab/audit-fixes-group2.test.tsx` and
 `src/lib/progress/progress.test.ts`. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

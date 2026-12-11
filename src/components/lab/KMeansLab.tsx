@@ -32,12 +32,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
+import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
-import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
@@ -61,16 +62,7 @@ import {
   kmeans,
 } from "@/lib/models/kmeans";
 import type { Dataset, ModelId } from "@/lib/models/types";
-import {
-  completeStep,
-  getModelProgress,
-  readProgress,
-  recordChallengeGivenUp,
-  recordChallengePassed,
-  recordQuizScore,
-  writeProgress,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+import { getModelProgress } from "@/lib/progress/progress";
 
 import kmeansContentJson from "../../../content/models/kmeans.json";
 
@@ -98,42 +90,18 @@ function formatCentroids(centroids: number[][]): string {
 export function KMeansLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(kmeansContentJson);
 
-  // Saved progress is loaded after mount, like the home page does, so
-  // the first render matches the server render.
-  const [progress, setProgress] = useState<ProgressStore>({});
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setProgress(readProgress());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Write the next store to localStorage and keep it in state. Writes
-  // are safe when localStorage is unavailable: writeProgress returns
-  // false instead of throwing, and the lab keeps working.
-  function persist(next: ProgressStore): void {
-    writeProgress(next);
-    setProgress(next);
-  }
-
-  function handleStepComplete(step: StepId): void {
-    persist(completeStep(progress, "kmeans", step));
-  }
-
-  function handleQuizComplete(result: QuizResult): void {
-    persist(recordQuizScore(progress, "kmeans", result.percentage));
-  }
-
-  function handleChallengeComplete(challengeId: string, passed: boolean): void {
-    if (!passed) {
-      return;
-    }
-    persist(recordChallengePassed(progress, "kmeans", challengeId));
-  }
-
-  function handleChallengeGivenUp(challengeId: string): void {
-    persist(recordChallengeGivenUp(progress, "kmeans", challengeId));
-  }
+  // Progress wiring is shared by all 9 labs: read-modify-write per
+  // event, so two tabs cannot erase each other. See
+  // use-lab-progress.ts.
+  const {
+    progress,
+    storageFailed,
+    handleStepChange,
+    handleStepComplete,
+    handleQuizComplete,
+    handleChallengeComplete,
+    handleChallengeGivenUp,
+  } = useLabProgress("kmeans");
 
   const [points, setPoints] = useState<KmeansLabPoint[]>(INITIAL_POINTS);
   const [k, setK] = useState(2);
@@ -589,6 +557,8 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
       initialStep={initialStep}
       completedSteps={getModelProgress(progress, "kmeans").completedSteps}
       onStepComplete={handleStepComplete}
+      onStepChange={handleStepChange}
+      storageFailed={storageFailed}
     />
   );
 }

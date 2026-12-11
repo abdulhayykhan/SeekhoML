@@ -14,6 +14,16 @@
  * a completion ring across all 9 labs, the total challenges passed,
  * and the current day streak, all derived in
  * src/lib/home/overall-progress.ts from the saved progress.
+ *
+ * Audit fix pass group 2: a neutral loading placeholder reserves the
+ * progress space until saved progress loads, so a finisher never
+ * sees a false zero flash. Continue where you left off follows the
+ * last active lab across models and foundations, with distinct
+ * messages for all labs complete and for finished labs with no lab
+ * partly done. Card challenge counts only count known challenge ids
+ * for that lab. The progress panel can export progress as JSON and
+ * reset it after an inline confirm. Import is not available yet.
+ * Blocked storage shows one notice that progress will not be saved.
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -24,16 +34,28 @@ import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
 import { FAQS, FEATURES, HERO_FACTS, HOW_IT_WORKS } from "@/lib/home/landing";
 import { ALL_LAB_IDS, overallProgress } from "@/lib/home/overall-progress";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
-import { labStepHref } from "@/lib/lab/navigation";
+import { LAB_CHALLENGE_IDS } from "@/lib/challenges/challenge-ids";
+import { foundationStepHref, labStepHref } from "@/lib/lab/navigation";
 import { ABOUT_PATH, FEEDBACK_URL, GITHUB_URL } from "@/lib/site";
 import { Logo } from "@/components/Logo";
+import { ProgressStorageNotice } from "@/components/ProgressStorageNotice";
 import {
+  PROGRESS_STORAGE_KEY,
+  checkProgressStorage,
+  exportProgressJson,
   findContinueTarget,
   getLabProgress,
   getModelProgress,
   readProgress,
+  resetProgress,
+  type LabId,
   type ProgressStore,
 } from "@/lib/progress/progress";
+
+/** Passed challenges that are known ids for this lab, never stale ids. */
+function knownChallengesPassed(labId: LabId, passed: readonly string[]): number {
+  return LAB_CHALLENGE_IDS[labId].filter((id) => passed.includes(id)).length;
+}
 
 const NAV_LINKS = [
   { label: "How it works", href: "#how-it-works" },
@@ -57,6 +79,9 @@ const fadeUp = {
 
 export default function Home() {
   const [progress, setProgress] = useState<ProgressStore>({});
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   // Today is read after mount, with the saved progress, so the streak
   // uses the visit date and never a prerender date.
   const [today, setToday] = useState<Date | null>(null);
@@ -66,8 +91,22 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       setProgress(readProgress());
       setToday(new Date());
+      setProgressLoaded(true);
+      if (!checkProgressStorage()) {
+        setStorageFailed(true);
+      }
     }, 0);
-    return () => window.clearTimeout(timer);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PROGRESS_STORAGE_KEY) {
+        setProgress(readProgress());
+        setProgressLoaded(true);
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   const overall = overallProgress(progress, today ?? new Date(0));
@@ -75,10 +114,55 @@ export default function Home() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset =
     ringCircumference * (1 - overall.percent / 100);
-  const continueTarget = findContinueTarget(progress);
-  const continueModel = continueTarget
-    ? MODEL_MAP.find((model) => model.id === continueTarget.modelId)
+  const continueTarget = progressLoaded
+    ? findContinueTarget(progress)
+    : null;
+  const continueLab = continueTarget
+    ? [...MODEL_MAP, ...FOUNDATIONS].find(
+        (lab) => lab.id === continueTarget.labId,
+      )
     : undefined;
+  const continueHref =
+    continueTarget && continueLab
+      ? FOUNDATIONS.some((lab) => lab.id === continueTarget.labId)
+        ? foundationStepHref(
+            continueTarget.labId as (typeof FOUNDATIONS)[number]["id"],
+            continueTarget.nextStep,
+          )
+        : labStepHref(
+            continueTarget.labId as (typeof MODEL_MAP)[number]["id"],
+            continueTarget.nextStep,
+          )
+      : null;
+  const completedLabCount = ALL_LAB_IDS.filter(
+    (labId) =>
+      STEP_ORDER.filter((step) =>
+        getLabProgress(progress, labId).completedSteps.includes(step),
+      ).length === STEP_ORDER.length,
+  ).length;
+  const allLabsComplete =
+    progressLoaded && overall.completedSteps === overall.totalSteps;
+
+  function handleExportProgress() {
+    const blob = new Blob([exportProgressJson(progress)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "seekhoml-progress.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleResetProgress() {
+    if (resetProgress()) {
+      setProgress({});
+    } else {
+      setStorageFailed(true);
+    }
+    setConfirmReset(false);
+  }
 
   function toggleFaq(index: number) {
     setOpenFaqs((current) => {
@@ -95,6 +179,12 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
     <div id="top" className="min-h-screen w-full bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-border focus:bg-surface-raised focus:px-4 focus:py-2 focus:font-semibold focus:text-foreground"
+      >
+        Skip to main content
+      </a>
       <nav
         aria-label="Main navigation"
         className="sticky top-0 z-10 border-b-2 border-border bg-background/95 shadow-[4px_4px_0_0_#000000] backdrop-blur"
@@ -122,7 +212,7 @@ export default function Home() {
         </div>
       </nav>
 
-      <main className="mx-auto w-full max-w-6xl px-6">
+      <main id="main-content" className="mx-auto w-full max-w-6xl px-6">
         <motion.header
           className="pt-16 text-center sm:pt-20"
           initial={{ opacity: 0, y: 12 }}
@@ -177,6 +267,25 @@ export default function Home() {
         </motion.header>
 
 
+        {storageFailed ? <ProgressStorageNotice /> : null}
+
+        {!progressLoaded ? (
+          <>
+            <section
+              aria-label="Your overall progress"
+              aria-busy="true"
+              className="lab-glass mt-14 flex min-h-64 items-center justify-center"
+              style={{
+                borderColor: STEP_ACCENTS.test.color,
+                borderWidth: "2px",
+              }}
+            >
+              <p className="text-muted">Loading your progress...</p>
+            </section>
+            <div aria-hidden="true" className="mt-14 min-h-28" />
+          </>
+        ) : (
+          <>
         <motion.section
           aria-label="Your overall progress"
           className="lab-glass mt-14"
@@ -248,9 +357,56 @@ export default function Home() {
               </ul>
             </div>
           </div>
+          <div className="mt-6 border-t border-border pt-4">
+            {confirmReset ? (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <p className="text-sm leading-6">
+                  Reset all progress? This clears steps, scores,
+                  challenges, and your streak in this browser.
+                </p>
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleResetProgress}
+                    className="lab-btn lab-btn-primary"
+                  >
+                    Confirm reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="lab-btn lab-btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportProgress}
+                  className="lab-btn lab-btn-secondary"
+                >
+                  Export progress
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="lab-btn lab-btn-secondary"
+                >
+                  Reset progress
+                </button>
+                <p className="text-sm text-muted">
+                  Export downloads a JSON copy of your progress.
+                  Import is not available yet.
+                </p>
+              </div>
+            )}
+          </div>
         </motion.section>
 
-        {continueTarget && continueModel ? (
+        {continueTarget && continueLab && continueHref ? (
           <motion.section
             aria-label="Continue where you left off"
             className="lab-glass mt-14 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
@@ -265,15 +421,66 @@ export default function Home() {
                 Continue where you left off
               </h2>
               <p className="mt-1 text-muted">
-                {`${continueModel.title} - Next up: ${STEP_ACCENTS[continueTarget.nextStep].label}`}
+                {`${continueLab.title} - Next up: ${STEP_ACCENTS[continueTarget.nextStep].label}`}
               </p>
             </div>
             <Link
-              href={labStepHref(continueModel.id, continueTarget.nextStep)}
+              href={continueHref}
               className="lab-btn lab-btn-primary shrink-0"
               style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
             >
-              Continue {continueModel.title}
+              Continue {continueLab.title}
+            </Link>
+          </motion.section>
+        ) : allLabsComplete ? (
+          <motion.section
+            aria-label="All labs complete"
+            className="lab-glass mt-14 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            style={{
+              borderColor: STEP_ACCENTS.test.color,
+              borderWidth: "2px",
+            }}
+            {...fadeUp}
+          >
+            <div>
+              <h2 className="text-xl font-semibold">All labs complete</h2>
+              <p className="mt-1 text-muted">
+                You finished all 9 labs. Revisit any lab to keep your
+                skills sharp, or try to beat your best quiz scores.
+              </p>
+            </div>
+            <Link
+              href="#models"
+              className="lab-btn lab-btn-primary shrink-0"
+              style={{ "--btn-accent": STEP_ACCENTS.test.color } as CSSProperties}
+            >
+              Browse the model map
+            </Link>
+          </motion.section>
+        ) : completedLabCount > 0 ? (
+          <motion.section
+            aria-label="Pick your next lab"
+            className="lab-glass mt-14 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+            style={{
+              borderColor: STEP_ACCENTS.dekho.color,
+              borderWidth: "2px",
+            }}
+            {...fadeUp}
+          >
+            <div>
+              <h2 className="text-xl font-semibold">Nice work so far</h2>
+              <p className="mt-1 text-muted">
+                {`You finished ${completedLabCount} ${
+                  completedLabCount === 1 ? "lab" : "labs"
+                }. Pick your next lab from the model map.`}
+              </p>
+            </div>
+            <Link
+              href="#models"
+              className="lab-btn lab-btn-primary shrink-0"
+              style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
+            >
+              Browse the model map
             </Link>
           </motion.section>
         ) : (
@@ -293,6 +500,8 @@ export default function Home() {
               No progress yet. Your first lab is Linear Regression.
             </p>
           </motion.section>
+        )}
+          </>
         )}
 
         <motion.section
@@ -475,19 +684,13 @@ export default function Home() {
                       />
                     </div>
                     <p className="mt-2 text-sm text-muted">
-                      {`${completedCount} of 5 steps${
-                        modelProgress.bestQuizScore !== null
-                          ? ` - Best quiz score: ${modelProgress.bestQuizScore}%`
-                          : ""
-                      }${
-                        modelProgress.challengesPassed.length > 0
-                          ? ` - ${modelProgress.challengesPassed.length} ${
-                              modelProgress.challengesPassed.length === 1
-                                ? "challenge"
-                                : "challenges"
-                            } passed`
-                          : ""
-                      }`}
+                      {progressLoaded
+                        ? `${completedCount} of 5 steps${
+                            modelProgress.bestQuizScore !== null
+                              ? ` - Best quiz score: ${modelProgress.bestQuizScore}%`
+                              : ""
+                          } - ${knownChallengesPassed(model.id, modelProgress.challengesPassed)} of ${LAB_CHALLENGE_IDS[model.id].length} challenges passed`
+                        : "Loading progress..."}
                     </p>
                   </div>
                   <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
@@ -588,11 +791,13 @@ export default function Home() {
                         />
                       </div>
                       <p className="mt-2 text-sm text-muted">
-                        {`${itemCompleted} of 5 mini-lab steps${
-                          itemProgress.bestQuizScore !== null
-                            ? ` - Best quiz score: ${itemProgress.bestQuizScore}%`
-                            : ""
-                        }`}
+                        {progressLoaded
+                          ? `${itemCompleted} of 5 mini-lab steps${
+                              itemProgress.bestQuizScore !== null
+                                ? ` - Best quiz score: ${itemProgress.bestQuizScore}%`
+                                : ""
+                            } - ${knownChallengesPassed(item.id, itemProgress.challengesPassed)} of ${LAB_CHALLENGE_IDS[item.id].length} challenges passed`
+                          : "Loading progress..."}
                       </p>
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">

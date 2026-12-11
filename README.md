@@ -654,6 +654,37 @@ with interactive challenges.
   passing with typecheck, lint, and build. The SonarCloud quality
   gate is checked after the push, as for every push to `main`.
 
+- **Audit fix pass, group 2: done.** Progress integrity fixes from
+  the post-launch audit. Every progress event in all 9 labs now
+  reads the saved store fresh and writes back through the shared
+  lab progress hook, so two open tabs no longer erase each other
+  from a stale mount snapshot, and a storage event refreshes the
+  other tab. Continue where you left off follows an additive
+  `lastActive` lab and step in the same `seekhoml-progress-v1`
+  store, across model labs and foundations mini-labs, with old data
+  reading exactly as before and falling back to the first partial
+  lab. A foundations-only partial lab gets a continue card, a
+  learner who finished every lab sees an all labs complete message,
+  and a finished lab with none partly done no longer reads as no
+  progress yet. The home progress panel shows a neutral loading
+  placeholder that reserves its space until saved progress loads,
+  so there is no false zero-progress flash. Blocked storage shows
+  one dismissible notice on home and in labs that progress will not
+  be saved, instead of failing silently. Test Karo completes only
+  when the learner submits a quiz attempt, passes a challenge, or
+  gives up on a challenge: clicking through to Test or clicking
+  Finish lab alone completes nothing and stamps no streak day,
+  earlier steps are unchanged, and a Test step already saved as
+  complete stays complete. Home model and foundations cards count
+  only known challenge ids for that lab. The home progress panel
+  can export progress as a JSON download in the saved shape and
+  reset all progress after an inline confirm. Import is not
+  available yet, so the export is a backup record, not a restore
+  file. Home and About start with a skip link to the main content.
+  950 tests in 94 files passing with typecheck, lint,
+  and build. The SonarCloud quality gate is checked after the push,
+  as for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -742,8 +773,13 @@ The home page is a SaaS-style landing page: hero, how it works, features,
 model map with progress per model, foundations, why SeekhoML is different,
 a free to use note, FAQ, and footer. Under the hero, the overall progress
 summary shows a completion ring across all 9 labs, the total challenges
-passed, and the current day streak. When a lab is partly done, the home
-page shows "Continue where you left off" with the next unfinished step.
+passed, and the current day streak, after a neutral loading placeholder
+that reserves its space so saved progress never flashes as zero. When a
+lab is partly done, the home page shows "Continue where you left off"
+for the last active lab, model or foundations, at the step the learner
+left. Finishing every lab shows an all labs complete message instead.
+The progress panel can export progress as JSON and reset it after a
+confirm. Import is not available yet.
 
 ## Logo and site icon
 
@@ -1235,15 +1271,25 @@ step is completed, a quiz score is recorded, or a challenge is passed,
 and the home page turns it into a day streak of consecutive days
 ending today or yesterday. Data saved before the mini-labs, or before
 activity dates, existed reads exactly as before, with a streak of 0
-when there are no dates, and "Continue where you left off" still
-tracks model labs only. Corrupt activity dates are dropped on read
-without touching the lab progress. The home foundations card shows
-mini-lab progress and links to the mini-lab, and the home overall
+when there are no dates. An optional `lastActive` lab and step beside
+the lab entries records where the learner was last active, without
+stamping a streak day, and "Continue where you left off" follows it
+across model labs and foundations mini-labs. Corrupt activity dates
+and a corrupt `lastActive` are dropped on read without touching the
+lab progress. Every progress event reads the saved store fresh and
+writes back, so two tabs cannot erase each other. The home model and
+foundations cards show progress including passed challenges counted
+through the known challenge ids for that lab, and the home overall
 progress summary shows the completion ring, challenge total, and
-streak across all 9 labs. Finishing a quiz or passing a challenge
-marks the Test Karo step complete. Only the best quiz score is kept.
-Reading and writing never throw: missing, corrupt, or blocked storage
-returns an empty store instead of breaking the page.
+streak across all 9 labs. Test Karo completes only on a submitted
+quiz attempt, a passed challenge, or a given-up challenge, never by
+clicking through to it or clicking Finish lab alone, and a Test step
+already saved as complete stays complete. Only the best quiz score
+is kept. Reading and writing never throw: missing, corrupt, or
+blocked storage returns an empty store instead of breaking the page,
+and blocked storage shows one notice that progress will not be
+saved. The home progress panel exports progress as JSON in the saved
+shape and resets it after a confirm. Import is not available yet.
 
 ## Responsive and touch
 

@@ -17,12 +17,13 @@
  * progress store, beside the model labs.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
+import { useLabProgress } from "./use-lab-progress";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
-import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
@@ -34,16 +35,7 @@ import {
   TRAIN_TEST_QUIZ,
   computeSplit,
 } from "@/lib/foundations/train-test-split";
-import {
-  completeStep,
-  getLabProgress,
-  readProgress,
-  recordChallengeGivenUp,
-  recordChallengePassed,
-  recordQuizScore,
-  writeProgress,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+import { getLabProgress } from "@/lib/progress/progress";
 
 const LAB_ID = "train-test-split" as const;
 
@@ -67,40 +59,18 @@ function percent(fraction: number): string {
 }
 
 export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
-  const [progress, setProgress] = useState<ProgressStore>({});
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setProgress(readProgress());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  function persist(next: ProgressStore): void {
-    writeProgress(next);
-    setProgress(next);
-  }
-
-  function handleStepComplete(step: StepId): void {
-    persist(completeStep(progress, LAB_ID, step));
-  }
-
-  function handleQuizComplete(result: QuizResult): void {
-    persist(recordQuizScore(progress, LAB_ID, result.percentage));
-  }
-
-  function handleChallengeComplete(
-    challengeId: string,
-    passed: boolean,
-  ): void {
-    if (!passed) {
-      return;
-    }
-    persist(recordChallengePassed(progress, LAB_ID, challengeId));
-  }
-
-  function handleChallengeGivenUp(challengeId: string): void {
-    persist(recordChallengeGivenUp(progress, LAB_ID, challengeId));
-  }
+  // Progress wiring is shared by all 9 labs: read-modify-write per
+  // event, so two tabs cannot erase each other. See
+  // use-lab-progress.ts.
+  const {
+    progress,
+    storageFailed,
+    handleStepChange,
+    handleStepComplete,
+    handleQuizComplete,
+    handleChallengeComplete,
+    handleChallengeGivenUp,
+  } = useLabProgress(LAB_ID);
 
   const [dekhoStage, setDekhoStage] = useState(1);
   const [testPercent, setTestPercent] = useState(20);
@@ -362,6 +332,8 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
       initialStep={initialStep}
       completedSteps={getLabProgress(progress, LAB_ID).completedSteps}
       onStepComplete={handleStepComplete}
+      onStepChange={handleStepChange}
+      storageFailed={storageFailed}
     />
   );
 }

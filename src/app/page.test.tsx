@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { PROGRESS_STORAGE_KEY } from "@/lib/progress/progress";
@@ -54,12 +54,16 @@ describe("SeekhoML home page", () => {
     ).toHaveAttribute("href", "#models");
   });
 
-  it("renders the hero with both calls to action and honest facts", () => {
+  it("renders the hero with both calls to action and honest facts", async () => {
     render(<Home />);
 
-    expect(
-      screen.getAllByRole("link", { name: "Start with Linear Regression" }),
-    ).toHaveLength(3);
+    // The third start link is in the progress area, which shows a
+    // loading placeholder until saved progress loads.
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("link", { name: "Start with Linear Regression" }),
+      ).toHaveLength(3),
+    );
     expect(
       screen.getByRole("link", { name: "Browse the model map" }),
     ).toHaveAttribute("href", "#models");
@@ -321,10 +325,10 @@ describe("SeekhoML home page", () => {
     expect(screen.getByText(/saved in your browser/i)).toBeInTheDocument();
   });
 
-  it("shows 0 of 5 steps for every model when no progress exists", () => {
+  it("shows 0 of 5 steps for every model when no progress exists", async () => {
     render(<Home />);
 
-    expect(screen.getAllByText("0 of 5 steps")).toHaveLength(5);
+    expect(await screen.findAllByText(/0 of 5 steps/)).toHaveLength(5);
     for (const title of [
       "Linear Regression",
       "Logistic Regression",
@@ -339,9 +343,10 @@ describe("SeekhoML home page", () => {
     }
   });
 
-  it("shows a start action linking to the Linear Regression lab when no progress exists", () => {
+  it("shows a start action linking to the Linear Regression lab when no progress exists", async () => {
     render(<Home />);
 
+    await screen.findByText(/No progress yet/);
     const startLinks = screen.getAllByRole("link", {
       name: /Start with Linear Regression/i,
     });
@@ -372,7 +377,7 @@ describe("SeekhoML home page", () => {
     ).toHaveAttribute("href", "/models/linear?step=samjho");
     expect(screen.getByText(/Next up: Samjho/)).toBeInTheDocument();
     expect(screen.getByText(/2 of 5 steps/)).toBeInTheDocument();
-    expect(screen.getAllByText("0 of 5 steps")).toHaveLength(4);
+    expect(screen.getAllByText(/0 of 5 steps/)).toHaveLength(4);
     expect(
       screen.getByRole("progressbar", { name: "Linear Regression progress" }),
     ).toHaveAttribute("aria-valuenow", "2");
@@ -386,7 +391,7 @@ describe("SeekhoML home page", () => {
     window.localStorage.setItem(PROGRESS_STORAGE_KEY, "not json {");
     render(<Home />);
 
-    expect(await screen.findAllByText("0 of 5 steps")).toHaveLength(5);
+    expect(await screen.findAllByText(/0 of 5 steps/)).toHaveLength(5);
     expect(
       screen.getAllByRole("link", { name: /Start with Linear Regression/i }),
     ).toHaveLength(3);
@@ -627,8 +632,9 @@ describe("home overall progress, Phase 5 Step 5.5", () => {
     window.localStorage.clear();
   });
 
-  it("renders the ring, challenge total, and streak at zero progress", () => {
+  it("renders the ring, challenge total, and streak at zero progress", async () => {
     render(<Home />);
+    await screen.findByText("0% complete");
     const section = screen.getByRole("region", { name: "Your overall progress" });
     const ring = within(section).getByRole("progressbar", {
       name: "Overall completion",
@@ -663,10 +669,8 @@ describe("home overall progress, Phase 5 Step 5.5", () => {
       activityDates: [key(yesterday), key(today)],
     });
     render(<Home />);
+    await screen.findByText("20% complete");
     const section = screen.getByRole("region", { name: "Your overall progress" });
-    expect(
-      await within(section).findByText("20% complete"),
-    ).toBeInTheDocument();
     expect(
       within(section).getByRole("progressbar", { name: "Overall completion" }),
     ).toHaveAttribute("aria-valuenow", "20");
@@ -688,10 +692,8 @@ describe("home overall progress, Phase 5 Step 5.5", () => {
       },
     });
     render(<Home />);
+    await screen.findByText(/2 of 45 steps complete across 9 labs/);
     const section = screen.getByRole("region", { name: "Your overall progress" });
-    expect(
-      await within(section).findByText(/2 of 45 steps complete across 9 labs/),
-    ).toBeInTheDocument();
     expect(
       within(section).getByText(/1 of 19 challenges passed/),
     ).toBeInTheDocument();

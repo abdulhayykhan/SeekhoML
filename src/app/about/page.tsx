@@ -52,6 +52,12 @@ const INSIDE = [
 export default function AboutPage() {
   return (
     <div className="min-h-screen w-full bg-background text-foreground">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-border focus:bg-surface-raised focus:px-4 focus:py-2 focus:font-semibold focus:text-foreground"
+      >
+        Skip to main content
+      </a>
       <nav
         aria-label="Main navigation"
         className="sticky top-0 z-10 border-b-2 border-border bg-background/95 shadow-[4px_4px_0_0_#000000] backdrop-blur"
@@ -87,7 +93,7 @@ export default function AboutPage() {
         </div>
       </nav>
 
-      <main className="mx-auto w-full max-w-6xl px-6 pb-20">
+      <main id="main-content" className="mx-auto w-full max-w-6xl px-6 pb-20">
         <header className="pt-16 text-center sm:pt-20">
           <div
             className="lab-glass px-6 py-10 sm:px-10"

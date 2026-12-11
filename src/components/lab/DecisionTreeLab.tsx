@@ -36,13 +36,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
+import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { TreeView } from "./TreeView";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
-import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
@@ -72,16 +73,7 @@ import {
   decisionTree,
 } from "@/lib/models/decision-tree";
 import type { Dataset, ModelId } from "@/lib/models/types";
-import {
-  completeStep,
-  getModelProgress,
-  readProgress,
-  recordChallengeGivenUp,
-  recordChallengePassed,
-  recordQuizScore,
-  writeProgress,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+import { getModelProgress } from "@/lib/progress/progress";
 
 import decisionTreeContentJson from "../../../content/models/decision-tree.json";
 import { CheckboxField } from "./CheckboxField";
@@ -101,42 +93,18 @@ function round2(value: number): number {
 export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(decisionTreeContentJson);
 
-  // Saved progress is loaded after mount, like the home page does, so
-  // the first render matches the server render.
-  const [progress, setProgress] = useState<ProgressStore>({});
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setProgress(readProgress());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Write the next store to localStorage and keep it in state. Writes
-  // are safe when localStorage is unavailable: writeProgress returns
-  // false instead of throwing, and the lab keeps working.
-  function persist(next: ProgressStore): void {
-    writeProgress(next);
-    setProgress(next);
-  }
-
-  function handleStepComplete(step: StepId): void {
-    persist(completeStep(progress, "decision-tree", step));
-  }
-
-  function handleQuizComplete(result: QuizResult): void {
-    persist(recordQuizScore(progress, "decision-tree", result.percentage));
-  }
-
-  function handleChallengeComplete(challengeId: string, passed: boolean): void {
-    if (!passed) {
-      return;
-    }
-    persist(recordChallengePassed(progress, "decision-tree", challengeId));
-  }
-
-  function handleChallengeGivenUp(challengeId: string): void {
-    persist(recordChallengeGivenUp(progress, "decision-tree", challengeId));
-  }
+  // Progress wiring is shared by all 9 labs: read-modify-write per
+  // event, so two tabs cannot erase each other. See
+  // use-lab-progress.ts.
+  const {
+    progress,
+    storageFailed,
+    handleStepChange,
+    handleStepComplete,
+    handleQuizComplete,
+    handleChallengeComplete,
+    handleChallengeGivenUp,
+  } = useLabProgress("decision-tree");
 
   const [points, setPoints] = useState<DecisionTreeLabPoint[]>(INITIAL_POINTS);
   const [feature, setFeature] = useState(0);
@@ -677,6 +645,8 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
       initialStep={initialStep}
       completedSteps={getModelProgress(progress, "decision-tree").completedSteps}
       onStepComplete={handleStepComplete}
+      onStepChange={handleStepChange}
+      storageFailed={storageFailed}
     />
   );
 }

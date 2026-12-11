@@ -3,7 +3,7 @@
  * Phase 3 Foundations generalises the store key from a model id to a
  * lab id, so foundation mini-labs save beside the models in the same
  * seekhoml-progress-v1 object. Old model-only data reads exactly as
- * before, and Continue where you left off still tracks models only.
+ * before.
  *
  * Steps 1.1 to 1.4 only read progress. Step 1.5 adds the write logic:
  * completing a step, recording the best quiz score, and recording passed
@@ -17,6 +17,17 @@
  * so every lab records activity without any lab change. Saved data from
  * before this step has no activityDates key and reads exactly as
  * before, with a streak of 0 and nothing lost.
+ *
+ * Audit fix pass group 2: writes are read-modify-write per event
+ * through applyProgressUpdate, so two tabs no longer erase each other
+ * from a stale mount snapshot. An optional lastActive entry records
+ * the last lab and step the learner was active in, additive beside
+ * the lab entries, so Continue where you left off can follow the
+ * learner across model labs and foundations mini-labs. The Test step
+ * completes only on a submitted quiz attempt, a passed challenge, or
+ * a given-up challenge, never by clicking through to it or clicking
+ * Finish lab alone. A Test step already saved as complete stays
+ * complete, so old progress is never taken away.
  */
 
 import { STEP_ORDER, type StepId } from "../design-tokens";
@@ -46,9 +57,22 @@ export type LabId = ModelId | FoundationId;
  * activityDates is the optional Step 5.5 list of local activity dates,
  * absent in data saved before the streak existed.
  */
+export interface LastActive {
+  labId: LabId;
+  step: StepId;
+}
+
 export type ProgressStore = Partial<Record<LabId, ModelProgress>> & {
   activityDates?: string[];
+  /**
+   * Last lab and step the learner was active in, audit fix pass
+   * group 2. Optional and absent in data saved before it existed,
+   * so old data reads exactly as before.
+   */
+  lastActive?: LastActive;
 };
+
+const ALL_LAB_IDS: readonly LabId[] = [...MODEL_IDS, ...FOUNDATION_IDS];
 
 export function emptyModelProgress(): ModelProgress {
   return { completedSteps: [], bestQuizScore: null, challengesPassed: [] };
@@ -221,6 +245,28 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
 }
 
 /**
+ * Keep a saved lastActive entry only when it names a known lab and a
+ * known step. Anything else gives undefined, so corrupt data never
+ * points Continue where you left off at a lab that does not exist.
+ */
+export function normalizeLastActive(value: unknown): LastActive | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const labId = value.labId;
+  const step = value.step;
+  if (
+    typeof labId !== "string" ||
+    !(ALL_LAB_IDS as readonly string[]).includes(labId) ||
+    typeof step !== "string" ||
+    !(STEP_ORDER as readonly string[]).includes(step)
+  ) {
+    return undefined;
+  }
+  return { labId: labId as LabId, step: step as StepId };
+}
+
+/**
  * Read saved progress from storage. Returns an empty store when storage
  * is unavailable, when nothing is saved, or when the saved JSON is corrupt.
  * Unknown lab ids are ignored.
@@ -258,6 +304,10 @@ export function readProgress(storage?: Storage | null): ProgressStore {
   if (activityDates.length > 0) {
     result.activityDates = activityDates;
   }
+  const lastActive = normalizeLastActive(parsed.lastActive);
+  if (lastActive) {
+    result.lastActive = lastActive;
+  }
   return result;
 }
 
@@ -291,15 +341,24 @@ export function writeProgress(
 }
 
 /**
- * Return a new store with one step marked complete for a model. The
- * completed steps stay in STEP_ORDER order and are never duplicated.
- * The input store is not changed.
+ * True when a lab has evidence the learner actually did the Test
+ * step: a submitted quiz attempt, a passed challenge, or a given-up
+ * challenge. Clicking through to Test, or clicking Finish lab, is
+ * not evidence on its own.
  */
-export function completeStep(
+export function hasTestEvidence(model: ModelProgress): boolean {
+  return (
+    model.bestQuizScore !== null ||
+    model.challengesPassed.length > 0 ||
+    (model.challengesGivenUp ?? []).length > 0
+  );
+}
+
+function completeStepUnchecked(
   store: ProgressStore,
   modelId: LabId,
   step: StepId,
-  today: Date = new Date(),
+  today: Date,
 ): ProgressStore {
   const model = getModelProgress(store, modelId);
   const completedSteps = STEP_ORDER.filter(
@@ -310,9 +369,52 @@ export function completeStep(
     {
       ...store,
       [modelId]: { ...model, completedSteps },
+      lastActive: { labId: modelId, step },
     },
     today,
   );
+}
+
+/**
+ * Return a new store with one step marked complete for a model. The
+ * completed steps stay in STEP_ORDER order and are never duplicated.
+ * The input store is not changed.
+ *
+ * The Test step is guarded: without quiz or challenge evidence it
+ * does not complete and no activity day is stamped, so clicking
+ * through every step cannot finish a lab or build a streak. A Test
+ * step already saved as complete stays complete. Earlier steps
+ * complete exactly as before.
+ */
+export function completeStep(
+  store: ProgressStore,
+  modelId: LabId,
+  step: StepId,
+  today: Date = new Date(),
+): ProgressStore {
+  const model = getModelProgress(store, modelId);
+  if (
+    step === "test" &&
+    !model.completedSteps.includes("test") &&
+    !hasTestEvidence(model)
+  ) {
+    return store;
+  }
+  return completeStepUnchecked(store, modelId, step, today);
+}
+
+/**
+ * Return a copy of the store with lastActive pointing at one lab and
+ * step. This records where the learner is, not that they finished
+ * anything, so it never stamps an activity day for the streak and
+ * never changes completed steps.
+ */
+export function recordLastActive(
+  store: ProgressStore,
+  labId: LabId,
+  step: StepId,
+): ProgressStore {
+  return { ...store, lastActive: { labId, step } };
 }
 
 /**
@@ -340,7 +442,7 @@ export function recordQuizScore(
     model.bestQuizScore === null
       ? percentage
       : Math.max(model.bestQuizScore, percentage);
-  const withTest = completeStep(store, modelId, "test", today);
+  const withTest = completeStepUnchecked(store, modelId, "test", today);
   return {
     ...withTest,
     [modelId]: { ...withTest[modelId]!, bestQuizScore },
@@ -367,9 +469,9 @@ export function recordChallengePassed(
   if (model.challengesPassed.includes(trimmed)) {
     // Passing again is still activity today, so stamp the day even
     // though the passed list does not change.
-    return stampActivity(store, today);
+    return stampActivity(recordLastActive(store, modelId, "test"), today);
   }
-  const withTest = completeStep(store, modelId, "test", today);
+  const withTest = completeStepUnchecked(store, modelId, "test", today);
   const challengesGivenUp = (model.challengesGivenUp ?? []).filter(
     (challenge) => challenge !== trimmed,
   );
@@ -388,10 +490,11 @@ export function recordChallengePassed(
 /**
  * Return a new store with a given-up challenge recorded for a model,
  * so the solution view survives a reload instead of resetting.
- * Giving up does not complete the test step and never removes a
- * pass: a passed challenge, or an empty id, leaves the store
- * unchanged apart from the activity stamp for a repeat give-up.
- * The input store is not changed.
+ * Giving up completes the Test step, because the learner engaged
+ * with a challenge and chose to see the solution, and it never
+ * removes a pass: a passed challenge, or an empty id, leaves the
+ * store unchanged apart from the activity stamp for a repeat
+ * give-up. The input store is not changed.
  */
 export function recordChallengeGivenUp(
   store: ProgressStore,
@@ -408,18 +511,16 @@ export function recordChallengeGivenUp(
     model.challengesPassed.includes(trimmed) ||
     (model.challengesGivenUp ?? []).includes(trimmed)
   ) {
-    return stampActivity(store, today);
+    return stampActivity(recordLastActive(store, modelId, "test"), today);
   }
-  return stampActivity(
-    {
-      ...store,
-      [modelId]: {
-        ...model,
-        challengesGivenUp: [...(model.challengesGivenUp ?? []), trimmed],
-      },
+  const withTest = completeStepUnchecked(store, modelId, "test", today);
+  return {
+    ...withTest,
+    [modelId]: {
+      ...withTest[modelId]!,
+      challengesGivenUp: [...(model.challengesGivenUp ?? []), trimmed],
     },
-    today,
-  );
+  };
 }
 
 /**
@@ -444,6 +545,127 @@ export function updateProgress(
   );
   writeProgress(next, storage);
   return next;
+}
+
+/**
+ * Read the saved store fresh, apply one update, and write the result
+ * back. This is the write path for every progress event, so a write
+ * from another tab between mount and this event is read first and
+ * preserved instead of being overwritten from a stale snapshot.
+ * Returns the new store and whether it was saved, so callers can
+ * warn once when storage is blocked instead of swallowing it.
+ */
+export function applyProgressUpdate(
+  update: (store: ProgressStore) => ProgressStore,
+  storage?: Storage | null,
+): { store: ProgressStore; saved: boolean } {
+  const next = update(readProgress(storage));
+  return { store: next, saved: writeProgress(next, storage) };
+}
+
+/**
+ * Merge two progress stores without losing work from either: steps,
+ * passed and given-up challenges, and activity dates are unioned,
+ * the best quiz score wins, a pass clears a give-up of the same
+ * challenge, and lastActive comes from the second store when it has
+ * one. Used when a tab holds in-memory progress that storage could
+ * not save, so the next event does not drop it.
+ */
+export function mergeProgressStores(
+  first: ProgressStore,
+  second: ProgressStore,
+): ProgressStore {
+  const merged: ProgressStore = {};
+  for (const labId of ALL_LAB_IDS) {
+    const a = first[labId];
+    const b = second[labId];
+    if (!a && !b) {
+      continue;
+    }
+    const left = a ?? emptyModelProgress();
+    const right = b ?? emptyModelProgress();
+    const challengesPassed = normalizeChallengeIds([
+      ...left.challengesPassed,
+      ...right.challengesPassed,
+    ]);
+    const challengesGivenUp = normalizeChallengeIds([
+      ...(left.challengesGivenUp ?? []),
+      ...(right.challengesGivenUp ?? []),
+    ]).filter((challenge) => !challengesPassed.includes(challenge));
+    const scores = [left.bestQuizScore, right.bestQuizScore].filter(
+      (score): score is number => score !== null,
+    );
+    merged[labId] = {
+      completedSteps: STEP_ORDER.filter(
+        (step) =>
+          left.completedSteps.includes(step) ||
+          right.completedSteps.includes(step),
+      ),
+      bestQuizScore: scores.length > 0 ? Math.max(...scores) : null,
+      challengesPassed,
+      ...(challengesGivenUp.length > 0 ? { challengesGivenUp } : {}),
+    };
+  }
+  const activityDates = normalizeActivityDates([
+    ...(first.activityDates ?? []),
+    ...(second.activityDates ?? []),
+  ]);
+  if (activityDates.length > 0) {
+    merged.activityDates = activityDates;
+  }
+  const lastActive = second.lastActive ?? first.lastActive;
+  if (lastActive) {
+    merged.lastActive = lastActive;
+  }
+  return merged;
+}
+
+/**
+ * True when progress storage can be read and written. The probe
+ * uses its own throwaway key and removes it again, so checking
+ * never touches saved progress and cannot race another tab write
+ * to the progress key. A later real write that still fails, for
+ * example on quota, is reported by the write path itself.
+ */
+export function checkProgressStorage(storage?: Storage | null): boolean {
+  const target = resolveStorage(storage);
+  if (!target) {
+    return false;
+  }
+  const probeKey = `${PROGRESS_STORAGE_KEY}-probe`;
+  try {
+    target.getItem(PROGRESS_STORAGE_KEY);
+    target.setItem(probeKey, "1");
+    target.removeItem(probeKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Remove all saved progress. Returns true on success and false when
+ * storage is unavailable or the removal fails, instead of throwing.
+ */
+export function resetProgress(storage?: Storage | null): boolean {
+  const target = resolveStorage(storage);
+  if (!target) {
+    return false;
+  }
+  try {
+    target.removeItem(PROGRESS_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The saved progress as a JSON string, in exactly the shape stored
+ * under seekhoml-progress-v1, for the home page export download.
+ */
+export function exportProgressJson(store: ProgressStore): string {
+  return JSON.stringify(store, null, 2);
 }
 
 export function getModelProgress(
@@ -473,19 +695,39 @@ export function nextIncompleteStep(
 }
 
 /**
- * First model, in map order, with partial progress, plus its next step.
- * Returns null when nothing is partially done, so the home page shows
- * the start action instead of a continue action.
+ * Where Continue where you left off should point. The last active
+ * lab wins when it is not complete, across model labs and
+ * foundations mini-labs, pointing at its first incomplete step, or
+ * at the last active step when nothing is complete yet. Data saved
+ * before lastActive existed falls back to the first partial lab in
+ * map order, models then foundations. Returns null when no lab is
+ * partly done, including when every lab is complete, so the home
+ * page can tell a finisher apart from a new learner.
  */
 export function findContinueTarget(
   store: ProgressStore,
-): { modelId: ModelId; nextStep: StepId } | null {
-  for (const modelId of MODEL_IDS) {
-    const count = completedStepCount(store, modelId);
+): { labId: LabId; nextStep: StepId } | null {
+  const lastActive = normalizeLastActive(store.lastActive);
+  if (lastActive) {
+    const count = completedStepCount(store, lastActive.labId);
+    if (count < STEP_ORDER.length) {
+      const completed = getModelProgress(store, lastActive.labId)
+        .completedSteps;
+      // Point at the step the learner left, unless that step is
+      // already complete, for example after going back to review,
+      // when the first incomplete step is the honest next step.
+      const nextStep = completed.includes(lastActive.step)
+        ? (nextIncompleteStep(store, lastActive.labId) ?? lastActive.step)
+        : lastActive.step;
+      return { labId: lastActive.labId, nextStep };
+    }
+  }
+  for (const labId of ALL_LAB_IDS) {
+    const count = completedStepCount(store, labId);
     if (count > 0 && count < STEP_ORDER.length) {
-      const nextStep = nextIncompleteStep(store, modelId);
+      const nextStep = nextIncompleteStep(store, labId);
       if (nextStep) {
-        return { modelId, nextStep };
+        return { labId, nextStep };
       }
     }
   }

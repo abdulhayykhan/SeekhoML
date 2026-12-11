@@ -44,6 +44,7 @@ import {
 } from "react";
 
 import { LabShell } from "./LabShell";
+import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
@@ -53,7 +54,7 @@ import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
-import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
@@ -75,16 +76,7 @@ import {
   describeLossStatus,
   type TrainMechanics as TrainMechanicsData,
 } from "@/lib/lab/train";
-import {
-  completeStep,
-  getModelProgress,
-  readProgress,
-  recordChallengeGivenUp,
-  recordChallengePassed,
-  recordQuizScore,
-  writeProgress,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+import { getModelProgress } from "@/lib/progress/progress";
 import {
   createLinearRegressionState,
   linearRegression,
@@ -132,42 +124,18 @@ function meanSquaredError(
 export function LinearLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(linearContentJson);
 
-  // Saved progress is loaded after mount, like the home page does, so
-  // the first render matches the server render.
-  const [progress, setProgress] = useState<ProgressStore>({});
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setProgress(readProgress());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Write the next store to localStorage and keep it in state. Writes
-  // are safe when localStorage is unavailable: writeProgress returns
-  // false instead of throwing, and the lab keeps working.
-  function persist(next: ProgressStore): void {
-    writeProgress(next);
-    setProgress(next);
-  }
-
-  function handleStepComplete(step: StepId): void {
-    persist(completeStep(progress, "linear", step));
-  }
-
-  function handleQuizComplete(result: QuizResult): void {
-    persist(recordQuizScore(progress, "linear", result.percentage));
-  }
-
-  function handleChallengeComplete(challengeId: string, passed: boolean): void {
-    if (!passed) {
-      return;
-    }
-    persist(recordChallengePassed(progress, "linear", challengeId));
-  }
-
-  function handleChallengeGivenUp(challengeId: string): void {
-    persist(recordChallengeGivenUp(progress, "linear", challengeId));
-  }
+  // Progress wiring is shared by all 9 labs: read-modify-write per
+  // event, so two tabs cannot erase each other. See
+  // use-lab-progress.ts.
+  const {
+    progress,
+    storageFailed,
+    handleStepChange,
+    handleStepComplete,
+    handleQuizComplete,
+    handleChallengeComplete,
+    handleChallengeGivenUp,
+  } = useLabProgress("linear");
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
   const [slope, setSlope] = useState(0);
@@ -777,6 +745,8 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       initialStep={initialStep}
       completedSteps={getModelProgress(progress, "linear").completedSteps}
       onStepComplete={handleStepComplete}
+      onStepChange={handleStepChange}
+      storageFailed={storageFailed}
     />
   );
 }

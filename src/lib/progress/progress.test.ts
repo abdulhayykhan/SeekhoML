@@ -4,7 +4,13 @@ import type { StepId } from "../design-tokens";
 
 import {
   PROGRESS_STORAGE_KEY,
+  applyProgressUpdate,
+  checkProgressStorage,
   completeStep,
+  exportProgressJson,
+  mergeProgressStores,
+  recordLastActive,
+  resetProgress,
   currentStreak,
   localDateKey,
   completedStepCount,
@@ -180,7 +186,7 @@ describe("progress storage", () => {
       },
     };
     expect(findContinueTarget(store)).toEqual({
-      modelId: "linear",
+      labId: "linear",
       nextStep: "samjho",
     });
   });
@@ -199,7 +205,7 @@ describe("progress storage", () => {
       },
     };
     expect(findContinueTarget(store)).toEqual({
-      modelId: "knn",
+      labId: "knn",
       nextStep: "samjho",
     });
   });
@@ -245,6 +251,7 @@ describe("progress writes", () => {
         challengesPassed: [],
       },
       activityDates: ["2026-12-11"],
+      lastActive: { labId: "knn", step: "dekho" },
     });
   });
 
@@ -360,7 +367,7 @@ describe("foundation progress", () => {
     expect(store.linear?.completedSteps).toEqual(["dekho", "khelo"]);
     expect(store.linear?.bestQuizScore).toBe(80);
     expect(findContinueTarget(store)).toEqual({
-      modelId: "linear",
+      labId: "linear",
       nextStep: "samjho",
     });
     expect(getLabProgress(store, "train-test-split")).toEqual(
@@ -394,9 +401,10 @@ describe("foundation progress", () => {
       bestQuizScore: 75,
       challengesPassed: ["set-test-share-to-20-percent"],
     });
-    // Continue where you left off still tracks models only.
+    // Continue where you left off follows the last active lab,
+    // foundations included, instead of models only.
     expect(findContinueTarget(reread)).toEqual({
-      modelId: "linear",
+      labId: "train-test-split",
       nextStep: "khelo",
     });
   });
@@ -547,11 +555,11 @@ describe("given-up challenges, audit fix pass group 1", () => {
     });
   });
 
-  it("records a give-up once without completing the test step", () => {
+  it("records a give-up once and completes the test step", () => {
     const once = recordChallengeGivenUp({}, "linear", "fit-hidden-dataset");
     const twice = recordChallengeGivenUp(once, "linear", "fit-hidden-dataset");
     expect(twice.linear?.challengesGivenUp).toEqual(["fit-hidden-dataset"]);
-    expect(twice.linear?.completedSteps).toEqual([]);
+    expect(twice.linear?.completedSteps).toEqual(["test"]);
     expect(twice.linear?.challengesPassed).toEqual([]);
     expect(recordChallengeGivenUp({}, "linear", "  ")).toEqual({});
   });
@@ -592,5 +600,230 @@ describe("given-up challenges, audit fix pass group 1", () => {
         challengesGivenUp: "nope",
       }).challengesGivenUp,
     ).toBeUndefined();
+  });
+});
+
+describe("audit fix pass group 2 progress rules", () => {
+  const day = (date: number) => new Date(2026, 11, date);
+  const partial = (steps: StepId[]) => ({
+    completedSteps: steps,
+    bestQuizScore: null,
+    challengesPassed: [],
+  });
+
+  it("clicking through to Test alone does not complete it or stamp activity", () => {
+    const store = { linear: partial(["dekho", "khelo", "samjho", "train"]) };
+    const next = completeStep(store, "linear", "test", day(11));
+    expect(next.linear?.completedSteps).toEqual([
+      "dekho",
+      "khelo",
+      "samjho",
+      "train",
+    ]);
+    expect(next.activityDates).toBeUndefined();
+    expect(currentStreak(next.activityDates, day(11))).toBe(0);
+  });
+
+  it("submitting the quiz completes Test and stamps activity", () => {
+    const next = recordQuizScore(
+      { linear: partial(["dekho", "khelo", "samjho", "train"]) },
+      "linear",
+      50,
+      day(11),
+    );
+    expect(next.linear?.completedSteps).toContain("test");
+    expect(next.activityDates).toEqual(["2026-12-11"]);
+    expect(next.lastActive).toEqual({ labId: "linear", step: "test" });
+  });
+
+  it("a challenge pass or give-up completes Test", () => {
+    const passed = recordChallengePassed(
+      {},
+      "knn",
+      "classify-test-point-at-k3",
+      day(11),
+    );
+    expect(passed.knn?.completedSteps).toEqual(["test"]);
+    const givenUp = recordChallengeGivenUp(
+      {},
+      "knn",
+      "classify-test-point-at-k3",
+      day(11),
+    );
+    expect(givenUp.knn?.completedSteps).toEqual(["test"]);
+    expect(givenUp.activityDates).toEqual(["2026-12-11"]);
+  });
+
+  it("old saved completed Test steps stay completed with no quiz evidence", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho", "khelo", "samjho", "train", "test"],
+          bestQuizScore: null,
+          challengesPassed: [],
+        },
+      }),
+    });
+    const store = readProgress(storage);
+    expect(store.linear?.completedSteps).toContain("test");
+    const next = completeStep(store, "linear", "test", day(11));
+    expect(next.linear?.completedSteps).toContain("test");
+    expect(writeProgress(next, storage)).toBe(true);
+    expect(readProgress(storage).linear?.completedSteps).toContain("test");
+  });
+
+  it("finds a continue target for foundations-only partial progress", () => {
+    expect(
+      findContinueTarget({ "bias-variance": partial(["dekho", "khelo"]) }),
+    ).toEqual({ labId: "bias-variance", nextStep: "samjho" });
+  });
+
+  it("prefers the last active lab over map order", () => {
+    const store = {
+      linear: partial(["dekho"]),
+      knn: partial(["dekho", "khelo"]),
+      lastActive: { labId: "knn" as const, step: "samjho" as StepId },
+    };
+    expect(findContinueTarget(store)).toEqual({
+      labId: "knn",
+      nextStep: "samjho",
+    });
+  });
+
+  it("falls through when the last active lab is complete, and returns null when all labs are complete", () => {
+    const allSteps: StepId[] = ["dekho", "khelo", "samjho", "train", "test"];
+    const store = {
+      linear: partial(allSteps),
+      "loss-curve": partial(["dekho"]),
+      lastActive: { labId: "linear" as const, step: "test" as StepId },
+    };
+    expect(findContinueTarget(store)).toEqual({
+      labId: "loss-curve",
+      nextStep: "khelo",
+    });
+    expect(
+      findContinueTarget({
+        linear: partial(allSteps),
+        lastActive: { labId: "linear" as const, step: "test" as StepId },
+      }),
+    ).toBeNull();
+  });
+
+  it("recordLastActive is additive, preserves other data, and stamps no activity", () => {
+    const store = {
+      linear: partial(["dekho"]),
+      activityDates: ["2026-12-10"],
+    };
+    const next = recordLastActive(store, "loss-curve", "khelo");
+    expect(next.lastActive).toEqual({ labId: "loss-curve", step: "khelo" });
+    expect(next.linear).toEqual(store.linear);
+    expect(next.activityDates).toEqual(["2026-12-10"]);
+    const storage = memoryStorage();
+    expect(writeProgress(next, storage)).toBe(true);
+    expect(readProgress(storage)).toEqual(next);
+  });
+
+  it("drops a corrupt lastActive on read and keeps old data readable", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: partial(["dekho"]),
+        lastActive: { labId: "not-a-lab", step: "dekho" },
+      }),
+    });
+    const store = readProgress(storage);
+    expect(store.lastActive).toBeUndefined();
+    expect(store.linear?.completedSteps).toEqual(["dekho"]);
+    const badStep = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: partial(["dekho"]),
+        lastActive: { labId: "linear", step: "bogus" },
+      }),
+    });
+    expect(readProgress(badStep).lastActive).toBeUndefined();
+  });
+
+  it("mergeProgressStores unions steps, scores, challenges, and dates", () => {
+    const merged = mergeProgressStores(
+      {
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: 60,
+          challengesPassed: [],
+          challengesGivenUp: ["fit-hidden-dataset"],
+        },
+        activityDates: ["2026-12-10"],
+      },
+      {
+        linear: {
+          completedSteps: ["khelo"],
+          bestQuizScore: 80,
+          challengesPassed: ["fit-hidden-dataset"],
+        },
+        knn: partial(["dekho"]),
+        activityDates: ["2026-12-11"],
+        lastActive: { labId: "knn", step: "khelo" },
+      },
+    );
+    expect(merged.linear?.completedSteps).toEqual(["dekho", "khelo"]);
+    expect(merged.linear?.bestQuizScore).toBe(80);
+    expect(merged.linear?.challengesPassed).toEqual(["fit-hidden-dataset"]);
+    expect(merged.linear?.challengesGivenUp ?? []).toEqual([]);
+    expect(merged.knn?.completedSteps).toEqual(["dekho"]);
+    expect(merged.activityDates).toEqual(["2026-12-10", "2026-12-11"]);
+    expect(merged.lastActive).toEqual({ labId: "knn", step: "khelo" });
+  });
+
+  it("applyProgressUpdate preserves an external write made after a snapshot", () => {
+    const storage = memoryStorage();
+    const snapshot = readProgress(storage);
+    expect(snapshot).toEqual({});
+    // Another tab writes while this tab holds its mount snapshot.
+    writeProgress({ knn: partial(["dekho", "khelo"]) }, storage);
+    const result = applyProgressUpdate(
+      (store) => completeStep(store, "linear", "dekho", day(11)),
+      storage,
+    );
+    expect(result.saved).toBe(true);
+    expect(result.store.knn?.completedSteps).toEqual(["dekho", "khelo"]);
+    expect(result.store.linear?.completedSteps).toEqual(["dekho"]);
+    expect(readProgress(storage).knn?.completedSteps).toEqual([
+      "dekho",
+      "khelo",
+    ]);
+  });
+
+  it("applyProgressUpdate reports a failed write instead of throwing", () => {
+    const throwing = memoryStorage();
+    throwing.setItem = () => {
+      throw new Error("quota exceeded");
+    };
+    const result = applyProgressUpdate(
+      (store) => completeStep(store, "linear", "dekho", day(11)),
+      throwing,
+    );
+    expect(result.saved).toBe(false);
+    expect(result.store.linear?.completedSteps).toEqual(["dekho"]);
+    expect(checkProgressStorage(throwing)).toBe(false);
+    const untouched = memoryStorage();
+    expect(checkProgressStorage(untouched)).toBe(true);
+    expect(untouched.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+    expect(untouched.length).toBe(0);
+    expect(checkProgressStorage(null)).toBe(false);
+  });
+
+  it("resetProgress clears the store and exportProgressJson keeps its shape", () => {
+    const storage = memoryStorage();
+    const store = completeStep({}, "linear", "dekho", day(11));
+    writeProgress(store, storage);
+    const exported = JSON.parse(exportProgressJson(readProgress(storage)));
+    expect(exported).toEqual(store);
+    expect(resetProgress(storage)).toBe(true);
+    expect(readProgress(storage)).toEqual({});
+    expect(storage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+    const throwing = memoryStorage();
+    throwing.removeItem = () => {
+      throw new Error("blocked");
+    };
+    expect(resetProgress(throwing)).toBe(false);
   });
 });

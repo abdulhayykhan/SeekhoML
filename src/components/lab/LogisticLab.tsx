@@ -38,6 +38,7 @@ import {
 } from "react";
 
 import { LabShell } from "./LabShell";
+import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
@@ -47,7 +48,7 @@ import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
-import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
@@ -74,16 +75,7 @@ import {
   type TrainMechanics as TrainMechanicsData,
 } from "@/lib/lab/train";
 import { computeLogisticTrainMechanics } from "@/lib/lab/train-logistic";
-import {
-  completeStep,
-  getModelProgress,
-  readProgress,
-  recordChallengeGivenUp,
-  recordChallengePassed,
-  recordQuizScore,
-  writeProgress,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+import { getModelProgress } from "@/lib/progress/progress";
 import {
   createLogisticRegressionState,
   decisionBoundary,
@@ -139,42 +131,18 @@ function snapPoint(point: ScatterPoint): ScatterPoint {
 export function LogisticLab({ initialStep }: { initialStep: StepId }) {
   const content = parseModelContent(logisticContentJson);
 
-  // Saved progress is loaded after mount, like the home page does, so
-  // the first render matches the server render.
-  const [progress, setProgress] = useState<ProgressStore>({});
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setProgress(readProgress());
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  // Write the next store to localStorage and keep it in state. Writes
-  // are safe when localStorage is unavailable: writeProgress returns
-  // false instead of throwing, and the lab keeps working.
-  function persist(next: ProgressStore): void {
-    writeProgress(next);
-    setProgress(next);
-  }
-
-  function handleStepComplete(step: StepId): void {
-    persist(completeStep(progress, "logistic", step));
-  }
-
-  function handleQuizComplete(result: QuizResult): void {
-    persist(recordQuizScore(progress, "logistic", result.percentage));
-  }
-
-  function handleChallengeComplete(challengeId: string, passed: boolean): void {
-    if (!passed) {
-      return;
-    }
-    persist(recordChallengePassed(progress, "logistic", challengeId));
-  }
-
-  function handleChallengeGivenUp(challengeId: string): void {
-    persist(recordChallengeGivenUp(progress, "logistic", challengeId));
-  }
+  // Progress wiring is shared by all 9 labs: read-modify-write per
+  // event, so two tabs cannot erase each other. See
+  // use-lab-progress.ts.
+  const {
+    progress,
+    storageFailed,
+    handleStepChange,
+    handleStepComplete,
+    handleQuizComplete,
+    handleChallengeComplete,
+    handleChallengeGivenUp,
+  } = useLabProgress("logistic");
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
   const [weight, setWeight] = useState(0);
@@ -787,6 +755,8 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
       initialStep={initialStep}
       completedSteps={getModelProgress(progress, "logistic").completedSteps}
       onStepComplete={handleStepComplete}
+      onStepChange={handleStepChange}
+      storageFailed={storageFailed}
     />
   );
 }

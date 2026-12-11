@@ -33,6 +33,13 @@
  * session context (lab-session.tsx) so quiz and challenge state
  * survives step changes and quiz review links switch step in page,
  * and it starts with a skip link to the lab content.
+ *
+ * Audit fix pass group 2: the shell shows the one-time storage
+ * failure notice when the caller reports progress cannot be saved,
+ * states the Test completion rule beside Finish lab while Test is
+ * incomplete, reports browser back step changes through
+ * onStepChange so lastActive stays current, and refreshes saved
+ * completed steps on a storage event from another tab.
  */
 
 import { motion, MotionConfig } from "framer-motion";
@@ -60,10 +67,12 @@ import {
   previousStep,
 } from "@/lib/lab/navigation";
 import {
+  PROGRESS_STORAGE_KEY,
   getModelProgress,
   readProgress,
   type LabId,
 } from "@/lib/progress/progress";
+import { ProgressStorageNotice } from "@/components/ProgressStorageNotice";
 
 import { LabSessionContext, type LabSession } from "./lab-session";
 import { StepNav } from "./StepNav";
@@ -76,6 +85,7 @@ export interface LabShellProps {
   steps: Record<StepId, ReactNode>;
   initialStep?: StepId;
   completedSteps?: StepId[];
+  storageFailed?: boolean;
   onStepChange?: (step: StepId) => void;
   onStepComplete?: (step: StepId) => void;
 }
@@ -87,6 +97,7 @@ export function LabShell({
   steps,
   initialStep = "dekho",
   completedSteps: completedStepsProp = [],
+  storageFailed = false,
   onStepChange,
   onStepComplete,
 }: LabShellProps) {
@@ -107,12 +118,22 @@ export function LabShell({
   // first render matches the server render and the Done marks appear once
   // the saved progress is known.
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const refresh = () => {
       setSavedCompletedSteps(
         getModelProgress(readProgress(), modelId).completedSteps,
       );
-    }, 0);
-    return () => window.clearTimeout(timer);
+    };
+    const timer = window.setTimeout(refresh, 0);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PROGRESS_STORAGE_KEY) {
+        refresh();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
   }, [modelId]);
 
   // Completed steps come from two sources: the saved progress read after
@@ -192,6 +213,11 @@ export function LabShell({
     applyStep(previous, effectiveFurthestStep);
   }, [applyStep, currentStep, effectiveFurthestStep]);
 
+  const currentStepRef = useRef(currentStep);
+  useEffect(() => {
+    currentStepRef.current = currentStep;
+  }, [currentStep]);
+
   useEffect(() => {
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
@@ -206,10 +232,13 @@ export function LabShell({
         return step;
       });
       setFurthestStep((previous) => furthestVisitedAfter(step, previous));
+      if (currentStepRef.current !== step) {
+        onStepChange?.(step);
+      }
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [onStepChange]);
 
   const session = useMemo<LabSession>(
     () => ({
@@ -270,6 +299,7 @@ export function LabShell({
       >
         {announcement}
       </div>
+      {storageFailed ? <ProgressStorageNotice /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" aria-label="SeekhoML">
           <Logo size={28} />
@@ -331,6 +361,13 @@ export function LabShell({
         </motion.div>
       </motion.section>
 
+      {currentStep === "test" && !completedSteps.includes("test") ? (
+        <p className="mt-6 text-sm leading-6 text-muted">
+          Test Karo completes when you submit the quiz, pass a
+          challenge, or give up on a challenge. Clicking Finish lab
+          alone does not complete it.
+        </p>
+      ) : null}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"

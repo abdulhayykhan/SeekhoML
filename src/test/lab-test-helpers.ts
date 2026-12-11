@@ -8,7 +8,7 @@
  * in the test files themselves.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { expect } from "vitest";
 
@@ -72,7 +72,17 @@ export async function renderLabRoute(
     params: Promise.resolve({ slug }),
     searchParams: Promise.resolve(step ? { step } : {}),
   });
-  return render(element);
+  const result = render(element);
+  // Labs load through per slug dynamic imports (Step 6.4), so wait
+  // for the loading fallback to be replaced by the lab, or for the
+  // Coming soon heading on an unknown slug.
+  await waitFor(
+    () => {
+      expect(screen.queryByText("Loading lab")).not.toBeInTheDocument();
+    },
+    { timeout: 10000 },
+  );
+  return result;
 }
 
 /**

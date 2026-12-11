@@ -148,7 +148,7 @@ function PredictionDots({ result }: { result: Decomposition }) {
         x={(left + width - right) / 2}
         y={height - 8}
         fontSize={12}
-        fill="#64748b"
+        fill="#94a3b8"
         textAnchor="middle"
       >
         one dot per training set, prediction at x = 0
@@ -162,7 +162,7 @@ function StackedBar({ result, maxTotal }: { result: Decomposition; maxTotal: num
   const segments = [
     { label: "Bias squared", value: result.biasSquared, color: "#fb7185" },
     { label: "Variance", value: result.variance, color: "#38bdf8" },
-    { label: "Irreducible noise", value: result.noise, color: "#64748b" },
+    { label: "Irreducible noise", value: result.noise, color: "#94a3b8" },
   ];
   return (
     <div>

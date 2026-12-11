@@ -15,6 +15,12 @@
  * correct answer, the explanation, and, for wrong answers, the
  * feedback on the option they picked.
  *
+ * Focus management, Phase 6 Step 6.4: answering disables the option
+ * buttons, so focus moves to the Next or See results button instead
+ * of being lost. Moving to a new question or retaking focuses the
+ * question text, and finishing focuses the results heading. The
+ * feedback itself is a status region, so it is announced as well.
+ *
  * Results are reported through onAnswer and onComplete callbacks only.
  * This component never writes to storage: the lab saves the reported
  * results to progress.
@@ -165,11 +171,44 @@ export function QuizEngine({
   const [result, setResult] = useState<QuizResult | null>(null);
   const [showReview, setShowReview] = useState(false);
   const startedAtRef = useRef<number>(0);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const questionRef = useRef<HTMLParagraphElement>(null);
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousIndexRef = useRef(0);
+  const focusQuestionRef = useRef(false);
 
   // The quiz clock starts after mount, so render stays pure.
   useEffect(() => {
     startedAtRef.current = Date.now();
   }, []);
+
+  const question = questions[currentIndex];
+  const isLastQuestion = currentIndex === questions.length - 1;
+  const answered = selectedOption !== null;
+  const isCorrect =
+    answered && selectedOption === question?.correctOptionIndex;
+
+  // Step 6.4 focus moves. Effects run after the new element renders,
+  // so the focus target exists.
+  useEffect(() => {
+    if (answered && !finished) {
+      nextButtonRef.current?.focus();
+    }
+  }, [answered, currentIndex, finished]);
+  useEffect(() => {
+    if (previousIndexRef.current !== currentIndex) {
+      previousIndexRef.current = currentIndex;
+      questionRef.current?.focus();
+    }
+  }, [currentIndex]);
+  useEffect(() => {
+    if (finished) {
+      resultsHeadingRef.current?.focus();
+    } else if (focusQuestionRef.current) {
+      focusQuestionRef.current = false;
+      questionRef.current?.focus();
+    }
+  }, [finished]);
 
   if (questions.length === 0) {
     return (
@@ -181,12 +220,6 @@ export function QuizEngine({
       </div>
     );
   }
-
-  const question = questions[currentIndex];
-  const isLastQuestion = currentIndex === questions.length - 1;
-  const answered = selectedOption !== null;
-  const isCorrect =
-    answered && selectedOption === question?.correctOptionIndex;
 
   function selectOption(optionIndex: number) {
     if (answered || !question) {
@@ -229,6 +262,8 @@ export function QuizEngine({
   }
 
   function retake() {
+    focusQuestionRef.current = true;
+    previousIndexRef.current = 0;
     setCurrentIndex(0);
     setSelectedOption(null);
     setAnswers([]);
@@ -247,7 +282,7 @@ export function QuizEngine({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
       >
-        <h3 className="lab-card-title">Quiz results</h3>
+        <h3 ref={resultsHeadingRef} tabIndex={-1} className="lab-card-title">Quiz results</h3>
         <p className="text-2xl font-bold text-foreground">
           {`${result.score} out of ${result.total} correct`}
         </p>
@@ -350,7 +385,12 @@ export function QuizEngine({
         >
           {question.topic}
         </p>
-        <p className="mt-3 text-lg font-semibold leading-8 text-foreground">
+        <p
+          ref={questionRef}
+          data-testid="quiz-question"
+          tabIndex={-1}
+          className="mt-3 text-lg font-semibold leading-8 text-foreground"
+        >
           {question.question}
         </p>
         <div className="mt-4 grid gap-3" role="group" aria-label="Answer options">
@@ -429,7 +469,7 @@ export function QuizEngine({
         ) : null}
         {answered ? (
           <div className="mt-5">
-            <Button variant="primary" accent="test" onClick={goNext}>
+            <Button ref={nextButtonRef} variant="primary" accent="test" onClick={goNext}>
               {isLastQuestion ? "See results" : "Next question"}
             </Button>
           </div>

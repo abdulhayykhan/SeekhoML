@@ -99,7 +99,7 @@ export function HistoryStrip({
             role="region"
             aria-label={`${title} table, scroll sideways if needed`}
             tabIndex={0}
-            className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-[#fbbf24]"
+            className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface focus:ring-2 focus:ring-[#fbbf24]"
           >
             <table className="w-full min-w-[36rem] text-left text-sm">
               <caption className="px-3 py-2 text-left text-base text-muted">

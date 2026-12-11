@@ -1,9 +1,9 @@
 /**
  * Model lab route, Phase 1 Step 1.3.
  *
- * /models/[slug] loads the LabShell through the LinearLab,
- * LogisticLab, DecisionTreeLab, KnnLab, or KMeansLab client
- * component. Only Linear Regression, Logistic Regression, Decision
+ * /models/[slug] loads the LabShell through the per slug dynamic
+ * import in LabLoader (Phase 6 Step 6.4), so only the named lab
+ * chunk loads. Only Linear Regression, Logistic Regression, Decision
  * Tree, K-Nearest Neighbours, and K-Means have labs in this step,
  * using their real titles, taglines, and content from
  * content/models/linear.json, content/models/logistic.json,
@@ -18,11 +18,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { LinearLab } from "@/components/lab/LinearLab";
-import { LogisticLab } from "@/components/lab/LogisticLab";
-import { DecisionTreeLab } from "@/components/lab/DecisionTreeLab";
-import { KnnLab } from "@/components/lab/KnnLab";
-import { KMeansLab } from "@/components/lab/KMeansLab";
+import { ModelLabLoader } from "@/components/lab/LabLoader";
 import { MODEL_MAP } from "@/lib/home/model-map";
 import { parseStepParam } from "@/lib/lab/navigation";
 import { MODEL_IDS } from "@/lib/models/types";
@@ -82,20 +78,10 @@ export default async function LabPage({ params, searchParams }: LabPageProps) {
   const search = searchParams ? await searchParams : {};
   const initialStep = parseStepParam(search.step) ?? "dekho";
 
-  if (slug === "linear") {
-    return <LinearLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "logistic") {
-    return <LogisticLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "decision-tree") {
-    return <DecisionTreeLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "knn") {
-    return <KnnLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "kmeans") {
-    return <KMeansLab initialStep={initialStep as StepId} />;
+  if ((MODEL_IDS as readonly string[]).includes(slug)) {
+    return (
+      <ModelLabLoader slug={slug} initialStep={initialStep as StepId} />
+    );
   }
   return <ComingSoon slug={slug} />;
 }

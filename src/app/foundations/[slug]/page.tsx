@@ -1,8 +1,9 @@
 /**
  * Foundations mini-lab route, Phase 3.
  *
- * /foundations/[slug] loads a foundations mini-lab through the shared
- * LabShell. All four foundations topics have mini-labs: Train /
+ * /foundations/[slug] loads a foundations mini-lab through the
+ * per slug dynamic import in LabLoader (Phase 6 Step 6.4) and the
+ * shared LabShell. All four foundations topics have mini-labs: Train /
  * Test Split, Overfitting vs Underfitting, Bias and Variance,
  * and How to Read a Loss Curve. Any unknown slug shows a Coming
  * soon page instead of a crash.
@@ -13,10 +14,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BiasVarianceLab } from "@/components/lab/BiasVarianceLab";
-import { LossCurveLab } from "@/components/lab/LossCurveLab";
-import { OverfittingUnderfittingLab } from "@/components/lab/OverfittingUnderfittingLab";
-import { TrainTestSplitLab } from "@/components/lab/TrainTestSplitLab";
+import { FoundationLabLoader } from "@/components/lab/LabLoader";
 import { FOUNDATION_IDS } from "@/lib/foundations/foundations";
 import { FOUNDATIONS } from "@/lib/home/model-map";
 import { parseStepParam } from "@/lib/lab/navigation";
@@ -86,17 +84,10 @@ export default async function FoundationPage({
   const search = searchParams ? await searchParams : {};
   const initialStep = parseStepParam(search.step) ?? "dekho";
 
-  if (slug === "train-test-split") {
-    return <TrainTestSplitLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "overfitting-underfitting") {
-    return <OverfittingUnderfittingLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "bias-variance") {
-    return <BiasVarianceLab initialStep={initialStep as StepId} />;
-  }
-  if (slug === "loss-curve") {
-    return <LossCurveLab initialStep={initialStep as StepId} />;
+  if ((FOUNDATION_IDS as readonly string[]).includes(slug)) {
+    return (
+      <FoundationLabLoader slug={slug} initialStep={initialStep as StepId} />
+    );
   }
   return <ComingSoon slug={slug} />;
 }

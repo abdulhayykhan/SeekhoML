@@ -59,7 +59,7 @@ export const CHART_COLORS: ChartColors = {
   series: ["#2dd4bf", "#818cf8", "#a78bfa", "#fbbf24", "#4ade80", "#fb7185"],
   loss: "#fbbf24",
   grid: "#243349",
-  axis: "#64748b",
+  axis: "#94a3b8",
 };
 
 export interface Fonts {

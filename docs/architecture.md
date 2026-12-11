@@ -669,6 +669,79 @@ breaks the limit, and fails at K = 1 with WCSS 107. The check
 messages for the K-Means challenge ids talk about training one
 step at K = 2, and about clusters instead of classes.
 
+## Performance and accessibility, Phase 6 Step 6.4
+
+- `src/components/lab/LabLoader.tsx` is a client component that
+  dynamically imports each of the five model labs and four
+  foundations mini-labs with `next/dynamic` and a plain Loading
+  lab fallback. It is a client component on purpose: the lazy
+  loading guide in this Next.js version says automatic code
+  splitting for a dynamically imported client component is not
+  supported from a server component, so the two slug route pages
+  render `ModelLabLoader` or `FoundationLabLoader` and never
+  import a lab statically. Server rendering stays on, only the
+  code is split per slug.
+- Bundle check, measured from the production build manifests
+  before and after this step, counting the client JS and CSS a
+  route references plus the async lab chunks for one lab, raw
+  bytes with per file gzip sums in brackets. Next.js 16 build
+  output prints no route sizes, so these numbers come from the
+  build and loadable manifests, not from a size table. Model lab
+  pages: 1,209,918 bytes (346,983 gzip) before, for every model,
+  and 1,080,676 to 1,107,561 bytes (319,827 to 327,469 gzip)
+  after, depending on the model. Foundations pages: 1,109,497
+  bytes (323,467 gzip) before, and 1,046,218 to 1,063,668 bytes
+  (308,146 to 313,976 gzip) after. Home: 674,704 bytes (198,383
+  gzip) before and 675,435 bytes (198,676 gzip) after, the small
+  rise being the app wide motion provider. The lab saving is
+  modest because shared chunks, KaTeX, Framer Motion, and D3,
+  dominate every lab page.
+- ScatterPlot keyboard access: a draggable plot, or a plot with a
+  movable test point, is one tab stop with a group role. Bracket
+  keys choose a training point, T chooses the test point, arrow
+  keys move the selected point by one fiftieth of the domain,
+  Shift plus arrow by one tenth, clamped to the domain. The
+  selected point is ringed on the canvas and the caption states
+  the selection and keys in a status span. A plot with dragging
+  off and no movable test point keeps the img role and is not a
+  tab stop. Sliders are native range inputs and quiz options are
+  native buttons, so their keyboard behaviour is the platform
+  behaviour.
+- Contrast: the chart axis colour is `#94a3b8`, the muted text
+  colour, up from `#64748b`. Against the surface colour that is
+  6.76 to 1, up from 3.64 to 1, and axis, muted, and body text
+  all meet AA 4.5 to 1 on the background, surface, and raised
+  surface colours. The test computes the WCAG ratios from the
+  tokens. Hardcoded axis greys in DekhoPlayer, LossCurveLab, and
+  BiasVarianceLab were raised to the same colour, keeping the
+  dark navy look.
+- Focus: one global `:focus-visible` outline in `globals.css`
+  covers every focusable element. QuizEngine moves focus to the
+  Next or See results button after answering, to the question
+  text on the next question and on retake, and to the results
+  heading on finishing. ChallengePanel moves focus to the result
+  message after a check and to the solution after giving up.
+  Both matter because answering disables the option buttons, a
+  pass disables Check, and giving up removes its buttons, so
+  focus would otherwise fall to the page body.
+- Reduced motion: `src/components/MotionProvider.tsx` wraps the
+  app in MotionConfig with reducedMotion user from the root
+  layout, so Framer Motion transform animation stops app wide,
+  not only on the home page and in LabShell. The reduced motion
+  CSS block stops CSS animation and transitions on every
+  element. Dekho already disabled autoplay and its stage
+  animation under reduced motion, and still does. Opacity fades
+  may remain, which is the Framer Motion reduced motion
+  behaviour.
+- Honest limits: no Lighthouse run was possible in the build
+  environment, which has no Lighthouse or Chrome binary, so no
+  Lighthouse score is claimed anywhere for this step. No screen
+  reader and no real phone browser were used. Keyboard moves,
+  focus moves, contrast ratios, focus-visible and reduced
+  motion CSS, and the dynamic import structure are proved in
+  `src/components/accessibility.test.tsx` under jsdom.
+
+
 ## Testing
 
 Tests use Vitest + Testing Library and live next to the code they cover
@@ -709,6 +782,11 @@ simulated walkthrough, with no real users observed, checked in
 all five model labs in
 `src/components/lab/first-time-labs.test.tsx` and in
 `src/components/lab/FirstTimeGuide.test.tsx`, plus the home FAQ
-and Dekho hint tests. Run them with `npm test`. Typecheck with
+and Dekho hint tests. Phase 6 Step 6.4 closed with 886 tests in
+90 files: scatter plot keyboard moves, computed contrast ratios,
+global focus-visible and reduced motion CSS, quiz and challenge
+focus moves, native slider and quiz controls, and the per slug
+dynamic import structure, in
+`src/components/accessibility.test.tsx`. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

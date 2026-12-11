@@ -442,7 +442,7 @@ export function DekhoPlayer({
             y={PLOT_HEIGHT - 4}
             textAnchor="middle"
             fontSize={12}
-            fill="#64748b"
+            fill="#94a3b8"
           >
             x
           </text>
@@ -451,7 +451,7 @@ export function DekhoPlayer({
             y={MARGIN.top + innerHeight / 2}
             textAnchor="middle"
             fontSize={12}
-            fill="#64748b"
+            fill="#94a3b8"
             transform={`rotate(-90 12 ${MARGIN.top + innerHeight / 2})`}
           >
             y

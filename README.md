@@ -510,6 +510,45 @@ Live site: https://seekhoml.vercel.app/
   and build. The SonarCloud quality gate is checked after the
   push, as for every push to `main`.
 
+- **Phase 6 Step 6.4: done.** Performance and accessibility.
+  A draggable scatter plot is now one keyboard tab stop: bracket
+  keys choose a point, T chooses the test point, arrow keys move
+  the selected point, and Shift plus arrow moves further, with the
+  selection stated in the caption. Sliders stay native range
+  inputs and quiz options stay native buttons. The chart axis
+  colour rose from `#64748b` to `#94a3b8`, from 3.64 to 1 to
+  6.76 to 1 against the surface colour, so axis and muted text
+  meet AA 4.5 to 1 on every lab surface, proved by contrast
+  ratios computed in the test. One global focus-visible outline
+  now covers links, buttons, sliders, quiz options, and the plot.
+  Focus moves to Next after a quiz answer, to the new question,
+  to the results heading, to the challenge result message after
+  a check, and to the solution after giving up, instead of being
+  lost when a button disables or disappears. Reduced motion is
+  respected app wide through MotionConfig in the root layout,
+  global CSS that stops animation and transitions, and the Dekho
+  player autoplay ban. Labs load through per slug dynamic
+  imports in `src/components/lab/LabLoader.tsx`, so a route loads
+  only the lab its slug names. Bundle check from the production
+  build manifests, counting the client JS and CSS a route
+  references plus the async lab chunks, raw bytes with gzip sums
+  in brackets: model lab pages went from 1,209,918 bytes
+  (346,983 gzip) for every model to 1,080,676 to 1,107,561 bytes
+  (319,827 to 327,469 gzip) depending on the model, and
+  foundations pages from 1,109,497 bytes (323,467 gzip) to
+  1,046,218 to 1,063,668 bytes (308,146 to 313,976 gzip). The
+  saving is modest because shared chunks dominate. Honest
+  limits: no Lighthouse run was possible in the build
+  environment, which has no Lighthouse or Chrome binary, so no
+  Lighthouse score is claimed. No screen reader and no real
+  phone browser were used; keyboard, focus, contrast, and
+  structure are proved in jsdom tests in
+  `src/components/accessibility.test.tsx`. No quiz answer,
+  challenge target, or saved progress format changed. 886 tests
+  in 90 files passing with typecheck, lint, and build. The
+  SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -666,7 +705,8 @@ SeekhoML
     │   └── foundations/[slug]/page.tsx # Foundations mini-lab route
     ├── components/
     │   ├── Logo.tsx
-    │   ├── ScatterPlot.tsx      # Draggable points, touch aware
+    │   ├── ScatterPlot.tsx      # Draggable points, touch and keyboard
+    │   ├── MotionProvider.tsx   # App wide reduced motion config
     │   ├── LossChart.tsx
     │   ├── FormulaPanel.tsx
     │   ├── TrainControls.tsx
@@ -674,6 +714,7 @@ SeekhoML
     │   ├── ChallengePanel.tsx
     │   ├── lab/
     │   │   ├── LabShell.tsx     # Reusable five-step shell
+    │   │   ├── LabLoader.tsx    # Per slug dynamic lab imports
     │   │   ├── StepNav.tsx
     │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
     │   │   ├── LinearLab.tsx    # Linear Regression lab panels

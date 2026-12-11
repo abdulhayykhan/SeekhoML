@@ -21,6 +21,14 @@
  * 16 rendered pixels. A cancelled touch resets the drag instead of
  * adding a point on release, and the pointer is captured on press so a
  * touch drag keeps tracking when the finger moves fast.
+ *
+ * Keyboard access, Phase 6 Step 6.4: a draggable plot is one tab stop.
+ * The bracket keys choose a point, T chooses the test point, arrow
+ * keys move the selected point by one fiftieth of the domain, and
+ * Shift plus an arrow moves by one tenth. Moves clamp to the domain,
+ * the selected point is ringed on the canvas, and the caption states
+ * the selection and the keys in text. A plot with dragging off and
+ * no movable test point is not a tab stop.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -114,6 +122,13 @@ export function ScatterPlot({
   // before the first measurement, and in environments without a
   // ResizeObserver, so the plot falls back to its full width there.
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const keyboardEnabled =
+    (draggable && Boolean(onPointMove) && points.length > 0) ||
+    Boolean(testPoint && onTestPointMove);
+  // Keyboard selection, Step 6.4: which point the arrow keys move.
+  const [keyboardSelection, setKeyboardSelection] = useState<
+    { kind: "point"; index: number } | { kind: "test" }
+  >({ kind: "point", index: 0 });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -217,6 +232,16 @@ export function ScatterPlot({
         context.stroke();
       }
     }
+    if (keyboardEnabled && keyboardSelection.kind === "point") {
+      const selected = points[Math.min(keyboardSelection.index, points.length - 1)];
+      if (selected) {
+        context.beginPath();
+        context.arc(xScale(selected.x), yScale(selected.y), POINT_RADIUS_PX + 5, 0, Math.PI * 2);
+        context.lineWidth = 3;
+        context.strokeStyle = "#ffffff";
+        context.stroke();
+      }
+    }
     if (testPoint) {
       const px = xScale(testPoint.x);
       const py = yScale(testPoint.y);
@@ -233,7 +258,7 @@ export function ScatterPlot({
       context.strokeStyle = "#ffffff";
       context.stroke();
     }
-  }, [points, xScale, yScale, effectiveWidth, effectiveHeight, pointClasses, testPoint, highlightIndices, centroids]);
+  }, [points, xScale, yScale, effectiveWidth, effectiveHeight, pointClasses, testPoint, highlightIndices, centroids, keyboardEnabled, keyboardSelection]);
 
   const linePath = useMemo(() => {
     if (!line) {
@@ -336,6 +361,7 @@ export function ScatterPlot({
             yScale(points[index].y) - yScale(point.y),
           ))
     ) {
+      setKeyboardSelection({ kind: "test" });
       dragRef.current = {
         index: null,
         testPoint: true,
@@ -343,6 +369,7 @@ export function ScatterPlot({
         pendingAdd: null,
       };
     } else if (draggable && index !== null) {
+      setKeyboardSelection({ kind: "point", index });
       dragRef.current = {
         index,
         testPoint: false,
@@ -412,6 +439,70 @@ export function ScatterPlot({
     };
   }
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!keyboardEnabled) {
+      return;
+    }
+    const selectedIndex =
+      points.length === 0
+        ? 0
+        : Math.min(
+            keyboardSelection.kind === "point" ? keyboardSelection.index : 0,
+            points.length - 1,
+          );
+    if (event.key === "]" || event.key === "[") {
+      if (points.length === 0) return;
+      event.preventDefault();
+      const delta = event.key === "]" ? 1 : -1;
+      const next =
+        keyboardSelection.kind === "test"
+          ? delta === 1
+            ? 0
+            : points.length - 1
+          : (selectedIndex + delta + points.length) % points.length;
+      setKeyboardSelection({ kind: "point", index: next });
+      return;
+    }
+    if ((event.key === "t" || event.key === "T") && testPoint && onTestPointMove) {
+      event.preventDefault();
+      setKeyboardSelection({ kind: "test" });
+      return;
+    }
+    const directions: Record<string, { x: number; y: number }> = {
+      ArrowRight: { x: 1, y: 0 },
+      ArrowLeft: { x: -1, y: 0 },
+      ArrowUp: { x: 0, y: 1 },
+      ArrowDown: { x: 0, y: -1 },
+    };
+    const direction = directions[event.key];
+    if (!direction) {
+      return;
+    }
+    event.preventDefault();
+    const fraction = event.shiftKey ? 0.1 : 0.02;
+    const stepX = (xDomain[1] - xDomain[0]) * fraction * direction.x;
+    const stepY = (yDomain[1] - yDomain[0]) * fraction * direction.y;
+    const moved = (point: ScatterPoint): ScatterPoint => ({
+      x: Math.round(clamp(point.x + stepX, xDomain[0], xDomain[1]) * 10000) / 10000,
+      y: Math.round(clamp(point.y + stepY, yDomain[0], yDomain[1]) * 10000) / 10000,
+    });
+    if (keyboardSelection.kind === "test" && testPoint && onTestPointMove) {
+      onTestPointMove(moved(testPoint));
+    } else if (draggable && onPointMove && points[selectedIndex]) {
+      onPointMove(selectedIndex, moved(points[selectedIndex]));
+    }
+  }
+
+  const selectedPointIndex =
+    points.length === 0
+      ? 0
+      : Math.min(
+          keyboardSelection.kind === "point" ? keyboardSelection.index : 0,
+          points.length - 1,
+        );
+  const selectedPoint = points[selectedPointIndex];
+
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -420,8 +511,10 @@ export function ScatterPlot({
     >
       <div
         ref={containerRef}
-        role="img"
-        aria-label={`${ariaLabel}, ${points.length} points${centroids ? `, ${centroids.length} centroids` : ""}${testPoint ? ", plus a test point" : ""}`}
+        role={keyboardEnabled ? "group" : "img"}
+        tabIndex={keyboardEnabled ? 0 : undefined}
+        onKeyDown={handleKeyDown}
+        aria-label={`${ariaLabel}, ${points.length} points${centroids ? `, ${centroids.length} centroids` : ""}${testPoint ? ", plus a test point" : ""}${keyboardEnabled ? ". Keyboard: bracket keys choose a point, arrow keys move it" : ""}`}
         data-testid="scatter-plot"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -508,7 +601,16 @@ export function ScatterPlot({
           : ""}
         {draggable
           ? ". Drag a point to move it, or tap empty space to add a point."
-          : ". Dragging is off for this plot."}
+          : ". Dragging is off for this plot."}{" "}
+        {keyboardEnabled ? (
+          <span role="status">
+            {keyboardSelection.kind === "test" && testPoint
+              ? `Keyboard: test point selected at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}). Arrow keys move it, Shift plus arrow for a bigger move. Press [ or ] to choose a training point.`
+              : selectedPoint
+                ? `Keyboard: point ${selectedPointIndex + 1} of ${points.length} selected at (${selectedPoint.x.toFixed(1)}, ${selectedPoint.y.toFixed(1)}). Use [ and ] to choose a point, arrow keys to move it, Shift plus arrow for a bigger move.${testPoint && onTestPointMove ? " Press T to select the test point." : ""}`
+                : ""}
+          </span>
+        ) : null}
       </p>
     </motion.div>
   );

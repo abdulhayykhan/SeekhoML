@@ -26,7 +26,7 @@
   --lab-chart-5: #4ade80;
   --lab-chart-6: #fb7185;
   --lab-chart-grid: #243349;
-  --lab-chart-axis: #64748b;
+  --lab-chart-axis: #94a3b8;
   --lab-border-width: 2px;
   --lab-border-width-thick: 3px;
   --lab-shadow-color: #000000;
@@ -86,6 +86,17 @@ body {
     var(--lab-background);
   color: var(--lab-text);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Global keyboard focus, Phase 6 Step 6.4. Every focusable element,
+ * links, buttons, sliders, quiz options, and the scatter plot, gets
+ * the same visible outline when focus comes from the keyboard. The
+ * per class rules below keep the same look for lab components.
+ */
+:focus-visible {
+  outline: 3px solid var(--lab-text);
+  outline-offset: 2px;
 }
 
 /*
@@ -357,6 +368,22 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /*
+   * Phase 6 Step 6.4: no CSS animation or transition runs at a
+   * visible speed under reduced motion, on any element. Framer
+   * Motion transform animation is handled by MotionConfig with
+   * reducedMotion user in the root layout, and the Dekho player
+   * also disables autoplay.
+   */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .lab-card,
   .lab-btn,
   .lab-slider,

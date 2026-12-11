@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode, Ref } from "react";
 
 import { STEP_ACCENTS, type StepId } from "@/lib/design-tokens";
 
@@ -18,6 +18,8 @@ export interface ButtonProps
   variant?: ButtonVariant;
   accent?: StepId;
   children: ReactNode;
+  /** Focus target for callers that manage focus, Step 6.4. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
@@ -32,6 +34,7 @@ export function Button({
   children,
   style,
   disabled,
+  ref,
   ...rest
 }: ButtonProps) {
   const reduceMotion = useReducedMotion();
@@ -42,6 +45,7 @@ export function Button({
 
   return (
     <motion.button
+      ref={ref}
       type="button"
       data-accent={accent}
       className={`lab-btn ${VARIANT_CLASS[variant]}`}

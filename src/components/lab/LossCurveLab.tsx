@@ -246,17 +246,17 @@ function CurveChart({
           stroke="#38bdf8"
           strokeWidth={2.5}
         />
-        <text x={left - 6} y={y(maxLoss) + 4} fontSize={12} fill="#64748b" textAnchor="end">
+        <text x={left - 6} y={y(maxLoss) + 4} fontSize={12} fill="#94a3b8" textAnchor="end">
           {maxLoss.toFixed(1)}
         </text>
-        <text x={left - 6} y={height - bottom + 4} fontSize={12} fill="#64748b" textAnchor="end">
+        <text x={left - 6} y={height - bottom + 4} fontSize={12} fill="#94a3b8" textAnchor="end">
           0
         </text>
         <text
           x={(left + width - right) / 2}
           y={height - 8}
           fontSize={12}
-          fill="#64748b"
+          fill="#94a3b8"
           textAnchor="middle"
         >
           Epoch 0 to 10

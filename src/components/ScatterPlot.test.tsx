@@ -91,14 +91,14 @@ describe("ScatterPlot", () => {
   it("renders axes labels and an accessible description of the points", () => {
     renderPlot({ ariaLabel: "Training points" });
     expect(
-      screen.getByRole("img", { name: /Training points/ }),
+      screen.getByRole("group", { name: /Training points/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("3 points")).toBeInTheDocument();
   });
 
   it("calls onPointMove with new coordinates when a point is dragged", () => {
     const { onPointMove, onPointAdd } = renderPlot();
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const start = pointPixel(5, 5);
     const end = pointPixel(6, 7);
@@ -119,7 +119,7 @@ describe("ScatterPlot", () => {
 
   it("calls onPointAdd when empty space is clicked", () => {
     const { onPointMove, onPointAdd } = renderPlot();
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const spot = pointPixel(1, 9);
     fireEvent.pointerDown(plot, spot);
@@ -134,7 +134,7 @@ describe("ScatterPlot", () => {
 
   it("does not add a point when the plot is not allowed to add points", () => {
     const { onPointAdd } = renderPlot({ onPointAdd: undefined });
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const spot = pointPixel(1, 9);
     fireEvent.pointerDown(plot, spot);
@@ -196,7 +196,7 @@ describe("ScatterPlot", () => {
 
   it("maps a drag to the right data coordinates when rendered 320px wide", () => {
     const { onPointMove, onPointAdd } = renderNarrowPlot();
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const start = narrowPointPixel(5, 5);
     const end = narrowPointPixel(6, 7);
@@ -217,7 +217,7 @@ describe("ScatterPlot", () => {
 
   it("still grabs a point when the touch starts 14px away on a 320px render", () => {
     const { onPointMove } = renderNarrowPlot();
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const start = narrowPointPixel(5, 5);
     fireEvent.pointerDown(plot, {
@@ -244,7 +244,7 @@ describe("ScatterPlot", () => {
 
   it("does not add a point when a touch is cancelled before release", () => {
     const { onPointMove, onPointAdd } = renderPlot();
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     const spot = pointPixel(1, 9);
     fireEvent.pointerDown(plot, spot);
@@ -270,7 +270,7 @@ describe("ScatterPlot test point, Phase 3 KNN", () => {
         onPointMove={onPointMove}
       />,
     );
-    const plot = screen.getByRole("img", { name: /plus a test point/ });
+    const plot = screen.getByRole("group", { name: /plus a test point/ });
     expect(screen.getByText(/Test point at \(3.0, 3.0\)/)).toBeInTheDocument();
 
     fireEvent.pointerDown(plot, pointPixel(3, 3));
@@ -293,7 +293,7 @@ describe("ScatterPlot test point, Phase 3 KNN", () => {
       testPoint: { x: 9, y: 9 },
       onTestPointMove,
     });
-    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+    const plot = screen.getByRole("group", { name: /Scatter plot/ });
 
     fireEvent.pointerDown(plot, pointPixel(5, 5));
     fireEvent.pointerMove(plot, pointPixel(6, 7));

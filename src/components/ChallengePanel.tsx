@@ -16,6 +16,11 @@
  * shows it straight away. Toggling the solution never re-reports a
  * pass.
  *
+ * Focus management, Phase 6 Step 6.4: a passed check disables the
+ * Check button and giving up removes its buttons, so focus moves to
+ * the result message after a check and to the solution after giving
+ * up, instead of being lost to the page body.
+ *
  * Results are reported through onAttempt and onChallengeComplete only.
  * This component never writes to storage: the lab saves the reported
  * results to progress. Passed state is seeded from passedChallengeIds,
@@ -26,7 +31,7 @@
  */
 
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./ui/Button";
 import {
@@ -74,6 +79,25 @@ export function ChallengePanel({
   onAttempt,
 }: ChallengePanelProps) {
   const [states, setStates] = useState<Record<string, ChallengeState>>({});
+  const statusRefs = useRef<Record<string, HTMLParagraphElement | null>>({});
+  const solutionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const pendingFocusRef = useRef<{
+    id: string;
+    kind: "status" | "solution";
+  } | null>(null);
+
+  useEffect(() => {
+    const pendingFocus = pendingFocusRef.current;
+    if (!pendingFocus) {
+      return;
+    }
+    pendingFocusRef.current = null;
+    const target =
+      pendingFocus.kind === "status"
+        ? statusRefs.current[pendingFocus.id]
+        : solutionRefs.current[pendingFocus.id];
+    target?.focus();
+  }, [states]);
 
   // A challenge the caller already saved as passed counts as passed
   // here, so it still shows Passed after the panel remounts, for
@@ -105,6 +129,7 @@ export function ChallengePanel({
         lastMessage: result.message,
       },
     }));
+    pendingFocusRef.current = { id: challenge.id, kind: "status" };
     onAttempt?.(challenge.id, result.passed, result.message);
     if (result.passed) {
       onChallengeComplete?.(challenge.id, true);
@@ -120,6 +145,7 @@ export function ChallengePanel({
       ...prior,
       [challenge.id]: { ...previous, givenUp: true },
     }));
+    pendingFocusRef.current = { id: challenge.id, kind: "solution" };
   }
 
   function toggleSolution(challenge: Challenge) {
@@ -205,6 +231,10 @@ export function ChallengePanel({
             </p>
             {state.lastMessage && !state.givenUp ? (
               <p
+                ref={(element) => {
+                  statusRefs.current[challenge.id] = element;
+                }}
+                tabIndex={-1}
                 role="status"
                 className={`mt-3 rounded-lg border px-4 py-3 text-base leading-7 ${
                   state.passed ? "" : "text-foreground"
@@ -229,7 +259,14 @@ export function ChallengePanel({
               </p>
             ) : null}
             {state.givenUp || (state.passed && state.solutionOpen) ? (
-              <div className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
+              <div
+                ref={(element) => {
+                  solutionRefs.current[challenge.id] = element;
+                }}
+                data-testid="challenge-solution"
+                tabIndex={-1}
+                className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3"
+              >
                 <p className="font-bold text-foreground">Solution</p>
                 <p className="mt-1 text-base leading-7 text-foreground">
                   <span className="font-semibold">Target: </span>

@@ -1,7 +1,14 @@
 # SeekhoML
 
+![SeekhoML logo](public/seekhoml-logo.svg)
+
 Learn core machine learning by seeing it, playing with it, and training it
 yourself.
+
+Live site: https://seekhoml.vercel.app/ ·
+About: https://seekhoml.vercel.app/about ·
+Feedback: https://github.com/abdulhayykhan/SeekhoML/issues ·
+Share pack: [docs/share-pack.md](docs/share-pack.md)
 
 SeekhoML is a visually interactive learning platform for core ML models.
 Every model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
@@ -9,7 +16,6 @@ Karo, Test Karo**, with animated diagrams, sliders and drag-and-drop, live
 formulas, step-by-step training with a live loss curve, and exam-style tests
 with interactive challenges.
 
-Live site: https://seekhoml.vercel.app/
 
 ## Status
 
@@ -592,6 +598,20 @@ Live site: https://seekhoml.vercel.app/
   in 92 files passing with typecheck, lint, and build. The
   SonarCloud quality gate is checked after the push, as for every
   push to `main`.
+- **Phase 7 Step 7.3: done.** Share pack prepared, nothing
+  posted. `docs/share-pack.md` holds the checked facts, a one
+  line description, a portfolio entry draft, a LinkedIn post
+  draft, a short post draft, a screenshot shot list with exact
+  live routes and alt text, and a before you post checklist.
+  The README now opens with the logo, the live, About, and
+  feedback links, and a link to the share pack. Screenshots are
+  captured from the live site and attached to a post directly,
+  they are not committed, because the push flow carries text
+  files only. Posting and portfolio publishing stay with ABDI.
+  No lab content, quiz answer, challenge target, or saved
+  progress format changed. 898 tests in 92 files passing with
+  typecheck, lint, and build. The SonarCloud quality gate is
+  checked after the push, as for every push to `main`.
 
 ## The five steps
 

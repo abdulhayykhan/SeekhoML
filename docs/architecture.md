@@ -808,6 +808,10 @@ image, and shared site constants, in
 repository issue tracker, and Vercel Web Analytics wiring in the
 root layout, in `src/app/about/page.test.tsx`. Analytics
 collection needs the project analytics enabled in the Vercel
-dashboard, so it is not claimed live from code alone. Run them with `npm test`. Typecheck with
+dashboard, so it is not claimed live from code alone. Phase 7
+Step 7.3 closed with 898 tests in 92 files: the share pack in
+`docs/share-pack.md`, checked for live links, shipped counts,
+and banned terms in `src/app/launch-metadata.test.ts`. Nothing
+in the share pack has been posted. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

@@ -78,4 +78,26 @@ describe("Phase 7 launch metadata", () => {
     expect(text).toContain("Seekho");
     expect(text).not.toContain("\u2014");
   });
+
+  it("share pack states only shipped counts and live links", () => {
+    const pack = readFileSync(
+      path.join(process.cwd(), "docs/share-pack.md"),
+      "utf-8",
+    );
+    expect(pack).toContain("https://seekhoml.vercel.app/");
+    expect(pack).toContain("https://seekhoml.vercel.app/about");
+    expect(pack).toContain(FEEDBACK_URL);
+    expect(pack).toContain("56 quiz questions");
+    expect(pack).toContain("19 interactive challenges");
+    expect(pack).toContain("Nothing here has been posted anywhere.");
+    expect(pack).not.toContain("\u2014");
+  });
+
+  it("README opens with logo, live links, and the share pack", () => {
+    const readme = readFileSync(path.join(process.cwd(), "README.md"), "utf-8");
+    const head = readme.slice(0, 600);
+    expect(head).toContain("public/seekhoml-logo.svg");
+    expect(head).toContain("https://seekhoml.vercel.app/");
+    expect(head).toContain("docs/share-pack.md");
+  });
 });

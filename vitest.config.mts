@@ -15,6 +15,10 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Lab tests click through dozens of training steps in jsdom and
+    // the heaviest take over 4 seconds when workers share a small
+    // CPU, so the 5 second default flakes under parallel load.
+    testTimeout: 20000,
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],

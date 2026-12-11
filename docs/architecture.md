@@ -594,6 +594,11 @@ closed with 665 tests in 69 files, Phase 4 Step 4.2 closed
 with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
 tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
 77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
-files, all passing. Run them with `npm test`. Typecheck with
+files, all passing. The Phase 4 gate passed with the same 742
+tests in 80 files, and set `testTimeout: 20000` in
+`vitest.config.mts`: the heaviest jsdom lab tests click through
+dozens of training steps and take over 4 seconds when workers
+share a small CPU, so the 5 second default flaked under parallel
+load. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

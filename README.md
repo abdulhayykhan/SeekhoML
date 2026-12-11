@@ -309,6 +309,15 @@ Live site: https://seekhoml.vercel.app/
   narrow screens. 742 tests in 80 files passing with typecheck,
   lint, and build. The SonarCloud quality gate is checked after
   the push, as for every push to `main`.
+- **Phase 4: done, gate passed.** All five model labs and all four
+  Foundations mini-labs verified through all five steps, progress
+  persistence and every challenge re-checked, uniform TrainControls,
+  the loss curve upgrade, the cost explorer, compare mode, and the
+  history strip verified in place. 742 tests in 80 files passing
+  with typecheck, lint, and build. The gate set a 20 second Vitest
+  test timeout, because the heaviest jsdom lab tests take over 4
+  seconds when workers share a small CPU and the 5 second default
+  flaked under parallel load.
 
 ## The five steps
 

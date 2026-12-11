@@ -182,7 +182,7 @@ describe("ChallengePanel", () => {
     expect(onChallengeComplete).not.toHaveBeenCalled();
   });
 
-  it("reports a clear not available message for checkAccuracyAboveTarget", () => {
+  it("passes checkAccuracyAboveTarget in the panel when accuracy is at the target", () => {
     const { onChallengeComplete } = renderPanel([ACCURACY_CHALLENGE], {
       loss: 0.01,
       accuracy: 0.95,
@@ -195,9 +195,12 @@ describe("ChallengePanel", () => {
       }),
     );
 
-    expect(screen.getByText(/not available yet/)).toBeInTheDocument();
-    expect(screen.queryByText("Passed")).not.toBeInTheDocument();
-    expect(onChallengeComplete).not.toHaveBeenCalled();
+    expect(screen.getByText(/at or above the target/)).toBeInTheDocument();
+    expect(screen.getByText("Passed")).toBeInTheDocument();
+    expect(onChallengeComplete).toHaveBeenCalledWith(
+      "reach-accuracy",
+      true,
+    );
   });
 
   it("shows a solution view with the target after giving up", () => {

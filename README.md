@@ -79,6 +79,17 @@ Live site: https://seekhoml.vercel.app/
   questions and 2 challenges, with the hidden challenge checked
   against the hidden log loss of the Khelo boundary.
 
+  KNN spec and model module done: the spec is checked against the
+  model module with real arithmetic, and the held-out dataset is
+  defined (eight points, accuracy 0.875 at K = 1 and 1.0 at K = 3).
+  The lab dataset is ten points in two features, five of class 0
+  and five of class 1, with one class 1 point at (3, 3) on its own.
+  The test point (3, 2.5) is class 0: it is predicted class 1 at
+  K = 1 and class 0 at K = 3, when its three nearest neighbours
+  vote 2 to 1 for class 0. KNN has no training phase: trainStep
+  returns the same parameters with the current classification
+  error, which is 0.00 at K = 3 and 0.10 at K = 5.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

@@ -133,23 +133,62 @@ describe("runChallengeCheck", () => {
     expect(result.passed).toBe(true);
   });
 
-  it("returns not passed with a clear message for checkAccuracyAboveTarget", () => {
+  it("passes checkAccuracyAboveTarget when accuracy is at or above the target", () => {
     const result = runChallengeCheck(ACCURACY_CHALLENGE, {
       loss: 0.01,
       accuracy: 0.95,
       stepCount: 5,
     });
-    expect(result.passed).toBe(false);
-    expect(result.message).toMatch(/not available yet/);
+    expect(result.passed).toBe(true);
+    expect(result.message).toMatch(/at or above the target/);
   });
 
-  it("returns not passed with a clear message for checkPredictionCorrect", () => {
+  it("fails checkAccuracyAboveTarget when accuracy is below the target", () => {
+    const result = runChallengeCheck(ACCURACY_CHALLENGE, {
+      loss: 0.01,
+      accuracy: 0.875,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/Not yet/);
+  });
+
+  it("fails checkAccuracyAboveTarget when there is no accuracy yet", () => {
+    const result = runChallengeCheck(ACCURACY_CHALLENGE, {
+      loss: 0.01,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/No accuracy yet/);
+  });
+
+  it("passes checkPredictionCorrect when the prediction is the expected class", () => {
+    const result = runChallengeCheck(PREDICTION_CHALLENGE, {
+      loss: 0.01,
+      prediction: 1,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(true);
+    expect(result.message).toMatch(/true class/);
+  });
+
+  it("fails checkPredictionCorrect when the prediction is the other class", () => {
+    const result = runChallengeCheck(PREDICTION_CHALLENGE, {
+      loss: 0.01,
+      prediction: 0,
+      stepCount: 5,
+    });
+    expect(result.passed).toBe(false);
+    expect(result.message).toMatch(/Not yet/);
+  });
+
+  it("fails checkPredictionCorrect when there is no prediction yet", () => {
     const result = runChallengeCheck(PREDICTION_CHALLENGE, {
       loss: 0.01,
       stepCount: 5,
     });
     expect(result.passed).toBe(false);
-    expect(result.message).toMatch(/not available yet/);
+    expect(result.message).toMatch(/No prediction yet/);
   });
 });
 
@@ -165,7 +204,16 @@ describe("challengeSolution", () => {
     expect(challengeSolution(HIDDEN_CHALLENGE)).toMatch(/hidden/);
   });
 
-  it("says later models open the remaining checks", () => {
-    expect(challengeSolution(ACCURACY_CHALLENGE)).toMatch(/later model/);
+  it("explains how to reach an accuracy target and a prediction target", () => {
+    expect(challengeSolution(ACCURACY_CHALLENGE)).toMatch(/another K/);
+    expect(challengeSolution(PREDICTION_CHALLENGE)).toMatch(/K = 3/);
+  });
+
+  it("says later models open an unknown check", () => {
+    const unknown = {
+      ...LOSS_CHALLENGE,
+      check: "checkUnknown",
+    } as unknown as Parameters<typeof challengeSolution>[0];
+    expect(challengeSolution(unknown)).toMatch(/later model/);
   });
 });

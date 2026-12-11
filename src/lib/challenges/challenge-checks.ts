@@ -18,8 +18,11 @@
  * spec bound for training on the hidden points alone, which reaches
  * MSE below 0.05 in 40 steps at learning rate 0.01, verified in
  * `hidden-dataset.test.ts`. checkAccuracyAboveTarget and
- * checkPredictionCorrect are recognised but not available yet: they need
- * classification and prediction models from later phases.
+ * checkPredictionCorrect arrive with KNN, Phase 3: the first runs on
+ * the held-out accuracy in `labState.accuracy`, the second runs on
+ * the prediction of one named test point in `labState.prediction`
+ * against the expected class in the challenge target. Neither is
+ * gated on the step count, because choosing K is not training.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -28,12 +31,17 @@ import type { Challenge } from "@/lib/content/model-content";
  * Live lab state a checker reads. Loss is null before any loss exists.
  * hiddenLoss is the MSE of the Khelo line on the hidden dataset, or
  * null when it has not been computed; only checkFitHiddenDataset
- * reads it.
+ * reads it. accuracy is the held-out accuracy, or null when it has
+ * not been computed; only checkAccuracyAboveTarget reads it.
+ * prediction is the predicted class of the named test point, or null
+ * when it has not been computed; only checkPredictionCorrect reads
+ * it, against the expected class in the challenge target.
  */
 export interface ChallengeLabState {
   loss: number | null;
   hiddenLoss?: number | null;
   accuracy?: number | null;
+  prediction?: number | null;
   stepCount: number;
 }
 
@@ -110,6 +118,69 @@ function checkHiddenLoss(
 }
 
 /**
+ * The held-out accuracy check, Phase 3 KNN. It reads only the
+ * held-out accuracy, never the visible loss, and it does not gate on
+ * the step count, because choosing K is not training.
+ */
+function checkAccuracy(
+  challenge: Challenge,
+  labState: ChallengeLabState,
+): ChallengeCheckResult {
+  const accuracy = labState.accuracy;
+  if (accuracy === undefined || accuracy === null || Number.isNaN(accuracy)) {
+    return {
+      passed: false,
+      message:
+        "No accuracy yet. Choose K in the Khelo step, then try again.",
+    };
+  }
+  if (accuracy >= challenge.target) {
+    return {
+      passed: true,
+      message: `Passed. Current accuracy ${accuracy.toFixed(2)} is at or above the target ${challenge.target} on the held-out set.`,
+    };
+  }
+  return {
+    passed: false,
+    message: `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Try another K.`,
+  };
+}
+
+/**
+ * The single test point check, Phase 3 KNN. The challenge target is
+ * the expected class of the named test point, and it passes when the
+ * live prediction equals it. It does not gate on the step count,
+ * because choosing K is not training.
+ */
+function checkPrediction(
+  challenge: Challenge,
+  labState: ChallengeLabState,
+): ChallengeCheckResult {
+  const prediction = labState.prediction;
+  if (
+    prediction === undefined ||
+    prediction === null ||
+    Number.isNaN(prediction)
+  ) {
+    return {
+      passed: false,
+      message:
+        "No prediction yet. Move the test point and choose K in the Khelo step, then try again.",
+    };
+  }
+  if (prediction === challenge.target) {
+    return {
+      passed: true,
+      message: `Passed. The test point is predicted class ${prediction}, which is its true class.`,
+    };
+  }
+  return {
+    passed: false,
+    message: `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
+  };
+}
+
+/**
  * Run the named checker for one challenge against live lab state.
  * Always returns a result, never throws for a known checker name.
  */
@@ -123,8 +194,9 @@ export function runChallengeCheck(
     case "checkFitHiddenDataset":
       return checkHiddenLoss(challenge, labState);
     case "checkAccuracyAboveTarget":
+      return checkAccuracy(challenge, labState);
     case "checkPredictionCorrect":
-      return { passed: false, message: NOT_AVAILABLE_MESSAGE };
+      return checkPrediction(challenge, labState);
     default:
       return { passed: false, message: NOT_AVAILABLE_MESSAGE };
   }
@@ -141,8 +213,9 @@ export function challengeSolution(challenge: Challenge): string {
     case "checkFitHiddenDataset":
       return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
     case "checkAccuracyAboveTarget":
+      return `To reach ${challenge.targetLabel}, try another K in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. K = 1 is noisy and K = 3 votes with more neighbours.`;
     case "checkPredictionCorrect":
-      return "This challenge opens with a later model, so there is no solution to show yet.";
+      return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     default:
       return "This challenge opens with a later model, so there is no solution to show yet.";
   }

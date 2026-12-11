@@ -20,6 +20,18 @@ import {
   createLogisticRegressionState,
   logisticRegression,
 } from "../models/logistic";
+import {
+  HELD_OUT_DATASET,
+  computeHeldOutAccuracy,
+  computeTestPointPrediction,
+} from "../challenges/held-out-knn";
+import {
+  LAB_DATASET as KNN_LAB_DATASET,
+  createKnnState,
+  euclideanDistance,
+  knn,
+  sortedNeighbours,
+} from "../models/knn";
 import type { Dataset } from "../models/types";
 import {
   SPEC_SECTIONS,
@@ -322,6 +334,80 @@ describe("logistic regression spec", () => {
     expect(result.state.parameters.bias).toBeCloseTo(0, 10);
     expect(result.loss).toBeCloseTo(1.6051, 4);
     expect(markdown).toContain("1.6051");
+  });
+});
+
+describe("knn spec", () => {
+  it("parses with no errors and names the model", () => {
+    const spec = parseModelSpec(readSpec("knn.md"));
+    expect(spec.modelId).toBe("knn");
+    expect(spec.title).toBe("K-Nearest Neighbours");
+    expect(spec.tagline).toBe("Let the nearest points vote on the answer.");
+    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    expect(spec.dekhoStages).toHaveLength(4);
+    expect(spec.kheloControls.map((control) => control.id)).toEqual([
+      "k",
+      "test-x",
+      "test-y",
+      "new-point-class",
+      "add-point",
+    ]);
+    expect(spec.trainMethod).toBe("distance-voting");
+    expect(spec.trainLossName).toBe("Classification error");
+    expect(spec.defaultLearningRate).toBe(1);
+    expect(spec.quiz).toHaveLength(6);
+    expect(spec.challenges.map((item) => item.id)).toEqual([
+      "classify-test-point-at-k3",
+      "reach-accuracy-above-0-90",
+    ]);
+    expect(spec.challenges.map((item) => item.check)).toEqual([
+      "checkPredictionCorrect",
+      "checkAccuracyAboveTarget",
+    ]);
+  });
+
+  it("states the worked numbers the model module itself computes", () => {
+    const markdown = readSpec("knn.md");
+    expect(euclideanDistance([3, 2.5], [3, 3])).toBeCloseTo(0.5, 10);
+    expect(markdown).toContain("distance 0.50");
+    const neighbours = sortedNeighbours(
+      createKnnState({ k: 3, trainingData: KNN_LAB_DATASET }).parameters,
+      [3, 2.5],
+    );
+    expect(neighbours[0].distance).toBeCloseTo(0.5, 10);
+    expect(neighbours[1].distance).toBeCloseTo(1.118, 3);
+    expect(neighbours[2].distance).toBeCloseTo(1.5, 10);
+    expect(markdown).toContain("1.118");
+    expect(markdown).toContain("2 to 1 for class 0");
+    expect(knn.predict(createKnnState({ k: 1, trainingData: KNN_LAB_DATASET }), [3, 2.5])).toBe(1);
+    expect(knn.predict(createKnnState({ k: 3, trainingData: KNN_LAB_DATASET }), [3, 2.5])).toBe(0);
+    expect(knn.loss(createKnnState({ k: 3, trainingData: KNN_LAB_DATASET }), KNN_LAB_DATASET)).toBe(0);
+    expect(knn.loss(createKnnState({ k: 5, trainingData: KNN_LAB_DATASET }), KNN_LAB_DATASET)).toBeCloseTo(0.1, 10);
+    expect(markdown).toContain("0.10");
+    expect(markdown).toContain("7 / 8 = 0.875");
+  });
+
+  it("defines the held-out dataset and shows K = 3 reaches accuracy 0.90", () => {
+    const markdown = readSpec("knn.md");
+    expect(markdown).toContain("(1.5, 1.5, 0)");
+    expect(markdown).toContain("(3, 2.5, 0)");
+    expect(computeHeldOutAccuracy(1, KNN_LAB_DATASET)).toBeCloseTo(0.875, 10);
+    expect(computeHeldOutAccuracy(3, KNN_LAB_DATASET)).toBe(1);
+    expect(computeHeldOutAccuracy(3, KNN_LAB_DATASET)).toBeGreaterThanOrEqual(0.9);
+    expect(computeTestPointPrediction(1, KNN_LAB_DATASET)).toBe(1);
+    expect(computeTestPointPrediction(3, KNN_LAB_DATASET)).toBe(0);
+    expect(markdown).toContain("0.875 at K = 1");
+    expect(markdown).toContain("1.0 at K = 3");
+    expect(HELD_OUT_DATASET).toHaveLength(8);
+  });
+
+  it("shows a larger K over-smooths the lone class 1 point", () => {
+    const markdown = readSpec("knn.md");
+    const state5 = createKnnState({ k: 5, trainingData: KNN_LAB_DATASET });
+    expect(knn.predict(state5, [3, 3])).toBe(0);
+    const state3 = createKnnState({ k: 3, trainingData: KNN_LAB_DATASET });
+    expect(knn.predict(state3, [3, 3])).toBe(1);
+    expect(markdown).toContain("rises from 0.00 to 0.10");
   });
 });
 

@@ -5,9 +5,9 @@
  *
  * One card per challenge, checked against the live lab state the caller
  * passes in. Check runs the named checker: checkLossBelowTarget and
- * checkFitHiddenDataset read the current loss, while the other two
- * checkers report that they are not available yet. After two failed
- * attempts the hint appears. A pass shows the passed state and reports
+ * checkFitHiddenDataset read the current loss, checkAccuracyAboveTarget
+ * reads the held-out accuracy, and checkPredictionCorrect reads the
+ * prediction of one named test point. After two failed attempts the hint
  * it once through onChallengeComplete. Giving up shows the solution
  * view with the target and a short explanation of how to reach it.
  *

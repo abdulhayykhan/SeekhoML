@@ -8,6 +8,7 @@ import {
   candidateSplits,
   countSplits,
   createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
   entropy,
   giniImpurity,
@@ -76,10 +77,14 @@ describe("Decision Tree model module", () => {
   });
 
   it("grows the root split on the first trainStep, with error 0.1667", () => {
-    const state = createDecisionTreeState({ maxDepth: 2 });
-    expect(decisionTree.loss(state, LAB_DATASET)).toBeCloseTo(0.6667, 4);
+    const state = createDecisionTreeStateForDataset(LAB_DATASET, 2);
+    // Majority leaf: 4 of class 0, 8 of class 1, predicts class 1.
+    expect(state.parameters.tree.samples).toBe(12);
+    expect(state.parameters.tree.classCounts).toEqual([4, 8]);
+    expect(state.parameters.tree.prediction).toBe(1);
+    expect(decisionTree.loss(state, LAB_DATASET)).toBeCloseTo(4 / 12, 10);
     const result = decisionTree.trainStep(state, LAB_DATASET);
-    expect(result.previousLoss).toBeCloseTo(0.6667, 4);
+    expect(result.previousLoss).toBeCloseTo(0.3333, 4);
     expect(result.loss).toBeCloseTo(0.1667, 4);
     expect(result.state.step).toBe(1);
     expect(result.state.lossHistory).toEqual([expect.closeTo(0.1667, 4)]);

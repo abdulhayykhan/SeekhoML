@@ -132,7 +132,7 @@ describe("LinearLab Khelo playground, Step 2.3", () => {
     expect(screen.getByText(/MSE without outlier: 0.02/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        "One far away point pulls the line and raises the error.",
+        "For this line, the far away point raises the error. A fitted line would also be pulled towards it.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("scatter-error-line")).toHaveLength(7);
@@ -248,12 +248,12 @@ describe("LinearLab Samjho live numbers, Step 2.4", () => {
 
     expect(
       screen.getByText(
-        "Linear regression fits one straight line through the points.",
+        "Linear regression fits one straight line through the points. The slope m sets how steep the line is.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Training moves m and c a little at a time to lower the mean squared error.",
+        "Training moves m and c a little at a time.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);

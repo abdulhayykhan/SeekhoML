@@ -44,7 +44,7 @@ describe("KnnLab Train Karo, Phase 3", () => {
       screen.queryByRole("slider", { name: "Learning rate" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByText(/KNN has no training phase/),
+      screen.getByText(/Prediction uses distance voting/),
     ).toBeInTheDocument();
   });
 

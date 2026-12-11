@@ -53,7 +53,7 @@ import {
   LAB_DATASET as TREE_LAB_DATASET,
   bestSplit,
   candidateSplits,
-  createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
   entropy,
   giniImpurity,
@@ -490,14 +490,14 @@ describe("decision tree spec", () => {
     );
     expect(markdown).toContain("0.4591");
     expect(markdown).toContain("0.2516");
-    // First step: error falls from 0.6667 to 0.1667, second to 0.
-    const state = createDecisionTreeState({ maxDepth: 2 });
+    // First step: majority leaf error 4/12 falls to 0.1667, second to 0.
+    const state = createDecisionTreeStateForDataset(TREE_LAB_DATASET, 2);
     const first = decisionTree.trainStep(state, TREE_LAB_DATASET);
-    expect(first.previousLoss).toBeCloseTo(0.6667, 4);
+    expect(first.previousLoss).toBeCloseTo(4 / 12, 10);
     expect(first.loss).toBeCloseTo(0.1667, 4);
     const second = decisionTree.trainStep(first.state, TREE_LAB_DATASET);
     expect(second.loss).toBe(0);
-    expect(markdown).toContain("0.6667");
+    expect(markdown).toContain("4 / 12 = 0.3333");
     expect(markdown).toContain("0.1667");
     expect(markdown).toContain("2 / 12 = 0.1667");
   });

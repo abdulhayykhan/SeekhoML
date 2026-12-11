@@ -109,12 +109,12 @@ describe("KMeansLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "K-Means groups points around K centres called centroids.",
+        "K-Means groups points around K centres called centroids. Assignment means every point joins its nearest centroid. Here argmin means choose the centroid with smallest distance.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "More clusters never raise the converged WCSS. Pick K where the fall slows down, the bend called the elbow.",
+        "Pick K where the fall slows down. That bend is called the elbow.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
@@ -245,7 +245,7 @@ describe("KMeansLab on a phone width, Phase 3", () => {
     const steps: { step: StepId; text: string }[] = [
       { step: "dekho", text: "Watch the centroids find the groups" },
       { step: "khelo", text: "Move K and the test point yourself" },
-      { step: "samjho", text: "Assignment and WCSS in one formula" },
+      { step: "samjho", text: "K-Means in one formula" },
       { step: "train", text: "Move the centroids, one step at a time" },
       { step: "test", text: "Test what you learned" },
     ];

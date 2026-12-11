@@ -31,9 +31,9 @@ export const HOW_IT_WORKS: readonly HowItWorksStep[] = STEP_ORDER.map(
       },
       khelo: {
         description:
-          "Move sliders and drag points to see how the model reacts.",
+          "Move sliders, and drag points where the lab allows it.",
         learnerDoes:
-          "Drag points and move sliders to change the model yourself.",
+          "Change the settings yourself and see the model react.",
       },
       samjho: {
         description: "See the formula update live as the model changes.",
@@ -42,13 +42,13 @@ export const HOW_IT_WORKS: readonly HowItWorksStep[] = STEP_ORDER.map(
       },
       train: {
         description:
-          "Train the model step by step and watch the loss fall.",
+          "Run the method step by step and watch its score change.",
         learnerDoes:
-          "Run training one step at a time and watch the loss curve.",
+          "Step through training or voting, one move at a time.",
       },
       test: {
         description:
-          "Answer exam style questions and finish interactive challenges.",
+          "Answer exam-style questions and finish interactive challenges.",
         learnerDoes:
           "Take the quiz and complete challenges to check what you learned.",
       },
@@ -70,9 +70,9 @@ export interface LandingFeature {
 
 export const FEATURES: readonly LandingFeature[] = [
   {
-    title: "Interactive sliders and drag and drop",
+    title: "Interactive sliders, and drag where it fits",
     description:
-      "Change the data and the model settings by hand, and see the result right away.",
+      "Model labs let you drag points. Foundations mini-labs use sliders and choices instead.",
   },
   {
     title: "Live formulas",
@@ -85,12 +85,12 @@ export const FEATURES: readonly LandingFeature[] = [
       "Run training one step at a time, so you can see what each update does.",
   },
   {
-    title: "Live loss curve",
+    title: "Live score charts",
     description:
-      "Watch the loss curve move as training runs, and learn to read what it is telling you.",
+      "Labs with a training loss plot it live. K-Nearest Neighbours shows a vote instead, with no training loss.",
   },
   {
-    title: "Exam style quiz",
+    title: "Exam-style quiz",
     description:
       "Check what you learned with short questions written in the style of an exam.",
   },

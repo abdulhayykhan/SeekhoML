@@ -53,14 +53,26 @@ export function sigmoid(z: number): number {
   return expZ / (1 + expZ);
 }
 
-/** The decision boundary, the x where p = 0.5, or null when w is 0. */
+/**
+ * The decision boundary at a threshold: the x where p equals the
+ * threshold, or null when w is 0 or the threshold is outside (0, 1).
+ * At the usual threshold 0.5 this is -b / w. Audit group 5 (B8):
+ * with w = 1, b = -4.5, threshold 0.60, the boundary is about 4.91,
+ * not the p = 0.5 boundary at 4.50.
+ */
 export function decisionBoundary(
   parameters: LogisticRegressionParameters,
+  threshold = 0.5,
 ): number | null {
-  if (parameters.weight === 0) {
+  if (
+    parameters.weight === 0 ||
+    threshold <= 0 ||
+    threshold >= 1
+  ) {
     return null;
   }
-  return -parameters.bias / parameters.weight;
+  const logit = Math.log(threshold / (1 - threshold));
+  return (logit - parameters.bias) / parameters.weight;
 }
 
 export function createLogisticRegressionState(

@@ -37,7 +37,7 @@ describe("lab route", () => {
   it("starts on the step given by the search param", async () => {
     await renderLab("linear", "samjho");
 
-    expect(screen.getByText("The line in one formula")).toBeInTheDocument();
+    expect(screen.getByText("Linear regression in one formula")).toBeInTheDocument();
     expect(screen.getByText("Step 3 of 5")).toBeInTheDocument();
   });
 
@@ -52,7 +52,7 @@ describe("lab route", () => {
 
     expect(
       screen.getByText(
-        "Linear regression fits one straight line through the points.",
+        "Linear regression fits one straight line through the points. The slope m sets how steep the line is.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("y = m * x + c")).toBeInTheDocument();

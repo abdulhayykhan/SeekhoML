@@ -318,11 +318,25 @@ export const BIAS_VARIANCE_CHALLENGE: Challenge = {
   id: "choose-flexibility-with-lowest-total-error",
   title: "Choose the flexibility with the lowest total error",
   description:
-    "Use the Flexibility slider in the Khelo step to choose the flexibility with the lowest total expected squared error across the 8 training sets. Checked values: the flexibility only, exactly 3. Then check here.",
+    "Use the Flexibility slider in the Khelo step to choose the flexibility with the lowest total expected squared error across the 8 training sets. Checked value: the flexibility only. Then check here.",
   target: 3,
-  targetLabel:
+  targetLabel: "the flexibility with the lowest total error",
+  solutionTargetLabel:
     "flexibility exactly 3 (average nearest 3, total 6.3333, the lowest)",
   maxSteps: 8,
   check: "checkValueEqualsTarget",
-  hint: "Compare the total column in the Khelo step. The lowest total is at flexibility 3, between the high bias and high variance choices.",
+  hint: "Compare the total column in the Khelo step. Look between the high bias and high variance choices for the lowest total.",
 };
+
+/** Samjho sentences, each at most 20 words, audit group 5. */
+export const BIAS_VARIANCE_SAMJHO_SENTENCES: readonly string[] = [
+  "Bias is how far the mean prediction sits from truth.",
+  "Too simple means high bias.",
+  "Variance is how much predictions jump between training sets.",
+  "Too flexible means high variance.",
+  "Irreducible noise is noise in the new observation itself.",
+  "No model can remove it.",
+  "Here E means the average over many training sets.",
+  "Sigma squared means the variance of that irreducible noise.",
+  "Here y-hat means the predicted y value.",
+];

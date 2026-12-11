@@ -22,8 +22,8 @@ describe("landing content", () => {
       expect(feature.description.length).toBeGreaterThan(0);
     }
     const titles = FEATURES.map((feature) => feature.title);
-    expect(titles).toContain("Live loss curve");
-    expect(titles).toContain("Exam style quiz");
+    expect(titles).toContain("Live score charts");
+    expect(titles).toContain("Exam-style quiz");
     expect(titles).toContain("Models that run in the browser");
     expect(titles).toContain("Progress saved in the browser");
   });

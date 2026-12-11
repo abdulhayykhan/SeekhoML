@@ -21,7 +21,7 @@ wrong.
 ## Dekho stages
 
 1. **The points** (8s): Twelve points appear, four of class 0 low on the left at low x2 and eight of class 1, two on the left at high x2 and six on the right.
-2. **First split** (10s): A split at x1 <= 3 separates six points on the left, four of class 0 and two of class 1, from six class 1 points on the right, and the classification error falls from 0.67 to 0.17.
+2. **First split** (10s): A split at x1 <= 3 separates six points on the left, four of class 0 and two of class 1, from six class 1 points on the right, and the classification error falls from 0.33 to 0.17.
 3. **Second split** (12s): A split at x2 <= 3 on the left side separates the four class 0 points from the two class 1 points, both leaves are pure, and the classification error falls to 0.00.
 4. **Depth and pruning** (10s): A stump at depth 1 has error 0.17, the depth 2 tree has error 0.00, and a deeper tree adds no split because every leaf is pure, so pruning the extra depth changes nothing.
 
@@ -63,9 +63,9 @@ within the max depth, is split, and the loss is recomputed from
 the new tree.
 
 Worked step: the first training step grows the root split
-x1 <= 3. Before the step the single leaf predicts class 0 for
-every point, so 8 of 12 points are wrong and the classification
-error is 0.6667. After the step the left leaf predicts class 0
+x1 <= 3. Before the step one majority leaf holds all 12 points
+and predicts class 1, so the 4 class 0 points are wrong and
+the classification error is 4 / 12 = 0.3333. After the step the left leaf predicts class 0
 and the right leaf predicts class 1, so only the two class 1
 points on the left, (1, 4) and (2, 5), are wrong and the error is
 2 / 12 = 0.1667. The second step grows the left child split
@@ -116,13 +116,14 @@ class 1 points at (1, 4) and (2, 5) are wrong, and the error is
 Held-out dataset: the points (1.5, 1.5, 0), (2.5, 1.5, 0),
 (1.5, 4.5, 1), (2.5, 4.5, 1), (3.5, 1.5, 1), (4.5, 1.5, 1),
 (3.5, 4.5, 1), (4.5, 4.5, 1), which the learner never sees. The
-held-out accuracy is 0.25 before training, because the single
-leaf predicts class 0 for every point and only the two class 0
-points are right, 0.75 at depth 1, because only the two class 1
+held-out accuracy is 0.75 before training, because the single
+majority leaf predicts class 1 for every point and the six
+class 1 points are right, 0.75 at depth 1, because only the two class 1
 points at high x2 on the left are wrong, and 1.0 at depth 2 and
 depth 3, because every held-out point is right. The test point
-(1.5, 4.5) has true class 1: it is predicted class 0 before
-training and at depth 1, and class 1 at depth 2, so the
+(1.5, 4.5) has true class 1: the majority leaf already
+predicts class 1 before training, the stump predicts class 0
+at depth 1, and the depth 2 tree predicts class 1, so the
 prediction challenge passes only after the second training step
 at max depth 2. Wired into the lab in the Test Karo step, where
 the held-out accuracy and the test point prediction of the

@@ -24,16 +24,16 @@ export const metadata: Metadata = {
 
 const STEP_LINES: Record<string, string> = {
   dekho: "Watch the model work on real points before you touch anything.",
-  khelo: "Move sliders and drag points to see how the model reacts.",
+  khelo: "Move sliders, and drag points in the model labs.",
   samjho: "Read the formula as it updates live with your own values.",
-  train: "Train step by step and watch the loss fall, or diverge.",
-  test: "Answer exam style questions and finish interactive challenges.",
+  train: "Step through training or voting and watch the score.",
+  test: "Answer exam-style questions and finish interactive challenges.",
 };
 
 const INSIDE = [
   {
     title: "5 model labs",
-    body: "Linear Regression, Logistic Regression, Decision Tree, KNN, and K-Means, each a full five step lab.",
+    body: "Linear Regression, Logistic Regression, Decision Tree, K-Nearest Neighbours (KNN), and K-Means, each a full five step lab.",
   },
   {
     title: "4 foundations mini-labs",
@@ -105,7 +105,7 @@ export default function AboutPage() {
             <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-muted">
               SeekhoML is a visually interactive way to learn core machine
               learning. You do not start by reading a definition. You watch
-              the model, run it yourself, read the live formula, train it
+              the model, run it yourself, read the live formula, run it
               step by step, and then test what you learned.
             </p>
             <p className="mx-auto mt-3 max-w-2xl leading-7 text-muted">
@@ -199,7 +199,7 @@ export default function AboutPage() {
             <p className="text-lg font-bold tracking-tight">SeekhoML</p>
             <p className="mt-2 max-w-md text-sm leading-6 text-muted">
               Learn core machine learning by seeing it, playing with it, and
-              training it yourself.
+              running it yourself.
             </p>
           </div>
           <nav aria-label="Footer navigation" className="flex flex-col gap-2 text-sm font-medium">

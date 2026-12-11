@@ -33,6 +33,7 @@ import type { StepId } from "@/lib/design-tokens";
 import {
   SPLIT_DATASET,
   TRAIN_TEST_CHALLENGE,
+  TRAIN_TEST_SAMJHO_SENTENCES,
   TRAIN_TEST_QUIZ,
   computeSplit,
 } from "@/lib/foundations/train-test-split";
@@ -221,11 +222,11 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-lg font-semibold sm:text-xl">The split in two formulas</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Train and test split in one formula</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
-          <li>Split before training, never after.</li>
-          <li>Do not look at the test set until the final score.</li>
-          <li>A train score can reward memory. A test score rewards learning the pattern.</li>
+          {TRAIN_TEST_SAMJHO_SENTENCES.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
         </ul>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
@@ -249,7 +250,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`At this split the lookup remembers all ${split.trainCount} train labels, then guesses class ${split.majorityLabel} on new points and gets ${split.testCorrect} of ${split.testCount} right.`}
+          {`At this split the lookup remembers all ${split.trainCount} train labels. It guesses class ${split.majorityLabel} on new points. It gets ${split.testCorrect} of ${split.testCount} right.`}
         </p>
       </div>
     ),

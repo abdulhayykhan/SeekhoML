@@ -45,7 +45,7 @@ describe("LogisticLab wiring, Phase 3", () => {
       screen.getByText(/Accuracy at threshold 0.50: 100%/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Decision boundary: x = 3.50/),
+      screen.getByText(/Decision boundary at threshold 0.50: x = 3.50 \(p = 0.5 boundary: x = 3.50\)/),
     ).toBeInTheDocument();
   });
 
@@ -158,12 +158,12 @@ describe("LogisticLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "Logistic regression draws a boundary that separates two classes.",
+        "Logistic regression draws a boundary that separates two classes. First the model makes a score, w times x plus b. The sigmoid squeezes that score into a probability.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Log loss punishes confident wrong answers the most. Training moves w and b a little at a time to lower it.",
+        "Below it, the model predicts class 0. Log loss punishes confident wrong answers the most.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
@@ -277,7 +277,7 @@ describe("LogisticLab on a phone width, Phase 3", () => {
     const steps: { step: StepId; text: string }[] = [
       { step: "dekho", text: "Watch a boundary learn to separate" },
       { step: "khelo", text: "Move the boundary yourself" },
-      { step: "samjho", text: "The boundary in one formula" },
+      { step: "samjho", text: "Logistic regression in one formula" },
       { step: "train", text: "Train the boundary" },
       { step: "test", text: "Test what you learned" },
     ];

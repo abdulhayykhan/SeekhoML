@@ -382,10 +382,26 @@ export const LOSS_CURVE_CHALLENGE: Challenge = {
   id: "choose-epoch-with-lowest-validation-loss",
   title: "Choose the epoch with the lowest validation loss",
   description:
-    "In the Khelo step, choose the Train falling, validation rising curve and scrub the Epoch slider to the epoch where validation loss is lowest. Checked values: the curve and epoch only, exactly the overfitting curve at epoch 5. Then check here.",
+    "In the Khelo step, choose the Train falling, validation rising curve and scrub the Epoch slider to the epoch where validation loss is lowest. Checked values: the curve and epoch only. Then check here.",
   target: 5,
-  targetLabel: "epoch exactly 5 on the overfitting curve (validation loss 0.5000, the lowest)",
+  targetLabel: "the epoch with the lowest validation loss on that curve",
+  solutionTargetLabel: "epoch exactly 5 on the overfitting curve (validation loss 0.5000, the lowest)",
   maxSteps: 10,
   check: "checkValueEqualsTarget",
-  hint: "Scrub the Epoch slider on the Train falling, validation rising curve and watch validation loss. It falls to 0.5000 at epoch 5, then rises every epoch after that.",
+  hint: "Scrub the Epoch slider on the Train falling, validation rising curve and watch validation loss. Find where it stops falling and starts rising.",
 };
+
+/** Samjho sentences, each at most 20 words, audit group 5. */
+export const LOSS_CURVE_SAMJHO_SENTENCES: readonly string[] = [
+  "One epoch is one full pass through the training data.",
+  "Loss is an average error, and lower is better.",
+  "Its direction over epochs tells you what to do next.",
+  "Train loss can fall just by memorising.",
+  "Validation loss uses held out data.",
+  "Held out data is data the model never trained on.",
+  "So validation loss is the honest check.",
+  "The change from the previous epoch shows direction now.",
+  "Negative is falling, and positive is rising.",
+  "At epoch 0 there is no previous epoch yet.",
+  "A growing gap between losses is the overfitting signal.",
+];

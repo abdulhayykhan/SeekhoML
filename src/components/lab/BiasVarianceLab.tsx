@@ -44,6 +44,7 @@ import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   BEST_FLEXIBILITY,
   BIAS_VARIANCE_CHALLENGE,
+  BIAS_VARIANCE_SAMJHO_SENTENCES,
   BIAS_VARIANCE_QUIZ,
   TRAINING_SETS,
   computeDecomposition,
@@ -392,11 +393,11 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-lg font-semibold sm:text-xl">Expected error has three parts</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Bias and variance in one formula</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
-          <li>Bias: how far the mean prediction sits from the true value. Too simple means high bias.</li>
-          <li>Variance: how much the prediction jumps between training sets. Too flexible means high variance.</li>
-          <li>Irreducible noise: noise in the new observation itself. No model can remove it.</li>
+          {BIAS_VARIANCE_SAMJHO_SENTENCES.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
         </ul>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
@@ -419,7 +420,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`At flexibility ${result.flexibility} (${result.zone}) the model averages ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}. Flexibility 3 is balanced here: total 6.3333, against 7.0500 at flexibility 1 and 8.2500 at flexibility 5. Move the slider in Khelo and these numbers follow.`}
+          {`At flexibility ${result.flexibility} (${result.zone}) the model averages ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}. Flexibility 3 is balanced here, with total 6.3333. Flexibility 1 gives 7.0500, and flexibility 5 gives 8.2500.`}
         </p>
       </div>
     ),

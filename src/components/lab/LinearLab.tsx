@@ -534,7 +534,11 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
               {`MSE without outlier: ${mseWithoutOutlier.toFixed(2)}`}
             </p>
             <p className="text-base leading-7 text-muted">
-              One far away point pulls the line and raises the error.
+              {mse > mseWithoutOutlier
+                ? "For this line, the far away point raises the error. A fitted line would also be pulled towards it."
+                : mse < mseWithoutOutlier
+                  ? "For this line, the far away point happens to lower the average error. That does not mean it helps the fit. A fitted line would be pulled towards it."
+                  : "For this line, the far away point leaves the average error unchanged. A fitted line would still be pulled towards it."}
             </p>
           </div>
         ) : (

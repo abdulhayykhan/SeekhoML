@@ -133,7 +133,7 @@ describe("SeekhoML home page", () => {
       screen.getByText("Watch the model work on real points before you touch anything."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Drag points and move sliders to change the model yourself."),
+      screen.getByText("Change the settings yourself and see the model react."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Take the quiz and complete challenges to check what you learned."),
@@ -147,11 +147,11 @@ describe("SeekhoML home page", () => {
       screen.getByRole("heading", { name: "Features" }),
     ).toBeInTheDocument();
     for (const title of [
-      "Interactive sliders and drag and drop",
+      "Interactive sliders, and drag where it fits",
       "Live formulas",
       "Step by step training",
-      "Live loss curve",
-      "Exam style quiz",
+      "Live score charts",
+      "Exam-style quiz",
       "Interactive challenges",
       "Models that run in the browser",
       "Progress saved in the browser",

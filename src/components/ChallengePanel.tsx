@@ -237,7 +237,7 @@ export function ChallengePanel({
           {stateSummary ??
             (labState.loss === null
               ? "No loss yet. Train in the Train step first, then come back and check a challenge."
-              : `Current loss: ${labState.loss.toFixed(4)} after ${labState.stepCount} training steps.`)}
+              : `Current loss: ${labState.loss.toFixed(4)} after ${labState.stepCount} training ${labState.stepCount === 1 ? "step" : "steps"}.`)}
         </p>
       </div>
       {challenges.map((challenge) => {
@@ -277,7 +277,9 @@ export function ChallengePanel({
               {challenge.targetLabel}
               {challenge.check === "checkLossBelowTarget" ? (
                 <span className="text-muted">
-                  {` (max ${challenge.maxSteps} steps)`}
+                  {` (max ${challenge.maxSteps} ${
+                    challenge.maxSteps === 1 ? "step" : "steps"
+                  })`}
                 </span>
               ) : null}
             </p>
@@ -325,7 +327,7 @@ export function ChallengePanel({
                 <p className="font-bold text-foreground">Solution</p>
                 <p className="mt-1 text-base leading-7 text-foreground">
                   <span className="font-semibold">Target: </span>
-                  {challenge.targetLabel}
+                  {challenge.solutionTargetLabel ?? challenge.targetLabel}
                 </p>
                 <p className="mt-1 text-base leading-7 text-muted">
                   {challengeSolution(challenge)}

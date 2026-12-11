@@ -59,7 +59,7 @@ describe("Train / Test Split mini-lab", () => {
     expect(screen.getByText(/Current split: 16 train \(80%\), 4 test \(20%\)/)).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Set the test share to 20 percent",
+        name: "Check Set the test share for a standard split",
       }),
     );
     expect(await screen.findByText("Passed")).toBeInTheDocument();

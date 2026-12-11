@@ -8,8 +8,9 @@
  * classification error after the splits of the stage, and the test
  * point at (1.5, 4.5) appears once the tree is complete.
  *
- * The first split is x1 <= 3: the error falls from 0.67, the
- * single leaf predicting class 0 for every point, to 0.17. The
+ * The first split is x1 <= 3: the error falls from 0.33, the
+ * single majority leaf predicting class 1 for every point
+ * (4 of 12 points are class 0, so 4/12 are wrong), to 0.17. The
  * second split is x2 <= 3 on the left side, and the error falls
  * to 0.00. A deeper tree adds no split, so the pruning stage
  * keeps the error at 0.00.
@@ -18,7 +19,7 @@
 import {
   LAB_DATASET,
   TEST_POINT,
-  createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
 } from "@/lib/models/decision-tree";
 import {
@@ -46,7 +47,7 @@ export function classificationErrorAfterSteps(
   steps: number,
   maxDepth = 2,
 ): number {
-  let state = createDecisionTreeState({ maxDepth });
+  let state = createDecisionTreeStateForDataset(LAB_DATASET, maxDepth);
   for (let step = 0; step < steps; step += 1) {
     state = decisionTree.trainStep(state, LAB_DATASET).state;
   }

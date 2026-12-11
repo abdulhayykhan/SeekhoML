@@ -55,7 +55,7 @@ describe("How to Read a Loss Curve mini-lab", () => {
     expect(
       screen.getByText(/train loss at epoch 0 = 0\.10 \+ 1\.90 x 0\.70\^0 = 2\.0000/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/change from previous epoch/i)).toBeInTheDocument();
+    expect(screen.getByText(/not enough points yet/i)).toBeInTheDocument();
   });
 
   it("Train Karo steps epoch by epoch with live loss and diagnosis", () => {

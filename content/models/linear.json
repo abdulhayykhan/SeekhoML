@@ -1,313 +1,313 @@
 {
-    "challenges": [
-        {
-            "check": "checkLossBelowTarget",
-            "description": "Train the line until its mean squared error falls below 0.05. Checked values: the trained MSE and the training step count only.",
-            "hint": "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
-            "id": "reach-mse-below-0-05",
-            "maxSteps": 100,
-            "target": 0.05,
-            "targetLabel": "MSE below 0.05",
-            "title": "Reach MSE below 0.05"
-        },
-        {
-            "check": "checkFitHiddenDataset",
-            "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05. Checked values: the hidden loss of your Khelo line or boundary only. Training steps do not count.",
-            "hint": "Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.",
-            "id": "fit-hidden-dataset",
-            "maxSteps": 50,
-            "target": 0.05,
-            "targetLabel": "MSE below 0.05 on the hidden dataset",
-            "title": "Fit the hidden dataset"
-        },
-        {
-            "check": "checkLossBelowTarget",
-            "description": "Train the line until its mean squared error falls below 0.03 within 100 steps. Checked values: the trained MSE and the training step count only.",
-            "hint": "Use a learning rate of 0.05 and train in the Train step. The default rate of 0.01 is too slow to reach 0.03 within 100 steps.",
-            "id": "reach-mse-below-0-03",
-            "maxSteps": 100,
-            "target": 0.03,
-            "targetLabel": "MSE below 0.03",
-            "title": "Reach MSE below 0.03"
-        }
-    ],
-    "dekho": {
-        "stages": [
-            {
-                "description": "A scatter of points appears. Each point is one example with an input x and a target y.",
-                "durationSeconds": 8,
-                "id": "points",
-                "title": "The points"
-            },
-            {
-                "description": "A straight line appears through the points. At first it misses most of them.",
-                "durationSeconds": 10,
-                "id": "first-line",
-                "title": "A first line tries to fit"
-            },
-            {
-                "description": "Vertical lines join each point to the line. A long line means a large error for that point.",
-                "durationSeconds": 12,
-                "id": "errors",
-                "title": "Errors become visible"
-            },
-            {
-                "description": "The line moves a little at a time. The vertical lines get shorter as the line fits better.",
-                "durationSeconds": 10,
-                "id": "errors-shrink",
-                "title": "The errors shrink"
-            }
-        ],
-        "title": "Watch a line learn to fit"
+  "challenges": [
+    {
+      "check": "checkLossBelowTarget",
+      "description": "Train the line until its mean squared error falls below 0.05. Checked values: the trained MSE and the training step count only.",
+      "hint": "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
+      "id": "reach-mse-below-0-05",
+      "maxSteps": 100,
+      "target": 0.05,
+      "targetLabel": "MSE below 0.05",
+      "title": "Reach MSE below 0.05"
     },
-    "id": "linear",
-    "khelo": {
-        "controls": [
-            {
-                "defaultValue": 0,
-                "id": "slope",
-                "label": "Slope m",
-                "max": 5,
-                "min": -5,
-                "step": 0.1,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 0,
-                "id": "intercept",
-                "label": "Intercept c",
-                "max": 5,
-                "min": -5,
-                "step": 0.1,
-                "type": "slider"
-            },
-            {
-                "defaultValue": false,
-                "id": "outlier",
-                "label": "Add an outlier point",
-                "type": "toggle"
-            },
-            {
-                "id": "add-point",
-                "label": "Add a point by dragging",
-                "type": "drag"
-            }
-        ],
-        "title": "Move the line yourself"
+    {
+      "check": "checkFitHiddenDataset",
+      "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05. Checked values: the hidden loss of your Khelo line or boundary only. Training steps do not count.",
+      "hint": "Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.",
+      "id": "fit-hidden-dataset",
+      "maxSteps": 50,
+      "target": 0.05,
+      "targetLabel": "MSE below 0.05 on the hidden dataset",
+      "title": "Fit the hidden dataset"
     },
-    "quiz": [
-        {
-            "correctOptionIndex": 0,
-            "explanation": "Linear regression fits a single straight line, y = mx + c, that best fits the points.",
-            "id": "definition",
-            "optionFeedback": [
-                "Right: linear regression learns one straight line, y = mx + c, that best fits the labelled points.",
-                "A curved boundary between two classes is classification, closer to logistic regression. Linear regression predicts a number with one straight line.",
-                "Clusters around centroids belong to K-Means, which has no labels to fit. Linear regression fits a straight line to labelled points.",
-                "Yes or no splits down to a leaf belong to a decision tree. Linear regression instead learns the slope and intercept of one straight line."
-            ],
-            "options": [
-                "One straight line that best fits the points",
-                "One curved boundary between two classes",
-                "A set of clusters around centroids",
-                "A tree of yes or no splits"
-            ],
-            "question": "What does linear regression learn from the data?",
-            "topic": "What linear regression does"
-        },
-        {
-            "correctOptionIndex": 2,
-            "explanation": "y = 2 * 3 + 1 = 7.",
-            "id": "formula-use",
-            "optionFeedback": [
-                "5 comes from adding 2 + 3 and ignoring the multiplication. The formula multiplies first: 2 * 3 + 1 = 7.",
-                "6 is only 2 * 3, so the intercept c = 1 was dropped. Add it back: 6 + 1 = 7.",
-                "Right: substitute x = 3 into y = 2x + 1, giving 2 * 3 + 1 = 7.",
-                "8 treats the line as 2 * (3 + 1), putting c inside the multiplication. Only x is multiplied by m, so 2 * 3 + 1 = 7."
-            ],
-            "options": [
-                "5",
-                "6",
-                "7",
-                "8"
-            ],
-            "question": "With m = 2 and c = 1, what is y when x = 3?",
-            "topic": "Using y = mx + c"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "The prediction is 1 * 2 + 0 = 2. The error is 5 - 2 = 3, and 3 squared is 9.",
-            "id": "squared-error",
-            "optionFeedback": [
-                "3 is the plain error, 5 - 2, before squaring. Squared error squares it: 3 * 3 = 9.",
-                "Right: the prediction is 1 * 2 + 0 = 2, the error is 5 - 2 = 3, and 3 squared is 9.",
-                "25 squares the true value 5 itself and never compares it with the prediction 2. Square the gap instead: (5 - 2) squared = 9.",
-                "7 adds the prediction and the true value, 2 + 5. Squared error squares their difference: (5 - 2) squared = 9."
-            ],
-            "options": [
-                "3",
-                "9",
-                "25",
-                "7"
-            ],
-            "question": "With m = 1 and c = 0, what is the squared error for the point (2, 5)?",
-            "topic": "Squared error"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "Every point lies exactly on the line, so every error is 0 and the mean squared error is 0.",
-            "id": "perfect-fit-mse",
-            "optionFeedback": [
-                "Right: every point lies exactly on y = 2x + 1, so each error is 0 and the mean of the squared errors is 0.",
-                "1 would need squared errors averaging to 1, but no point misses the line at all. With every error at 0, the MSE is 0.",
-                "2.5 is not the mean squared error here. MSE measures squared distance from the line, and that distance is 0 for all three points, so MSE is 0.",
-                "5 is the largest y value, not an error. The line passes through (2, 5) exactly, so that point contributes 0, like the others."
-            ],
-            "options": [
-                "0",
-                "1",
-                "2.5",
-                "5"
-            ],
-            "question": "The points (0, 1), (1, 3), and (2, 5) lie on y = 2x + 1. What is the MSE?",
-            "topic": "Mean squared error"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "Subtracting a negative number adds to m, so m increases.",
-            "id": "gradient-direction",
-            "optionFeedback": [
-                "That reads the minus sign in the update but forgets the gradient itself is negative. Subtracting a negative adds, so m increases.",
-                "Right: m := m - learningRate * (negative number) adds a positive amount, so m moves up.",
-                "m would only stay put if the gradient were 0. A negative gradient means the loss falls as m grows, so the update raises m.",
-                "This update changes m, not c. The intercept has its own gradient and its own update, while m increases here."
-            ],
-            "options": [
-                "m decreases",
-                "m increases",
-                "m stays the same",
-                "c decreases"
-            ],
-            "question": "In the update m := m - learningRate * gradientM, the gradient for m is negative. What happens to m?",
-            "topic": "Gradient descent update"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "A step that is too large overshoots the best line, so the loss grows instead of falling.",
-            "id": "learning-rate",
-            "optionFeedback": [
-                "Slow steady falling is what a learning rate that is too small does. A rate far too high overshoots the best line and the loss grows.",
-                "Right: each step jumps past the best line by more than the last, so the loss grows and the line diverges.",
-                "The line stops moving when the learning rate is 0 or the gradient is 0. A huge rate makes the biggest moves of all, in the wrong direction.",
-                "One giant step almost never lands exactly on the best line. It overshoots, so the MSE grows instead of reaching 0."
-            ],
-            "options": [
-                "The loss falls slowly and steadily",
-                "The loss grows and the line diverges",
-                "The line stops moving",
-                "The MSE becomes 0 in one step"
-            ],
-            "question": "What happens when the learning rate is far too high?",
-            "topic": "Learning rate"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "The predictions are 2, 4, and 6, so every error is 1. The MSE is (1 + 1 + 1) / 3 = 1. The sum of squared errors is 3, but MSE is the mean, not the sum.",
-            "id": "numerical-mse",
-            "optionFeedback": [
-                "0 assumes the line passes through the points, but with c = 0 the predictions are 2, 4, and 6, each 1 below the true value. The MSE is 1.",
-                "Right: the errors are 1, 1, and 1, so the MSE is (1 + 1 + 1) / 3 = 1.",
-                "3 is the sum of the squared errors, 1 + 1 + 1. MSE is the mean, so divide by the 3 points to get 1.",
-                "9 squares the total error, (1 + 1 + 1) squared. MSE squares each error first, then averages: (1 + 1 + 1) / 3 = 1."
-            ],
-            "options": [
-                "0",
-                "1",
-                "3",
-                "9"
-            ],
-            "question": "With m = 2 and c = 0, what is the MSE on the points (1, 3), (2, 5), and (3, 7)?",
-            "topic": "Numerical: MSE from three points"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "The contribution is the error squared. An error of 2 contributes 2 ^ 2 = 4, and an error of 4 contributes 4 ^ 2 = 16, which is four times as large. Squaring punishes large errors much more than small ones.",
-            "id": "common-mistake-doubled-error",
-            "optionFeedback": [
-                "That doubles the contribution along with the error, which is the mistake in the question. Squaring gives 4 * 4 = 16, four times the old 4.",
-                "Right: an error of 2 contributes 2 squared = 4, and an error of 4 contributes 4 squared = 16, exactly four times as much.",
-                "The contribution cannot stay at 4 when the error itself changed. Squaring the new error gives 16, not 4.",
-                "6 adds the two errors, 4 + 2, instead of squaring. The contribution is the new error squared: 4 * 4 = 16."
-            ],
-            "options": [
-                "It grows to 8, twice as large",
-                "It grows to 16, four times as large",
-                "It stays at 4",
-                "It grows to 6, because 4 + 2 = 6"
-            ],
-            "question": "A learner says doubling one error from 2 to 4 doubles its contribution to the squared error sum, from 4 to 8. What really happens?",
-            "topic": "Common mistake: doubling the error"
-        }
-    ],
-    "samjho": {
-        "formula": {
-            "id": "line",
-            "latex": "y = mx + c",
-            "liveValues": [
-                {
-                    "key": "m",
-                    "label": "Slope",
-                    "parameterKey": "slope",
-                    "source": "parameter"
-                },
-                {
-                    "key": "c",
-                    "label": "Intercept",
-                    "parameterKey": "intercept",
-                    "source": "parameter"
-                }
-            ],
-            "plain": "y = m * x + c"
-        },
-        "lossFormula": {
-            "id": "mse",
-            "latex": "MSE = \\frac{1}{n} \\sum (y - \\hat{y})^2",
-            "liveValues": [
-                {
-                    "key": "mse",
-                    "label": "Mean squared error",
-                    "source": "loss"
-                }
-            ],
-            "plain": "MSE = (1 / n) * sum((y - prediction) ^ 2)"
-        },
-        "sentences": [
-            "Linear regression fits one straight line through the points.",
-            "The slope m sets how steep the line is.",
-            "The intercept c sets where the line crosses the y axis.",
-            "Training moves m and c a little at a time to lower the mean squared error."
-        ],
-        "title": "The line in one formula"
-    },
-    "tagline": "Fit one straight line through the points.",
-    "title": "Linear Regression",
-    "train": {
-        "defaultLearningRate": 0.01,
-        "learningRateMax": 1,
-        "learningRateMin": 0.001,
-        "lossName": "MSE",
-        "method": "gradient-descent",
-        "updateRules": [
-            {
-                "latex": "m := m - \\alpha \\frac{\\partial MSE}{\\partial m}",
-                "parameter": "m",
-                "plain": "m = m - learningRate * gradientM"
-            },
-            {
-                "latex": "c := c - \\alpha \\frac{\\partial MSE}{\\partial c}",
-                "parameter": "c",
-                "plain": "c = c - learningRate * gradientC"
-            }
-        ]
+    {
+      "check": "checkLossBelowTarget",
+      "description": "Train the line until its mean squared error falls below 0.03 within 100 steps. Checked values: the trained MSE and the training step count only.",
+      "hint": "Use a learning rate of 0.05 and train in the Train step. The default rate of 0.01 is too slow to reach 0.03 within 100 steps.",
+      "id": "reach-mse-below-0-03",
+      "maxSteps": 100,
+      "target": 0.03,
+      "targetLabel": "MSE below 0.03",
+      "title": "Reach MSE below 0.03"
     }
+  ],
+  "dekho": {
+    "stages": [
+      {
+        "description": "A scatter of points appears. Each point is one example with an input x and a target y.",
+        "durationSeconds": 8,
+        "id": "points",
+        "title": "The points"
+      },
+      {
+        "description": "A straight line appears through the points. At first it misses most of them.",
+        "durationSeconds": 10,
+        "id": "first-line",
+        "title": "A first line tries to fit"
+      },
+      {
+        "description": "Vertical lines join each point to the line. A long line means a large error for that point.",
+        "durationSeconds": 12,
+        "id": "errors",
+        "title": "Errors become visible"
+      },
+      {
+        "description": "The line moves a little at a time. The vertical lines get shorter as the line fits better.",
+        "durationSeconds": 10,
+        "id": "errors-shrink",
+        "title": "The errors shrink"
+      }
+    ],
+    "title": "Watch a line learn to fit"
+  },
+  "id": "linear",
+  "khelo": {
+    "controls": [
+      {
+        "defaultValue": 0,
+        "id": "slope",
+        "label": "Slope m",
+        "max": 5,
+        "min": -5,
+        "step": 0.1,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 0,
+        "id": "intercept",
+        "label": "Intercept c",
+        "max": 5,
+        "min": -5,
+        "step": 0.1,
+        "type": "slider"
+      },
+      {
+        "defaultValue": false,
+        "id": "outlier",
+        "label": "Add an outlier point",
+        "type": "toggle"
+      },
+      {
+        "id": "add-point",
+        "label": "Add a point by dragging",
+        "type": "drag"
+      }
+    ],
+    "title": "Move the line yourself"
+  },
+  "quiz": [
+    {
+      "correctOptionIndex": 0,
+      "explanation": "Linear regression fits a single straight line, y = mx + c, that best fits the points.",
+      "id": "definition",
+      "optionFeedback": [
+        "Right: linear regression learns one straight line, y = mx + c, that best fits the labelled points.",
+        "A curved boundary between two classes is classification, closer to logistic regression. Linear regression predicts a number with one straight line.",
+        "Clusters around centroids belong to K-Means, which has no labels to fit. Linear regression fits a straight line to labelled points.",
+        "Yes or no splits down to a leaf belong to a decision tree. Linear regression instead learns the slope and intercept of one straight line."
+      ],
+      "options": [
+        "One straight line that best fits the points",
+        "One curved boundary between two classes",
+        "A set of clusters around centroids",
+        "A tree of yes or no splits"
+      ],
+      "question": "What does linear regression learn from the data?",
+      "topic": "What linear regression does"
+    },
+    {
+      "correctOptionIndex": 2,
+      "explanation": "y = 2 * 3 + 1 = 7.",
+      "id": "formula-use",
+      "optionFeedback": [
+        "5 comes from adding 2 + 3 and ignoring the multiplication. The formula multiplies first: 2 * 3 + 1 = 7.",
+        "6 is only 2 * 3, so the intercept c = 1 was dropped. Add it back: 6 + 1 = 7.",
+        "Right: substitute x = 3 into y = 2x + 1, giving 2 * 3 + 1 = 7.",
+        "8 treats the line as 2 * (3 + 1), putting c inside the multiplication. Only x is multiplied by m, so 2 * 3 + 1 = 7."
+      ],
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "question": "With m = 2 and c = 1, what is y when x = 3?",
+      "topic": "Using y = mx + c"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "The prediction is 1 * 2 + 0 = 2. The error is 5 - 2 = 3, and 3 squared is 9.",
+      "id": "squared-error",
+      "optionFeedback": [
+        "3 is the plain error, 5 - 2, before squaring. Squared error squares it: 3 * 3 = 9.",
+        "Right: the prediction is 1 * 2 + 0 = 2, the error is 5 - 2 = 3, and 3 squared is 9.",
+        "25 squares the true value 5 itself and never compares it with the prediction 2. Square the gap instead: (5 - 2) squared = 9.",
+        "7 adds the prediction and the true value, 2 + 5. Squared error squares their difference: (5 - 2) squared = 9."
+      ],
+      "options": [
+        "3",
+        "9",
+        "25",
+        "7"
+      ],
+      "question": "With m = 1 and c = 0, what is the squared error for the point (2, 5)?",
+      "topic": "Squared error"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "Every point lies exactly on the line, so every error is 0 and the mean squared error is 0.",
+      "id": "perfect-fit-mse",
+      "optionFeedback": [
+        "Right: every point lies exactly on y = 2x + 1, so each error is 0 and the mean of the squared errors is 0.",
+        "1 would need squared errors averaging to 1, but no point misses the line at all. With every error at 0, the MSE is 0.",
+        "2.5 is not the mean squared error here. MSE measures squared distance from the line, and that distance is 0 for all three points, so MSE is 0.",
+        "5 is the largest y value, not an error. The line passes through (2, 5) exactly, so that point contributes 0, like the others."
+      ],
+      "options": [
+        "0",
+        "1",
+        "2.5",
+        "5"
+      ],
+      "question": "The points (0, 1), (1, 3), and (2, 5) lie on y = 2x + 1. What is the MSE?",
+      "topic": "Mean squared error"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "Subtracting a negative number adds to m, so m increases.",
+      "id": "gradient-direction",
+      "optionFeedback": [
+        "That reads the minus sign in the update but forgets the gradient itself is negative. Subtracting a negative adds, so m increases.",
+        "Right: m := m - learningRate * (negative number) adds a positive amount, so m moves up.",
+        "m would only stay put if the gradient were 0. A negative gradient means the loss falls as m grows, so the update raises m.",
+        "This update changes m, not c. The intercept has its own gradient and its own update, while m increases here."
+      ],
+      "options": [
+        "m decreases",
+        "m increases",
+        "m stays the same",
+        "c decreases"
+      ],
+      "question": "In the update m := m - learningRate * gradientM, the gradient for m is negative. What happens to m?",
+      "topic": "Gradient descent update"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "A step that is too large overshoots the best line, so the loss grows instead of falling.",
+      "id": "learning-rate",
+      "optionFeedback": [
+        "Slow steady falling is what a learning rate that is too small does. A rate far too high overshoots the best line and the loss grows.",
+        "Right: each step jumps past the best line by more than the last, so the loss grows and the line diverges.",
+        "The line stops moving when the learning rate is 0 or the gradient is 0. A huge rate makes the biggest moves of all, in the wrong direction.",
+        "One giant step almost never lands exactly on the best line. It overshoots, so the MSE grows instead of reaching 0."
+      ],
+      "options": [
+        "The loss falls slowly and steadily",
+        "The loss grows and the line diverges",
+        "The line stops moving",
+        "The MSE becomes 0 in one step"
+      ],
+      "question": "What happens when the learning rate is far too high?",
+      "topic": "Learning rate"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "The predictions are 2, 4, and 6, so every error is 1. The MSE is (1 + 1 + 1) / 3 = 1. The sum of squared errors is 3, but MSE is the mean, not the sum.",
+      "id": "numerical-mse",
+      "optionFeedback": [
+        "0 assumes the line passes through the points, but with c = 0 the predictions are 2, 4, and 6, each 1 below the true value. The MSE is 1.",
+        "Right: the errors are 1, 1, and 1, so the MSE is (1 + 1 + 1) / 3 = 1.",
+        "3 is the sum of the squared errors, 1 + 1 + 1. MSE is the mean, so divide by the 3 points to get 1.",
+        "9 squares the total error, (1 + 1 + 1) squared. MSE squares each error first, then averages: (1 + 1 + 1) / 3 = 1."
+      ],
+      "options": [
+        "0",
+        "1",
+        "3",
+        "9"
+      ],
+      "question": "With m = 2 and c = 0, what is the MSE on the points (1, 3), (2, 5), and (3, 7)?",
+      "topic": "Numerical: MSE from three points"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "The contribution is the error squared. An error of 2 contributes 2 ^ 2 = 4, and an error of 4 contributes 4 ^ 2 = 16, which is four times as large. Squaring punishes large errors much more than small ones.",
+      "id": "common-mistake-doubled-error",
+      "optionFeedback": [
+        "That doubles the contribution along with the error, which is the mistake in the question. Squaring gives 4 * 4 = 16, four times the old 4.",
+        "Right: an error of 2 contributes 2 squared = 4, and an error of 4 contributes 4 squared = 16, exactly four times as much.",
+        "The contribution cannot stay at 4 when the error itself changed. Squaring the new error gives 16, not 4.",
+        "6 adds the two errors, 4 + 2, instead of squaring. The contribution is the new error squared: 4 * 4 = 16."
+      ],
+      "options": [
+        "It grows to 8, twice as large",
+        "It grows to 16, four times as large",
+        "It stays at 4",
+        "It grows to 6, because 4 + 2 = 6"
+      ],
+      "question": "A learner says doubling one error from 2 to 4 doubles its contribution to the squared error sum, from 4 to 8. What really happens?",
+      "topic": "Common mistake: doubling the error"
+    }
+  ],
+  "samjho": {
+    "formula": {
+      "id": "line",
+      "latex": "y = mx + c",
+      "liveValues": [
+        {
+          "key": "m",
+          "label": "Slope",
+          "parameterKey": "slope",
+          "source": "parameter"
+        },
+        {
+          "key": "c",
+          "label": "Intercept",
+          "parameterKey": "intercept",
+          "source": "parameter"
+        }
+      ],
+      "plain": "y = m * x + c"
+    },
+    "lossFormula": {
+      "id": "mse",
+      "latex": "MSE = \\frac{1}{n} \\sum (y - \\hat{y})^2",
+      "liveValues": [
+        {
+          "key": "mse",
+          "label": "Mean squared error",
+          "source": "loss"
+        }
+      ],
+      "plain": "MSE = (1 / n) * sum((y - prediction) ^ 2)"
+    },
+    "sentences": [
+      "Linear regression fits one straight line through the points. The slope m sets how steep the line is.",
+      "The intercept c sets where the line crosses the y axis. Here y-hat means the predicted y value from the line.",
+      "Training moves m and c a little at a time.",
+      "Each move aims to lower the mean squared error."
+    ],
+    "title": "Linear regression in one formula"
+  },
+  "tagline": "Fit one straight line through the points.",
+  "title": "Linear Regression",
+  "train": {
+    "defaultLearningRate": 0.01,
+    "learningRateMax": 1,
+    "learningRateMin": 0.001,
+    "lossName": "MSE",
+    "method": "gradient-descent",
+    "updateRules": [
+      {
+        "latex": "m := m - \\alpha \\frac{\\partial MSE}{\\partial m}",
+        "parameter": "m",
+        "plain": "m = m - learningRate * gradientM"
+      },
+      {
+        "latex": "c := c - \\alpha \\frac{\\partial MSE}{\\partial c}",
+        "parameter": "c",
+        "plain": "c = c - learningRate * gradientC"
+      }
+    ]
+  }
 }

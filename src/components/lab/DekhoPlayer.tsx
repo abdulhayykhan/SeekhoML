@@ -407,28 +407,18 @@ export function DekhoPlayer({
             : null}
           {visual.centroids
             ? visual.centroids.map((centroid, index) => (
-                <g
+                <rect
                   key={`centroid-${centroid.x}-${centroid.y}`}
                   data-testid="dekho-centroid"
-                  aria-label={`Centroid ${index + 1} at (${centroid.x}, ${centroid.y})`}
-                >
-                  <line
-                    x1={xToPx(centroid.x) - 9}
-                    y1={yToPx(centroid.y) - 9}
-                    x2={xToPx(centroid.x) + 9}
-                    y2={yToPx(centroid.y) + 9}
-                    stroke="#fbbf24"
-                    strokeWidth={3}
-                  />
-                  <line
-                    x1={xToPx(centroid.x) - 9}
-                    y1={yToPx(centroid.y) + 9}
-                    x2={xToPx(centroid.x) + 9}
-                    y2={yToPx(centroid.y) - 9}
-                    stroke="#fbbf24"
-                    strokeWidth={3}
-                  />
-                </g>
+                  aria-label={`Centroid ${index + 1} at (${centroid.x}, ${centroid.y}), drawn as an amber square`}
+                  x={xToPx(centroid.x) - 9}
+                  y={yToPx(centroid.y) - 9}
+                  width={18}
+                  height={18}
+                  fill="#fbbf24"
+                  stroke="#ffffff"
+                  strokeWidth={2}
+                />
               ))
             : null}
           {visual.testPoint && visual.linkIndices

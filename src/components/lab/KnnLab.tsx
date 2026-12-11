@@ -449,7 +449,8 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
           goal={`Reveal the neighbours one by one and watch the vote. With your current setup at K = ${k}, the test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) is predicted class ${samjho.prediction}. Change K or move the test point in Khelo and this goal follows your setup.`}
           method={content.train.method}
           lossName={content.train.lossName}
-          detail="KNN has no training phase, so there is nothing to train and no learning rate. Step reveals the nearest neighbours in distance order, and the vote tally updates live."
+          methodLine="Prediction uses distance voting, which lets the nearest points vote. There is no training loss here."
+          detail="K-Nearest Neighbours has no training phase and no learning rate. Step reveals the nearest neighbours in distance order. Classification error only scores the stored points. It is not a training loss."
         />
         <ul className="mt-2 flex flex-wrap gap-2 text-sm leading-6 text-muted">
           {content.train.updateRules.map((rule) => (
@@ -547,7 +548,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
           {`Classification error on the ten lab points: ${classificationError.toFixed(4)} at K = ${k}.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
-          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.prediction} at K = ${k}. Its true class is 0.`}
+          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.prediction} at K = ${k}.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Held-out accuracy: ${heldOutAccuracy.toFixed(2)} (${heldOutCorrect} of ${HELD_OUT_DATASET_POINTS.length}) at K = ${k}.`}

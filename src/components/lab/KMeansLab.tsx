@@ -8,7 +8,7 @@
  * state. It follows the Decision Tree lab template, with K-Means
  * maths instead of greedy splitting: Dekho uses the shared
  * DekhoPlayer with the K-Means visual state, centroids as amber
- * crosses, and points coloured by cluster, Khelo uses the shared
+ * squares, and points coloured by cluster, Khelo uses the shared
  * ScatterPlot with cluster colours, amber square centroids, and a
  * draggable amber test point, Samjho uses FormulaPanel with live
  * values plus an assignment table and the WCSS by K, and Train
@@ -598,7 +598,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedPrediction === null
             ? `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: no trained model yet. Its true cluster is 1.`
-            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: cluster ${trainedPrediction} at K = ${k}. Its true cluster is 1.`}
+            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: cluster ${trainedPrediction} at K = ${k}.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`WCSS by K: ${wcssByKText}.`}

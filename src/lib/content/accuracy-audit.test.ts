@@ -73,8 +73,11 @@ describe("Phase 6 accuracy audit", () => {
     expect(-Math.log(0.1)).toBeCloseTo(2.3026, 4);
     const text = JSON.stringify(logisticContent);
     expect(text).toContain("ln(p)");
+    expect(logisticContent.samjho.lossFormula.latex).toContain("\\ln p");
+    expect(logisticContent.samjho.lossFormula.latex).toContain("\\ln (1 - p)");
+    expect(logisticContent.samjho.lossFormula.latex).not.toContain("\\log");
     expect(text).not.toContain("-log(0.5)");
-    expect(text).toContain("At or above it the model predicts class 1");
+    expect(text).toContain("At or above it, the model predicts class 1");
   });
 
   it("says a loss exactly at the target is not below it", () => {

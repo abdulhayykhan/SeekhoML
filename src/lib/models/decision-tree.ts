@@ -29,10 +29,12 @@
  *
  * trainStep grows the tree one split at a time: it finds the
  * impure leaf with the best information gain, within the max
- * depth, and splits that leaf only. The initial state is a single
- * leaf that predicts class 0, so the first step grows the root
- * split and the second step grows the left child split. After
- * that every leaf is pure, so later steps change nothing.
+ * depth, and splits that leaf only. Audit group 5 (B12): the lab
+ * initial state is one leaf holding all points and predicting
+ * their majority class. On the lab points that is class 1, so
+ * the baseline error is 4 of 12, about 0.33, not 8 of 12. The
+ * first step grows the root split and the second step grows the
+ * left child split. After that every leaf is pure.
  */
 
 import type {
@@ -366,6 +368,23 @@ export function createDecisionTreeState(
     step: 0,
     lossHistory: [],
   };
+}
+
+/**
+ * Initial state for a known dataset, audit group 5 (B12): one leaf
+ * holding every point, predicting the majority class, with the
+ * real class counts, entropy, and Gini. Its error is the root
+ * majority baseline. On the lab points, 4 of class 0 and 8 of
+ * class 1, it predicts class 1 and the error is 4/12.
+ */
+export function createDecisionTreeStateForDataset(
+  dataset: Dataset,
+  maxDepth = 2,
+): DecisionTreeState {
+  return createDecisionTreeState({
+    maxDepth,
+    tree: makeLeaf(dataset, 0),
+  });
 }
 
 function requireTargets(dataset: Dataset): void {

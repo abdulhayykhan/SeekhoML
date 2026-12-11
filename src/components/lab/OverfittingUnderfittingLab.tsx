@@ -40,6 +40,7 @@ import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   BEST_DEGREE,
   OVERFITTING_CHALLENGE,
+  OVERFITTING_SAMJHO_SENTENCES,
   OVERFITTING_QUIZ,
   TEST_POINTS,
   TRAIN_POINTS,
@@ -292,11 +293,11 @@ export function OverfittingUnderfittingLab({
     ),
     samjho: (
       <div>
-        <h2 className="text-lg font-semibold sm:text-xl">One error formula, two datasets</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Overfitting and underfitting in one formula</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
-          <li>Underfitting: train and test error both high. The model is too simple.</li>
-          <li>Good fit: test error at its lowest. The model matches the pattern.</li>
-          <li>Overfitting: train error keeps falling while test error rises. The model memorises noise.</li>
+          {OVERFITTING_SAMJHO_SENTENCES.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
         </ul>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
@@ -319,7 +320,7 @@ export function OverfittingUnderfittingLab({
           />
         </div>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`At degree ${fit.degree} (${fit.zone}) the fit has ${fit.degree + 1} coefficients. Degree 2 is the good fit here: test MSE 0.0179, against 3.5648 at degree 1 and 1.1021 at degree 7.`}
+          {`At degree ${fit.degree} (${fit.zone}) the fit has ${fit.degree + 1} coefficients. Degree 2 is the good fit here. Its test MSE is 0.0179. Degree 1 gives 3.5648, and degree 7 gives 1.1021.`}
         </p>
       </div>
     ),

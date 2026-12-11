@@ -68,7 +68,7 @@ import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   LAB_DATASET,
   buildTree,
-  createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
 } from "@/lib/models/decision-tree";
 import type { Dataset, ModelId } from "@/lib/models/types";
@@ -118,7 +118,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
   const [newPointClassIs1, setNewPointClassIs1] = useState(false);
 
   const [trainState, setTrainState] = useState(() =>
-    createDecisionTreeState({ maxDepth: 2 }),
+    createDecisionTreeStateForDataset(LAB_DATASET, 2),
   );
   // A ref mirror of the training state, kept current on every step and
   // reset. Play calls trainOneStep from a timer, so the step must read
@@ -209,9 +209,16 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
   function resetTraining(
     nextMaxDepth: number,
     nextTestPoint: ScatterPoint = testPoint,
+    nextPoints: DecisionTreeLabPoint[] = points,
   ) {
     setPlaying(false);
-    const initial = createDecisionTreeState({ maxDepth: nextMaxDepth });
+    const initial = createDecisionTreeStateForDataset(
+      nextPoints.map((point) => ({
+        x: [point.x, point.y],
+        y: point.class,
+      })),
+      nextMaxDepth,
+    );
     trainStateRef.current = initial;
     setTrainState(initial);
     setRestoredSnapshot(null);
@@ -219,31 +226,31 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
   }
 
   function movePoint(index: number, point: ScatterPoint) {
-    setPoints((previous) =>
-      previous.map((item, i) =>
-        i === index
-          ? { ...item, x: round2(point.x), y: round2(point.y) }
-          : item,
-      ),
+    const next = points.map((item, i) =>
+      i === index
+        ? { ...item, x: round2(point.x), y: round2(point.y) }
+        : item,
     );
-    resetTraining(maxDepth);
+    setPoints(next);
+    resetTraining(maxDepth, testPoint, next);
   }
 
   function addPoint(point: ScatterPoint) {
-    setPoints((previous) => [
-      ...previous,
+    const next = [
+      ...points,
       {
         x: round2(point.x),
         y: round2(point.y),
         class: newPointClassIs1 ? 1 : 0,
       },
-    ]);
-    resetTraining(maxDepth);
+    ];
+    setPoints(next);
+    resetTraining(maxDepth, testPoint, next);
   }
 
   function resetPoints() {
     setPoints(INITIAL_POINTS);
-    resetTraining(maxDepth);
+    resetTraining(maxDepth, testPoint, INITIAL_POINTS);
   }
 
   function resetAll() {
@@ -253,7 +260,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     setMaxDepth(2);
     setTestPoint(INITIAL_TEST_POINT);
     setNewPointClassIs1(false);
-    resetTraining(2, INITIAL_TEST_POINT);
+    resetTraining(2, INITIAL_TEST_POINT, INITIAL_POINTS);
   }
 
   // Audit B2 and B7: goal text follows the current depth, points,
@@ -264,7 +271,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     setPoints(INITIAL_POINTS);
     setMaxDepth(2);
     setTestPoint(INITIAL_TEST_POINT);
-    resetTraining(2, INITIAL_TEST_POINT);
+    resetTraining(2, INITIAL_TEST_POINT, INITIAL_POINTS);
   }
 
   function moveTestPoint(point: ScatterPoint) {
@@ -309,20 +316,20 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     saveSnapshot(state, maxDepth, testPoint);
   }
 
+  // Error of the untrained stump, from the shared model module, so
+  // the first history row change is exact instead of n/a.
+  const initialError = decisionTree.loss(
+    createDecisionTreeStateForDataset(dataset, maxDepth),
+    dataset,
+  );
+
   const trainStatus =
     trainState.step === 0
-      ? `Step 0 of ${trainSteps.totalSplits}. Press Step or Play to grow the first split.`
+      ? `Step 0 of ${trainSteps.totalSplits}. One majority leaf holds all ${points.length} points, error ${initialError.toFixed(2)}. Press Step or Play to grow the first split.`
       : `Step ${trainState.step} of ${trainSteps.totalSplits}, classification error ${trainedLoss?.toFixed(4)}. ` +
         `The tree has ${trainSteps.steps.slice(0, trainState.step).length} splits so far.`;
   const treeComplete = trainState.step >= trainSteps.totalSplits;
   const shownTrainSteps = trainSteps.steps.slice(0, trainState.step);
-  // Error of the untrained stump, from the shared model module, so
-  // the first history row change is exact instead of n/a.
-  const initialError = decisionTree.loss(
-    createDecisionTreeState({ maxDepth }),
-    dataset,
-  );
-
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <DekhoPlayer
@@ -563,12 +570,12 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           ))}
         </div>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          Depth 0 here is one majority leaf, predicting class 1, so its
-          error is 0.33. That is not the untrained starting leaf in Train
-          Karo, which predicts class 0 and starts at error 0.67. A stump
-          is a tree with one split. At depth 1 its error is 0.17, and a
-          max depth of 3 adds no split, because the depth 2 tree already
-          has pure leaves.
+          Depth 0 is one majority leaf holding all 12 points. It
+          predicts class 1, the majority, so 4 points are wrong and
+          its error is 4/12, about 0.33. Train Karo starts from this
+          same leaf. A stump is a tree with one split. At depth 1
+          its error is 0.17, and a max depth of 3 adds no split,
+          because the depth 2 tree already has pure leaves.
         </p>
       </div>
     ),
@@ -687,7 +694,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectivePrediction === null
             ? `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: no trained tree yet. Its true class is 1.`
-            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${effectivePrediction} at depth ${maxDepth}. Its true class is 1.`}
+            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${effectivePrediction} at depth ${maxDepth}.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectiveAccuracy === null

@@ -14,7 +14,7 @@ Copy, edit in your own voice, and post only when you decide to.
 ## Facts that are safe to state
 
 - 5 model labs: Linear Regression, Logistic Regression, Decision
-  Tree, KNN, and K-Means.
+  Tree, K-Nearest Neighbours (KNN), and K-Means.
 - 4 foundations mini-labs: train and test split, overfitting and
   underfitting, bias and variance, and how to read a loss curve.
 - Every lab follows five steps: Dekho, Khelo, Samjho, Train Karo,
@@ -45,10 +45,10 @@ Code: https://github.com/abdulhayykhan/SeekhoML
 
 A visually interactive platform for learning core ML models.
 Every model is one lab with the same five steps: Dekho, Khelo,
-Samjho, Train Karo, Test Karo. Learners drag points, move
-sliders, watch formulas update live, train step by step with a
-live loss curve, and finish with exam style questions and
-interactive challenges.
+Samjho, Train Karo, Test Karo. In model labs learners drag points and move sliders.
+Foundations mini-labs use sliders and choices. Formulas update
+live, training or voting runs step by step, and exam-style
+questions and interactive challenges finish each lab.
 
 Built 5 model labs and 4 foundations mini-labs, 56 quiz
 questions with per-option feedback, and 19 auto-checked
@@ -68,13 +68,13 @@ doing, not by reading first.
 Every model is a lab with five steps:
 
 Dekho, watch the model work on real points.
-Khelo, drag points and move sliders yourself.
+Khelo, move sliders, and drag points in model labs.
 Samjho, read the formula as it updates live.
-Train Karo, train step by step and watch the loss fall.
+Train Karo, step through training or voting.
 Test Karo, answer questions and finish challenges.
 
 Inside: Linear Regression, Logistic Regression, Decision Tree,
-KNN, and K-Means, plus 4 foundations mini-labs, 56 quiz
+K-Nearest Neighbours (KNN), and K-Means, plus 4 foundations mini-labs, 56 quiz
 questions with feedback on every option, and 19 interactive
 challenges.
 

@@ -13,7 +13,7 @@ Share pack: [docs/share-pack.md](docs/share-pack.md)
 SeekhoML is a visually interactive learning platform for core ML models.
 Every model is taught through the same five steps: **Dekho, Khelo, Samjho, Train
 Karo, Test Karo**, with animated diagrams, sliders and drag-and-drop, live
-formulas, step-by-step training with a live loss curve, and exam-style tests
+formulas, step-by-step training or voting, live score charts where a loss exists, and exam-style tests
 with interactive challenges.
 
 
@@ -116,7 +116,7 @@ with interactive challenges.
   x1 <= 3 with information gain 0.4591, ahead of x2 <= 3 with
   0.2516, and the left child split is x2 <= 3, which makes both
   leaves pure. The tree grows one split per step: the error falls
-  from 0.6667 to 0.1667 after the first split and to 0.00 after
+  from 0.3333 (4/12, the majority leaf baseline) to 0.1667 after the first split and to 0.00 after
   the second, and a third step changes nothing. The test point
   (1.5, 4.5) is class 1: it is predicted class 0 at depth 1 and
   class 1 at depth 2. The lab is built from that spec: the Dekho
@@ -809,6 +809,36 @@ with interactive challenges.
   quality gate is checked after the push, as for every push to
   `main`.
 
+- **Audit fix pass, group 5 (part 1, content): done.** Foundations
+  exact-value challenges and model prediction challenges no longer
+  reveal the exact answer in title, description, target label, or
+  hint before a pass or give-up. The exact value is in
+  `solutionTargetLabel` and the proved solution, shown only after
+  passing or giving up. Checkers, targets, and boundaries are
+  unchanged, and setup values the learner must reproduce stay
+  stated. Decision Tree Samjho defines Gini and p, Logistic log
+  loss uses ln in both terms, and notation where clauses define
+  entropy p, K-Means argmin and mu k, Linear y-hat, and Bias and
+  Variance expectation and sigma squared. Samjho sentences stay at
+  most 20 words in model labs and foundations mini-labs, proved in
+  `src/lib/content/samjho-language.test.ts`. Home, About, and the
+  share pack qualify universal step claims: foundations have no
+  drag, K-Nearest Neighbours has no training loss and its Train
+  panel says prediction uses distance voting, and Train and Test
+  Split scores accuracy. The logistic decision boundary follows
+  the threshold, with the p = 0.5 boundary also shown. The Linear
+  outlier caption is conditional on the current line. The Decision
+  Tree Train initial leaf holds all 12 points and predicts the
+  majority class 1, so the baseline error is 4/12, about 0.33, and
+  history is consistent with that. Loss Curve epoch 0 says not
+  enough points yet. Centroids are amber squares in Dekho, Khelo,
+  and Train, matching the glossary. Naming choice: exam-style is
+  hyphenated, K-Nearest Neighbours is the full name with KNN as
+  the short label after first mention, and every Samjho heading
+  is "<topic> in one formula". 1033 tests in 97 files passing
+  with typecheck, lint, and build. The SonarCloud quality gate is
+  checked after the push, as for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -817,9 +847,9 @@ accent colour:
 | Step | What the learner does | Accent |
 | ---- | --------------------- | ------ |
 | Dekho | Watch the model work on real points before touching anything | teal `#2dd4bf` |
-| Khelo | Move sliders and drag points to see how the model reacts | indigo `#818cf8` |
+| Khelo | Move sliders, and drag points in model labs | indigo `#818cf8` |
 | Samjho | Read the formula as it updates live with the model | violet `#a78bfa` |
-| Train Karo | Train step by step and watch the loss fall | amber `#fbbf24` |
+| Train Karo | Step through training or voting and watch the score | amber `#fbbf24` |
 | Test Karo | Answer exam-style questions and finish interactive challenges | green `#4ade80` |
 
 Navigation is free backwards and to any step already visited or already
@@ -1332,7 +1362,7 @@ Regression template with K-Means maths:
   the centroids move to the cluster means (1.5, 2) and (5.5, 6)
   and the WCSS falls from 26 to 11, then a second step changes
   nothing and the WCSS stays 11. The player draws the centroids
-  as amber crosses, the points coloured by cluster, and the test
+  as amber squares, the points coloured by cluster, and the test
   point (5.5, 6.5) as an amber diamond once the model has
   converged.
 - **Khelo:** 4 controls: K slider, test point x and y sliders,

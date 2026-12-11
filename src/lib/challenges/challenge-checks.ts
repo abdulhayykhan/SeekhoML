@@ -296,10 +296,10 @@ function checkPrediction(
     passed: false,
     message:
       challenge.id === "classify-test-point-at-depth-2"
-        ? `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Train another step at max depth 2.`
+        ? `Not yet. The test point is predicted class ${prediction}, which is not its true class. Train another step at max depth 2.`
         : challenge.id === "assign-test-point-to-cluster-1"
-          ? `Not yet. The test point is assigned to cluster ${prediction}, but its true cluster is ${challenge.target}. Train one step at K = 2.`
-          : `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
+          ? `Not yet. The test point is assigned to cluster ${prediction}, which is not its true cluster. Train one step at K = 2.`
+          : `Not yet. The test point is predicted class ${prediction}, which is not its true class. Try another K.`,
   };
 }
 
@@ -368,68 +368,68 @@ export function challengeSolution(challenge: Challenge): string {
   switch (challenge.check) {
     case "checkLossBelowTarget":
       if (challenge.id === "reach-wcss-below-12-in-1-step") {
-        return `To reach ${challenge.targetLabel}, reset training, set K = 2, and train exactly one step in the Train step. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11, and a second step breaks the 1 step limit.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, reset training, set K = 2, and train exactly one step in the Train step. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11, and a second step breaks the 1 step limit.`;
       }
       if (challenge.id === "reach-mse-below-0-03") {
-        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.05 in the Train step. The MSE first falls below ${challenge.target} at step 31, inside the 100 step limit, while the default rate of 0.01 only reaches about 0.0377 in 100 steps.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train with a learning rate of 0.05 in the Train step. The MSE first falls below ${challenge.target} at step 31, inside the 100 step limit, while the default rate of 0.01 only reaches about 0.0377 in 100 steps.`;
       }
       if (challenge.id === "reach-log-loss-below-0-15") {
-        return `To reach ${challenge.targetLabel}, train with a learning rate of 1 in the Train step. The log loss first falls below ${challenge.target} at step 64, inside the 100 step limit, while the default rate of 0.5 only reaches about 0.1684 in 100 steps.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train with a learning rate of 1 in the Train step. The log loss first falls below ${challenge.target} at step 64, inside the 100 step limit, while the default rate of 0.5 only reaches about 0.1684 in 100 steps.`;
       }
       if (challenge.id === "reach-mse-below-0-05") {
-        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.01 in the Train step. The MSE first falls below ${challenge.target} at step 52, inside the 100 step limit, on the way to the least squares floor of 0.02184.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train with a learning rate of 0.01 in the Train step. The MSE first falls below ${challenge.target} at step 52, inside the 100 step limit, on the way to the least squares floor of 0.02184.`;
       }
       if (challenge.id === "reach-log-loss-below-0-20") {
-        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.5 in the Train step. The log loss first falls below ${challenge.target} at step 69, inside the 100 step limit, and keeps falling after that because the eight points are perfectly separable.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train with a learning rate of 0.5 in the Train step. The log loss first falls below ${challenge.target} at step 69, inside the 100 step limit, and keeps falling after that because the eight points are perfectly separable.`;
       }
       if (challenge.id === "reach-wcss-below-12") {
-        return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step until the WCSS in the Test step falls below ${challenge.target}. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train one step at K = 2 in the Train step until the WCSS in the Test step falls below ${challenge.target}. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11.`;
       }
-      return `To reach ${challenge.targetLabel}, train in small steps with a learning rate near 0.01 and watch the loss fall below ${challenge.target}. A smaller learning rate falls more slowly but is less likely to overshoot.`;
+      return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train in small steps with a learning rate near 0.01 and watch the loss fall below ${challenge.target}. A smaller learning rate falls more slowly but is less likely to overshoot.`;
     case "checkFitHiddenDataset":
       if (challenge.targetLabel.startsWith("Log loss")) {
-        return `To reach ${challenge.targetLabel}, set the weight slider to 2 and the bias slider to -3 in the Khelo step. That boundary has hidden log loss 0.1809, below ${challenge.target}, while the visible fit w = 1, b = -3.5 has hidden log loss 0.696 and fails, because training does not change the hidden loss.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the weight slider to 2 and the bias slider to -3 in the Khelo step. That boundary has hidden log loss 0.1809, below ${challenge.target}, while the visible fit w = 1, b = -3.5 has hidden log loss 0.696 and fails, because training does not change the hidden loss.`;
       }
-      return `To reach ${challenge.targetLabel}, set the slope slider to 1 and the intercept slider to 1 in the Khelo step. That line has hidden MSE 0, below ${challenge.target}, while the visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, because training does not change the hidden loss.`;
+      return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the slope slider to 1 and the intercept slider to 1 in the Khelo step. That line has hidden MSE 0, below ${challenge.target}, while the visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, because training does not change the hidden loss.`;
     case "checkAccuracyAboveTarget":
       if (challenge.id === "reach-tree-held-out-accuracy-1-0") {
-        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0, so every held-out point is right.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0, so every held-out point is right.`;
       }
       if (challenge.id === "reach-held-out-accuracy-1-0") {
-        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 1 the accuracy is 0.875, and at K = 3 every held-out point is right.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 1 the accuracy is 0.875, and at K = 3 every held-out point is right.`;
       }
       if (challenge.id === "reach-tree-accuracy-above-0-90") {
-        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0.`;
       }
       if (challenge.id === "reach-accuracy-above-0-90") {
-        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 3 the accuracy is 1.0, while at K = 1 one held-out point is wrong and the accuracy is only 0.875.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 3 the accuracy is 1.0, while at K = 1 one held-out point is wrong and the accuracy is only 0.875.`;
       }
-      return `To reach ${challenge.targetLabel}, try another K in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. K = 1 is noisy and K = 3 votes with more neighbours.`;
+      return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, try another K in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. K = 1 is noisy and K = 3 votes with more neighbours.`;
     case "checkPredictionCorrect":
       if (challenge.id === "classify-test-point-at-depth-2") {
-        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step with the test point at (1.5, 4.5). At depth 1 the stump predicts class 0, and at depth 2 the tree predicts class 1.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train two steps at max depth 2 in the Train step with the test point at (1.5, 4.5). At depth 1 the stump predicts class 0, and at depth 2 the tree predicts class 1.`;
       }
       if (challenge.id === "assign-test-point-to-cluster-1") {
-        return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step with the test point at (5.5, 6.5). At K = 1 the single centroid takes every point, so the test point is assigned to cluster 0.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, train one step at K = 2 in the Train step with the test point at (5.5, 6.5). At K = 1 the single centroid takes every point, so the test point is assigned to cluster 0.`;
       }
       if (challenge.id === "classify-test-point-at-k3") {
-        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step with the test point at (3, 2.5). The three nearest neighbours vote 2 to 1 for class 0, while at K = 1 the nearest neighbour (3, 3) alone decides and predicts class 1.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set K = 3 in the Khelo step with the test point at (3, 2.5). The three nearest neighbours vote 2 to 1 for class 0, while at K = 1 the nearest neighbour (3, 3) alone decides and predicts class 1.`;
       }
-      return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
+      return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     case "checkValueEqualsTarget":
       if (challenge.id === "choose-flexibility-with-lowest-total-error") {
-        return `To reach ${challenge.targetLabel}, set the Flexibility slider in the Khelo step to 3. Flexibility 1 has high bias with total 7.05 and flexibility 5 has high variance with total 8.25, while flexibility 3 is balanced with the lowest total, 6.3333.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the Flexibility slider in the Khelo step to 3. Flexibility 1 has high bias with total 7.05 and flexibility 5 has high variance with total 8.25, while flexibility 3 is balanced with the lowest total, 6.3333.`;
       }
       if (challenge.id === "choose-epoch-with-lowest-validation-loss") {
-        return `To reach ${challenge.targetLabel}, choose the Train falling, validation rising curve in the Khelo step and set the Epoch slider to 5. Validation loss falls to 0.5000 at epoch 5, its lowest value, then rises back to 2.0000 at epoch 10 while train loss keeps falling.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, choose the Train falling, validation rising curve in the Khelo step and set the Epoch slider to 5. Validation loss falls to 0.5000 at epoch 5, its lowest value, then rises back to 2.0000 at epoch 10 while train loss keeps falling.`;
       }
       if (challenge.id === "choose-degree-with-lowest-test-error") {
-        return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
       }
       if (challenge.id === "set-test-share-to-20-percent") {
-        return `To reach ${challenge.targetLabel}, set the Test share slider in the Khelo step to 20. That gives 16 train points and 4 test points out of 20, an 80/20 split, while 30 percent gives 6 test points and does not pass the exact target.`;
+        return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the Test share slider in the Khelo step to 20. That gives 16 train points and 4 test points out of 20, an 80/20 split, while 30 percent gives 6 test points and does not pass the exact target.`;
       }
-      return `To reach ${challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
+      return `To reach ${challenge.solutionTargetLabel ?? challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
     default:
       return "This challenge opens with a later model, so there is no solution to show yet.";
   }

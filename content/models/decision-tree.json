@@ -1,334 +1,335 @@
 {
-    "challenges": [
-        {
-            "check": "checkPredictionCorrect",
-            "description": "Train the tree to depth 2 and predict the test point (1.5, 4.5) correctly. Checked values: max depth must be exactly 2, the test point must be exactly (1.5, 4.5), and its predicted class from the trained tree.",
-            "hint": "Train two steps at max depth 2, then check the prediction of the test point (1.5, 4.5).",
-            "id": "classify-test-point-at-depth-2",
-            "maxSteps": 5,
-            "target": 1,
-            "targetLabel": "Test point predicted class 1",
-            "title": "Classify the test point at depth 2"
-        },
-        {
-            "check": "checkAccuracyAboveTarget",
-            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 0.90. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
-            "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.",
-            "id": "reach-tree-accuracy-above-0-90",
-            "maxSteps": 10,
-            "target": 0.9,
-            "targetLabel": "Held-out accuracy at least 0.90",
-            "title": "Reach accuracy of at least 0.90 on the held-out set"
-        },
-        {
-            "check": "checkAccuracyAboveTarget",
-            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 1.0, so every held-out point is right. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
-            "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.",
-            "id": "reach-tree-held-out-accuracy-1-0",
-            "maxSteps": 10,
-            "target": 1,
-            "targetLabel": "Held-out accuracy at least 1.0",
-            "title": "Reach perfect held-out accuracy"
-        }
-    ],
-    "dekho": {
-        "stages": [
-            {
-                "description": "Twelve points appear, four of class 0 low on the left at low x2 and eight of class 1, two on the left at high x2 and six on the right.",
-                "durationSeconds": 8,
-                "id": "points",
-                "title": "The points"
-            },
-            {
-                "description": "A split at x1 <= 3 separates six points on the left, four of class 0 and two of class 1, from six class 1 points on the right, and the classification error falls from 0.67 to 0.17.",
-                "durationSeconds": 10,
-                "id": "first-split",
-                "title": "First split"
-            },
-            {
-                "description": "A split at x2 <= 3 on the left side separates the four class 0 points from the two class 1 points, both leaves are pure, and the classification error falls to 0.00.",
-                "durationSeconds": 12,
-                "id": "second-split",
-                "title": "Second split"
-            },
-            {
-                "description": "A stump at depth 1 has error 0.17, the depth 2 tree has error 0.00, and a deeper tree adds no split because every leaf is pure, so pruning the extra depth changes nothing.",
-                "durationSeconds": 10,
-                "id": "depth-pruning",
-                "title": "Depth and pruning"
-            }
-        ],
-        "title": "Watch the tree grow, one split at a time"
+  "challenges": [
+    {
+      "check": "checkPredictionCorrect",
+      "description": "Train the tree to depth 2 and predict the test point (1.5, 4.5) correctly. Checked values: max depth must be exactly 2, the test point must be exactly (1.5, 4.5), and its predicted class from the trained tree must match its true class.",
+      "hint": "Train two steps at max depth 2, then check the prediction of the test point (1.5, 4.5).",
+      "id": "classify-test-point-at-depth-2",
+      "maxSteps": 5,
+      "target": 1,
+      "targetLabel": "the true class of the test point",
+      "title": "Classify the test point at depth 2",
+      "solutionTargetLabel": "Test point predicted class 1"
     },
-    "id": "decision-tree",
-    "khelo": {
-        "controls": [
-            {
-                "defaultValue": 0,
-                "id": "feature",
-                "label": "Feature",
-                "max": 1,
-                "min": 0,
-                "step": 1,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 3,
-                "id": "threshold",
-                "label": "Threshold",
-                "max": 4.5,
-                "min": 1.5,
-                "step": 0.5,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 2,
-                "id": "max-depth",
-                "label": "Max depth",
-                "max": 3,
-                "min": 1,
-                "step": 1,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 1.5,
-                "id": "test-x",
-                "label": "Test point x",
-                "max": 6,
-                "min": 0,
-                "step": 0.5,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 4.5,
-                "id": "test-y",
-                "label": "Test point y",
-                "max": 6,
-                "min": 0,
-                "step": 0.5,
-                "type": "slider"
-            },
-            {
-                "defaultValue": false,
-                "id": "new-point-class",
-                "label": "New point class is 1",
-                "type": "toggle"
-            },
-            {
-                "id": "add-point",
-                "label": "Add a point by dragging",
-                "type": "drag"
-            }
-        ],
-        "title": "Pick a split and watch the tree grow"
+    {
+      "check": "checkAccuracyAboveTarget",
+      "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 0.90. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
+      "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.",
+      "id": "reach-tree-accuracy-above-0-90",
+      "maxSteps": 10,
+      "target": 0.9,
+      "targetLabel": "Held-out accuracy at least 0.90",
+      "title": "Reach accuracy of at least 0.90 on the held-out set"
     },
-    "quiz": [
-        {
-            "correctOptionIndex": 0,
-            "explanation": "A decision tree follows yes or no splits from the root to a leaf, then predicts the majority class of that leaf.",
-            "id": "definition",
-            "optionFeedback": [
-                "Right: a new point answers the yes or no split at each node, travels from the root to a leaf, and takes that leaf class.",
-                "One straight line predicting a number is linear regression. A tree predicts a class by following splits to a leaf.",
-                "The majority class of the K nearest neighbours is KNN voting. A tree never measures neighbour distance; it tests features at each node.",
-                "Clusters around centroids belong to K-Means. A decision tree groups points by split questions, not by distance to a centre."
-            ],
-            "options": [
-                "It follows yes or no splits from the root to a leaf, then predicts the leaf class",
-                "One straight line that predicts a number",
-                "The majority class of its K nearest neighbours",
-                "A set of clusters around centroids"
-            ],
-            "question": "What does a decision tree use to predict a new point?",
-            "topic": "What a decision tree does"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "Entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.3900 + 0.5283 = 0.9183, which rounds to 0.92.",
-            "id": "entropy",
-            "optionFeedback": [
-                "Right: with proportions 2/3 and 1/3, entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.92.",
-                "1.0 is the maximum entropy, reached only at a 50/50 split. This node is 4 to 2, so entropy is lower, at 0.92.",
-                "0.44 is this node Gini impurity, 1 - (2/3) squared - (1/3) squared. Entropy uses logarithms and gives 0.92.",
-                "0.50 averages the proportions instead of weighing their surprise. The entropy formula gives 0.3900 + 0.5283 = 0.92."
-            ],
-            "options": [
-                "0.92",
-                "1.0",
-                "0.44",
-                "0.50"
-            ],
-            "question": "What is the entropy of a node with 4 points of class 0 and 2 of class 1?",
-            "topic": "Entropy"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "x1 <= 3 has information gain 0.4591, ahead of x2 <= 3 with 0.2516.",
-            "id": "best-split",
-            "optionFeedback": [
-                "Right: x1 <= 3 gains 0.46, the largest drop in entropy of any split here, so the tree picks it at the root.",
-                "x2 <= 3 is the runner-up at 0.25, well behind 0.46. The tree compares gains and takes the largest, x1 <= 3.",
-                "x1 <= 1.5 tests the right feature but at a weaker threshold, gaining only 0.12. Moving the threshold to 3 raises the gain to 0.46.",
-                "x2 <= 4.5 gains just 0.11, the weakest split listed. The best root split is x1 <= 3 with gain 0.46."
-            ],
-            "options": [
-                "x1 <= 3, information gain 0.46",
-                "x2 <= 3, information gain 0.25",
-                "x1 <= 1.5, information gain 0.12",
-                "x2 <= 4.5, information gain 0.11"
-            ],
-            "question": "Which split has the highest information gain at the root?",
-            "topic": "Best first split"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "Gini is 1 - (1/3) ^ 2 - (2/3) ^ 2 = 1 - 0.1111 - 0.4444 = 0.4444, which rounds to 0.44.",
-            "id": "gini",
-            "optionFeedback": [
-                "Right: proportions are 1/3 and 2/3, so Gini is 1 - (1/3) squared - (2/3) squared = 0.44.",
-                "0.92 is the entropy of this root, which uses logarithms. Gini squares the proportions instead and gives 0.44.",
-                "0.50 is the highest Gini a two-class node can reach, at a 50/50 split. This root is 4 to 8, so Gini is 0.44.",
-                "1.0 is impossible for two-class Gini, which tops out at 0.50. With proportions 1/3 and 2/3 the value is 0.44."
-            ],
-            "options": [
-                "0.44",
-                "0.92",
-                "0.50",
-                "1.0"
-            ],
-            "question": "What is the Gini impurity of the root, with 4 points of class 0 and 8 of class 1?",
-            "topic": "Gini"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "The stump predicts class 0 on the left, so the two class 1 points at (1, 4) and (2, 5) are wrong, and the error is 2 / 12 = 0.1667, which rounds to 0.17.",
-            "id": "depth",
-            "optionFeedback": [
-                "Right: the stump misses the two class 1 points on the left, so its error is 2 / 12 = 0.17.",
-                "0 is what a deeper tree reaches once it can split the left side again. A depth 1 stump cannot, so it misses 2 of 12 points.",
-                "0.33 counts 4 wrong points, double the real number. Only (1, 4) and (2, 5) are missed, giving 2 / 12 = 0.17.",
-                "0.50 is guessing-level error. The stump already separates most points and misses only 2 of 12, an error of 0.17."
-            ],
-            "options": [
-                "0.17",
-                "0",
-                "0.33",
-                "0.50"
-            ],
-            "question": "A stump at depth 1 has what classification error on the twelve lab points?",
-            "topic": "Depth"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "The depth 2 tree gets all 8 held-out points right, so the accuracy is 8 / 8 = 1.0.",
-            "id": "held-out-accuracy",
-            "optionFeedback": [
-                "Right: the depth 2 tree gets all 8 held-out points right, so its accuracy is 8 / 8 = 1.0.",
-                "0.75 is the depth 1 stump score, 6 of 8. The second level of splits fixes both misses and reaches 1.0.",
-                "0.875 means 7 of 8 right, one mistake. The depth 2 tree makes none on held-out data, so accuracy is 1.0.",
-                "0.25 is the stump error rate, 2 of 8, mistaken for accuracy. The depth 2 tree accuracy is 8 / 8 = 1.0."
-            ],
-            "options": [
-                "1.0",
-                "0.75",
-                "0.875",
-                "0.25"
-            ],
-            "question": "What is the held-out accuracy of the depth 2 tree?",
-            "topic": "Held-out accuracy"
-        },
-        {
-            "correctOptionIndex": 2,
-            "explanation": "The left node entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.9183. Both children are pure, so their entropy is 0, and the information gain is 0.9183 - 0 = 0.92.",
-            "id": "numerical-information-gain",
-            "optionFeedback": [
-                "0 reads the pure children backwards: pure children are the best outcome, not no gain. Gain is parent entropy minus child entropy, 0.92 - 0.",
-                "0.46 is the root split gain from earlier in the lab, not this split. Here the parent entropy 0.92 drops to 0, so the gain is 0.92.",
-                "Right: the parent entropy is 0.9183 and both pure children have entropy 0, so the gain is 0.9183 - 0 = 0.92.",
-                "1.84 doubles the parent entropy, as if each child removed it separately. Gain counts the drop once: 0.92 - 0 = 0.92."
-            ],
-            "options": [
-                "0",
-                "0.46",
-                "0.92",
-                "1.84"
-            ],
-            "question": "The left node after the root split holds 4 points of class 0 and 2 of class 1. The next split makes both children pure. What is the information gain of that split?",
-            "topic": "Numerical: information gain of the second split"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "The root tests the first feature, x1. For the point (4, 1), x1 is 4, which is above 3, so the point goes right to the class 1 leaf. The value of x2 is only tested lower down, on the left side.",
-            "id": "common-mistake-wrong-feature",
-            "optionFeedback": [
-                "That tests x2 at the root, which is the mistake in the question. The root tests x1, and 4 is above 3, so the point goes right.",
-                "Right: the root split is x1 <= 3, the point has x1 = 4, so it fails the test and goes right to the class 1 leaf.",
-                "The tree does not know the point class in advance; that is what it is predicting. It routes by x1 = 4, which sends the point right.",
-                "The point is not on the split: x1 = 4, not 3. It clearly fails x1 <= 3 and goes right."
-            ],
-            "options": [
-                "Left, because 1 is below 3",
-                "Right, because the root tests x1 and 4 is above 3",
-                "Left, because the point is class 0",
-                "Nowhere, because the point is on the split"
-            ],
-            "question": "The root split is x1 <= 3. A learner sends the point (4, 1) to the left because its second value, 1, is below 3. Where does the tree really send it?",
-            "topic": "Common mistake: testing the wrong feature"
-        }
-    ],
-    "samjho": {
-        "formula": {
-            "id": "entropy",
-            "latex": "H = -\\sum p \\log_2 p",
-            "liveValues": [
-                {
-                    "key": "depth",
-                    "label": "Depth",
-                    "parameterKey": "maxDepth",
-                    "source": "parameter"
-                }
-            ],
-            "plain": "H = -sum(p * log2(p))"
-        },
-        "lossFormula": {
-            "id": "classification-error",
-            "latex": "Classification\\ error = \\frac{1}{n} \\sum [prediction \\ne y]",
-            "liveValues": [
-                {
-                    "key": "error",
-                    "label": "Classification error",
-                    "source": "loss"
-                }
-            ],
-            "plain": "Classification error = (1 / n) * sum(prediction != y)"
-        },
-        "sentences": [
-            "A decision tree asks yes or no questions about the input values, called features. Each question is one split, and each end point is a leaf.",
-            "Entropy and Gini both score how mixed a node is. A pure node, with only one class, scores 0.",
-            "The best split is the one with the highest information gain, the biggest fall in entropy.",
-            "A deeper tree can fit more, but a leaf that is already pure needs no more splits."
-        ],
-        "title": "Entropy and Gini in one formula"
-    },
-    "tagline": "Split the data with a short series of yes or no questions.",
-    "title": "Decision Tree",
-    "train": {
-        "defaultLearningRate": 1,
-        "learningRateMax": 2,
-        "learningRateMin": 0,
-        "lossName": "Classification error",
-        "method": "greedy-splitting",
-        "updateRules": [
-            {
-                "latex": "tree := \\text{split the leaf with the best information gain}",
-                "parameter": "tree",
-                "plain": "tree = split the leaf with the best information gain, one split per step"
-            },
-            {
-                "latex": "maxDepth := \\text{chosen by the learner}",
-                "parameter": "maxDepth",
-                "plain": "maxDepth = chosen by the learner with the Max depth slider, no update rule"
-            }
-        ]
+    {
+      "check": "checkAccuracyAboveTarget",
+      "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 1.0, so every held-out point is right. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
+      "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.",
+      "id": "reach-tree-held-out-accuracy-1-0",
+      "maxSteps": 10,
+      "target": 1,
+      "targetLabel": "Held-out accuracy at least 1.0",
+      "title": "Reach perfect held-out accuracy"
     }
+  ],
+  "dekho": {
+    "stages": [
+      {
+        "description": "Twelve points appear, four of class 0 low on the left at low x2 and eight of class 1, two on the left at high x2 and six on the right.",
+        "durationSeconds": 8,
+        "id": "points",
+        "title": "The points"
+      },
+      {
+        "description": "A split at x1 <= 3 separates six points on the left, four of class 0 and two of class 1, from six class 1 points on the right, and the classification error falls from 0.33 to 0.17.",
+        "durationSeconds": 10,
+        "id": "first-split",
+        "title": "First split"
+      },
+      {
+        "description": "A split at x2 <= 3 on the left side separates the four class 0 points from the two class 1 points, both leaves are pure, and the classification error falls to 0.00.",
+        "durationSeconds": 12,
+        "id": "second-split",
+        "title": "Second split"
+      },
+      {
+        "description": "A stump at depth 1 has error 0.17, the depth 2 tree has error 0.00, and a deeper tree adds no split because every leaf is pure, so pruning the extra depth changes nothing.",
+        "durationSeconds": 10,
+        "id": "depth-pruning",
+        "title": "Depth and pruning"
+      }
+    ],
+    "title": "Watch the tree grow, one split at a time"
+  },
+  "id": "decision-tree",
+  "khelo": {
+    "controls": [
+      {
+        "defaultValue": 0,
+        "id": "feature",
+        "label": "Feature",
+        "max": 1,
+        "min": 0,
+        "step": 1,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 3,
+        "id": "threshold",
+        "label": "Threshold",
+        "max": 4.5,
+        "min": 1.5,
+        "step": 0.5,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 2,
+        "id": "max-depth",
+        "label": "Max depth",
+        "max": 3,
+        "min": 1,
+        "step": 1,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 1.5,
+        "id": "test-x",
+        "label": "Test point x",
+        "max": 6,
+        "min": 0,
+        "step": 0.5,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 4.5,
+        "id": "test-y",
+        "label": "Test point y",
+        "max": 6,
+        "min": 0,
+        "step": 0.5,
+        "type": "slider"
+      },
+      {
+        "defaultValue": false,
+        "id": "new-point-class",
+        "label": "New point class is 1",
+        "type": "toggle"
+      },
+      {
+        "id": "add-point",
+        "label": "Add a point by dragging",
+        "type": "drag"
+      }
+    ],
+    "title": "Pick a split and watch the tree grow"
+  },
+  "quiz": [
+    {
+      "correctOptionIndex": 0,
+      "explanation": "A decision tree follows yes or no splits from the root to a leaf, then predicts the majority class of that leaf.",
+      "id": "definition",
+      "optionFeedback": [
+        "Right: a new point answers the yes or no split at each node, travels from the root to a leaf, and takes that leaf class.",
+        "One straight line predicting a number is linear regression. A tree predicts a class by following splits to a leaf.",
+        "The majority class of the K nearest neighbours is KNN voting. A tree never measures neighbour distance; it tests features at each node.",
+        "Clusters around centroids belong to K-Means. A decision tree groups points by split questions, not by distance to a centre."
+      ],
+      "options": [
+        "It follows yes or no splits from the root to a leaf, then predicts the leaf class",
+        "One straight line that predicts a number",
+        "The majority class of its K nearest neighbours",
+        "A set of clusters around centroids"
+      ],
+      "question": "What does a decision tree use to predict a new point?",
+      "topic": "What a decision tree does"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "Entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.3900 + 0.5283 = 0.9183, which rounds to 0.92.",
+      "id": "entropy",
+      "optionFeedback": [
+        "Right: with proportions 2/3 and 1/3, entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.92.",
+        "1.0 is the maximum entropy, reached only at a 50/50 split. This node is 4 to 2, so entropy is lower, at 0.92.",
+        "0.44 is this node Gini impurity, 1 - (2/3) squared - (1/3) squared. Entropy uses logarithms and gives 0.92.",
+        "0.50 averages the proportions instead of weighing their surprise. The entropy formula gives 0.3900 + 0.5283 = 0.92."
+      ],
+      "options": [
+        "0.92",
+        "1.0",
+        "0.44",
+        "0.50"
+      ],
+      "question": "What is the entropy of a node with 4 points of class 0 and 2 of class 1?",
+      "topic": "Entropy"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "x1 <= 3 has information gain 0.4591, ahead of x2 <= 3 with 0.2516.",
+      "id": "best-split",
+      "optionFeedback": [
+        "Right: x1 <= 3 gains 0.46, the largest drop in entropy of any split here, so the tree picks it at the root.",
+        "x2 <= 3 is the runner-up at 0.25, well behind 0.46. The tree compares gains and takes the largest, x1 <= 3.",
+        "x1 <= 1.5 tests the right feature but at a weaker threshold, gaining only 0.12. Moving the threshold to 3 raises the gain to 0.46.",
+        "x2 <= 4.5 gains just 0.11, the weakest split listed. The best root split is x1 <= 3 with gain 0.46."
+      ],
+      "options": [
+        "x1 <= 3, information gain 0.46",
+        "x2 <= 3, information gain 0.25",
+        "x1 <= 1.5, information gain 0.12",
+        "x2 <= 4.5, information gain 0.11"
+      ],
+      "question": "Which split has the highest information gain at the root?",
+      "topic": "Best first split"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "Gini is 1 - (1/3) ^ 2 - (2/3) ^ 2 = 1 - 0.1111 - 0.4444 = 0.4444, which rounds to 0.44.",
+      "id": "gini",
+      "optionFeedback": [
+        "Right: proportions are 1/3 and 2/3, so Gini is 1 - (1/3) squared - (2/3) squared = 0.44.",
+        "0.92 is the entropy of this root, which uses logarithms. Gini squares the proportions instead and gives 0.44.",
+        "0.50 is the highest Gini a two-class node can reach, at a 50/50 split. This root is 4 to 8, so Gini is 0.44.",
+        "1.0 is impossible for two-class Gini, which tops out at 0.50. With proportions 1/3 and 2/3 the value is 0.44."
+      ],
+      "options": [
+        "0.44",
+        "0.92",
+        "0.50",
+        "1.0"
+      ],
+      "question": "What is the Gini impurity of the root, with 4 points of class 0 and 8 of class 1?",
+      "topic": "Gini"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "The stump predicts class 0 on the left, so the two class 1 points at (1, 4) and (2, 5) are wrong, and the error is 2 / 12 = 0.1667, which rounds to 0.17.",
+      "id": "depth",
+      "optionFeedback": [
+        "Right: the stump misses the two class 1 points on the left, so its error is 2 / 12 = 0.17.",
+        "0 is what a deeper tree reaches once it can split the left side again. A depth 1 stump cannot, so it misses 2 of 12 points.",
+        "0.33 counts 4 wrong points, double the real number. Only (1, 4) and (2, 5) are missed, giving 2 / 12 = 0.17.",
+        "0.50 is guessing-level error. The stump already separates most points and misses only 2 of 12, an error of 0.17."
+      ],
+      "options": [
+        "0.17",
+        "0",
+        "0.33",
+        "0.50"
+      ],
+      "question": "A stump at depth 1 has what classification error on the twelve lab points?",
+      "topic": "Depth"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "The depth 2 tree gets all 8 held-out points right, so the accuracy is 8 / 8 = 1.0.",
+      "id": "held-out-accuracy",
+      "optionFeedback": [
+        "Right: the depth 2 tree gets all 8 held-out points right, so its accuracy is 8 / 8 = 1.0.",
+        "0.75 is the depth 1 stump score, 6 of 8. The second level of splits fixes both misses and reaches 1.0.",
+        "0.875 means 7 of 8 right, one mistake. The depth 2 tree makes none on held-out data, so accuracy is 1.0.",
+        "0.25 is the stump error rate, 2 of 8, mistaken for accuracy. The depth 2 tree accuracy is 8 / 8 = 1.0."
+      ],
+      "options": [
+        "1.0",
+        "0.75",
+        "0.875",
+        "0.25"
+      ],
+      "question": "What is the held-out accuracy of the depth 2 tree?",
+      "topic": "Held-out accuracy"
+    },
+    {
+      "correctOptionIndex": 2,
+      "explanation": "The left node entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.9183. Both children are pure, so their entropy is 0, and the information gain is 0.9183 - 0 = 0.92.",
+      "id": "numerical-information-gain",
+      "optionFeedback": [
+        "0 reads the pure children backwards: pure children are the best outcome, not no gain. Gain is parent entropy minus child entropy, 0.92 - 0.",
+        "0.46 is the root split gain from earlier in the lab, not this split. Here the parent entropy 0.92 drops to 0, so the gain is 0.92.",
+        "Right: the parent entropy is 0.9183 and both pure children have entropy 0, so the gain is 0.9183 - 0 = 0.92.",
+        "1.84 doubles the parent entropy, as if each child removed it separately. Gain counts the drop once: 0.92 - 0 = 0.92."
+      ],
+      "options": [
+        "0",
+        "0.46",
+        "0.92",
+        "1.84"
+      ],
+      "question": "The left node after the root split holds 4 points of class 0 and 2 of class 1. The next split makes both children pure. What is the information gain of that split?",
+      "topic": "Numerical: information gain of the second split"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "The root tests the first feature, x1. For the point (4, 1), x1 is 4, which is above 3, so the point goes right to the class 1 leaf. The value of x2 is only tested lower down, on the left side.",
+      "id": "common-mistake-wrong-feature",
+      "optionFeedback": [
+        "That tests x2 at the root, which is the mistake in the question. The root tests x1, and 4 is above 3, so the point goes right.",
+        "Right: the root split is x1 <= 3, the point has x1 = 4, so it fails the test and goes right to the class 1 leaf.",
+        "The tree does not know the point class in advance; that is what it is predicting. It routes by x1 = 4, which sends the point right.",
+        "The point is not on the split: x1 = 4, not 3. It clearly fails x1 <= 3 and goes right."
+      ],
+      "options": [
+        "Left, because 1 is below 3",
+        "Right, because the root tests x1 and 4 is above 3",
+        "Left, because the point is class 0",
+        "Nowhere, because the point is on the split"
+      ],
+      "question": "The root split is x1 <= 3. A learner sends the point (4, 1) to the left because its second value, 1, is below 3. Where does the tree really send it?",
+      "topic": "Common mistake: testing the wrong feature"
+    }
+  ],
+  "samjho": {
+    "formula": {
+      "id": "entropy",
+      "latex": "H = -\\sum p \\log_2 p",
+      "liveValues": [
+        {
+          "key": "depth",
+          "label": "Depth",
+          "parameterKey": "maxDepth",
+          "source": "parameter"
+        }
+      ],
+      "plain": "H = -sum(p * log2(p))"
+    },
+    "lossFormula": {
+      "id": "classification-error",
+      "latex": "Classification\\ error = \\frac{1}{n} \\sum [prediction \\ne y]",
+      "liveValues": [
+        {
+          "key": "error",
+          "label": "Classification error",
+          "source": "loss"
+        }
+      ],
+      "plain": "Classification error = (1 / n) * sum(prediction != y)"
+    },
+    "sentences": [
+      "A decision tree asks yes or no questions about features. Features are the input values for each point. Each question is one split, and each end point is a leaf. Entropy and Gini both score how mixed a node is.",
+      "Here p means the share of points in one class. Entropy adds up minus p times log base 2 of p. It does that once for each class. Gini is one minus the sum of squared class shares.",
+      "So Gini uses p squared for each class. A pure node, with only one class, scores 0. The best split has the highest information gain.",
+      "Information gain is the biggest fall in entropy. A deeper tree can fit more of the points. A pure leaf needs no more splits."
+    ],
+    "title": "Decision tree in one formula"
+  },
+  "tagline": "Split the data with a short series of yes or no questions.",
+  "title": "Decision Tree",
+  "train": {
+    "defaultLearningRate": 1,
+    "learningRateMax": 2,
+    "learningRateMin": 0,
+    "lossName": "Classification error",
+    "method": "greedy-splitting",
+    "updateRules": [
+      {
+        "latex": "tree := \\text{split the leaf with the best information gain}",
+        "parameter": "tree",
+        "plain": "tree = split the leaf with the best information gain, one split per step"
+      },
+      {
+        "latex": "maxDepth := \\text{chosen by the learner}",
+        "parameter": "maxDepth",
+        "plain": "maxDepth = chosen by the learner with the Max depth slider, no update rule"
+      }
+    ]
+  }
 }

@@ -51,7 +51,7 @@ export interface DekhoVisualState {
   /** Indices of the training points linked to the test point. */
   linkIndices?: number[];
   /**
-   * Centroids to draw, as amber crosses, for K-Means. Absent for
+   * Centroids to draw, as amber squares, for K-Means. Absent for
    * other models.
    */
   centroids?: DekhoPoint[];

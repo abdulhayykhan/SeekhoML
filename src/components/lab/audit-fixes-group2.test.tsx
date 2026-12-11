@@ -122,7 +122,7 @@ describe("Test completion rule, finding 32", () => {
   it("giving up on a challenge completes Test", async () => {
     render(<TrainTestSplitLab initialStep="test" />);
     const giveUp = await screen.findByRole("button", {
-      name: /Give up on Set the test share to 20 percent/i,
+      name: /Give up on Set the test share for a standard split/i,
     });
     fireEvent.click(giveUp);
     const saved = readProgress();

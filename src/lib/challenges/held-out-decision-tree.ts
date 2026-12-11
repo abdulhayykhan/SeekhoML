@@ -22,7 +22,7 @@
 
 import {
   TEST_POINT,
-  createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
   type DecisionTreeState,
 } from "@/lib/models/decision-tree";
@@ -59,7 +59,7 @@ export function trainTreeForDepth(
   maxDepth: number,
   trainingData: Dataset,
 ): DecisionTreeState {
-  let state = createDecisionTreeState({ maxDepth });
+  let state = createDecisionTreeStateForDataset(trainingData, maxDepth);
   for (let step = 0; step < 10; step += 1) {
     const result = decisionTree.trainStep(state, trainingData);
     state = result.state;

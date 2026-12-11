@@ -95,6 +95,8 @@ export interface TrainGoalProps {
    * so the learner is never trapped by a goal they cannot reach.
    */
   warning?: string;
+  /** Full method sentence override, for labs with no training phase. */
+  methodLine?: string;
   onResetPoints?: () => void;
   /** True when the trained model has reached the goal, group 4. */
   goalMet?: boolean;
@@ -106,6 +108,7 @@ export function TrainGoal({
   lossName,
   detail,
   warning,
+  methodLine,
   onResetPoints,
   goalMet = false,
 }: TrainGoalProps) {
@@ -120,7 +123,7 @@ export function TrainGoal({
       </div>
       <p className="mt-1 text-sm leading-6 text-foreground sm:text-base">{goal}</p>
       <p className="mt-1 text-sm leading-6 text-muted">
-        {`Training uses ${plainMethodName(method)} on ${lossName}.`}
+        {methodLine ?? `Training uses ${plainMethodName(method)} on ${lossName}.`}
         {detail ? ` ${detail}` : ""}
       </p>
       {warning ? (

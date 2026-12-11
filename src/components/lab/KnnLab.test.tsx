@@ -135,12 +135,12 @@ describe("KnnLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "K is how many nearest stored points get to vote on a new point. The majority class wins.",
+        "K is how many nearest stored points get to vote. They vote on the class of a new point. The majority class wins.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "KNN does not train. It stores the points, then votes only when a new point arrives.",
+        "K-Nearest Neighbours does not train parameters. It stores the points, then votes for new points.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
@@ -270,7 +270,7 @@ describe("KnnLab on a phone width, Phase 3", () => {
     const steps: { step: StepId; text: string }[] = [
       { step: "dekho", text: "Watch the nearest points vote" },
       { step: "khelo", text: "Move K and the test point yourself" },
-      { step: "samjho", text: "Distance and the vote in one formula" },
+      { step: "samjho", text: "K-Nearest Neighbours in one formula" },
       { step: "train", text: "Vote, one neighbour at a time" },
       { step: "test", text: "Test what you learned" },
     ];

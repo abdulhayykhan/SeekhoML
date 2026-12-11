@@ -49,8 +49,8 @@ describe("Decision Tree Dekho visual state", () => {
     expect(visual.testPoint).toBeUndefined();
   });
 
-  it("reports error 0.67 before training, 0.17 after one step, and 0 after two", () => {
-    expect(classificationErrorAfterSteps(0)).toBeCloseTo(0.6667, 4);
+  it("reports error 0.33 before training, 0.17 after one step, and 0 after two", () => {
+    expect(classificationErrorAfterSteps(0)).toBeCloseTo(4 / 12, 10);
     expect(classificationErrorAfterSteps(1)).toBeCloseTo(0.1667, 4);
     expect(classificationErrorAfterSteps(2)).toBe(0);
     expect(classificationErrorAfterSteps(3)).toBe(0);

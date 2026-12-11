@@ -132,12 +132,12 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "A decision tree asks yes or no questions about the input values, called features. Each question is one split, and each end point is a leaf.",
+        "A decision tree asks yes or no questions about features. Features are the input values for each point. Each question is one split, and each end point is a leaf. Entropy and Gini both score how mixed a node is.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "A deeper tree can fit more, but a leaf that is already pure needs no more splits.",
+        "Information gain is the biggest fall in entropy. A deeper tree can fit more of the points. A pure leaf needs no more splits.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
@@ -181,7 +181,7 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
     render(<DecisionTreeLab initialStep={"train" as StepId} />);
 
     expect(
-      screen.getByText(/Step 0 of 2. Press Step or Play/),
+      screen.getByText(/Step 0 of 2. One majority leaf holds all 12 points, error 0.33./),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("slider", { name: "Learning rate" }),
@@ -283,7 +283,7 @@ describe("DecisionTreeLab on a phone width, Phase 3", () => {
     const steps: { step: StepId; text: string }[] = [
       { step: "dekho", text: "Watch the tree grow, one split at a time" },
       { step: "khelo", text: "Pick a split and watch the tree grow" },
-      { step: "samjho", text: "Entropy and Gini in one formula" },
+      { step: "samjho", text: "Decision tree in one formula" },
       { step: "train", text: "Grow the tree, one split at a time" },
       { step: "test", text: "Test what you learned" },
     ];

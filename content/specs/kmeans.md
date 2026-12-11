@@ -105,7 +105,7 @@ elbow is K = 2.
 ## Challenges
 
 - `reach-wcss-below-12`: **Reach WCSS below 12**, target 12, max 10 steps, check checkLossBelowTarget. Train one step at K = 2, then check the trained WCSS.
-- `assign-test-point-to-cluster-1`: **Assign the test point to cluster 1**, target 1, max 5 steps, check checkPredictionCorrect. Train one step at K = 2, then check the assignment of the test point (5.5, 6.5).
+- `assign-test-point-to-cluster-1`: **Assign the test point to its true cluster**, target 1, max 5 steps, check checkPredictionCorrect. Train one step at K = 2, then check the assignment of the test point (5.5, 6.5).
 - `reach-wcss-below-12-in-1-step`: **Reach WCSS below 12 in one step**, target 12, max 1 steps, check checkLossBelowTarget. Reset training, set K = 2, and train exactly one step in the Train step. The WCSS falls from 26 to 11 in that first step, and a second step breaks the limit.
 
 The test point (5.5, 6.5) belongs to cluster 1: after one

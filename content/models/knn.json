@@ -1,316 +1,317 @@
 {
-    "challenges": [
-        {
-            "check": "checkPredictionCorrect",
-            "description": "Predict the test point (3, 2.5) correctly at K = 3. Checked values: K must be exactly 3, the test point must be exactly (3, 2.5), and its predicted class.",
-            "hint": "Set K to 3 with the test point at (3, 2.5) and check the prediction.",
-            "id": "classify-test-point-at-k3",
-            "maxSteps": 5,
-            "target": 0,
-            "targetLabel": "Test point predicted class 0",
-            "title": "Classify the test point at K = 3"
-        },
-        {
-            "check": "checkAccuracyAboveTarget",
-            "description": "Choose a K that raises the held-out accuracy to at least 0.90. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
-            "hint": "Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.",
-            "id": "reach-accuracy-above-0-90",
-            "maxSteps": 10,
-            "target": 0.9,
-            "targetLabel": "Held-out accuracy at least 0.90",
-            "title": "Reach accuracy of at least 0.90 on the held-out set"
-        },
-        {
-            "check": "checkAccuracyAboveTarget",
-            "description": "Choose a K that raises the held-out accuracy to at least 1.0, so every held-out point is right. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
-            "hint": "Try K = 3 in the Khelo step. At K = 1 one held-out point is wrong, so the accuracy is only 0.875. Choosing K is not training, so the step count does not gate this challenge.",
-            "id": "reach-held-out-accuracy-1-0",
-            "maxSteps": 10,
-            "target": 1,
-            "targetLabel": "Held-out accuracy at least 1.0",
-            "title": "Reach perfect held-out accuracy"
-        }
-    ],
-    "dekho": {
-        "stages": [
-            {
-                "description": "Two groups of points appear, five of class 0 low on the left, four of class 1 high on the right, and one class 1 point at (3, 3) on its own.",
-                "durationSeconds": 8,
-                "id": "points",
-                "title": "The points"
-            },
-            {
-                "description": "A new point at (3, 2.5) appears with no class yet, between the two groups.",
-                "durationSeconds": 10,
-                "id": "test-point",
-                "title": "A new point with no class yet"
-            },
-            {
-                "description": "A line joins the test point to its nearest neighbour, (3, 3) class 1 at distance 0.50, so K = 1 predicts class 1.",
-                "durationSeconds": 12,
-                "id": "nearest-neighbour",
-                "title": "The nearest neighbour votes"
-            },
-            {
-                "description": "Lines join the test point to its three nearest neighbours, the vote is 2 to 1 for class 0, so K = 3 predicts class 0, and the classification error stays 0.00.",
-                "durationSeconds": 10,
-                "id": "vote-flips",
-                "title": "A larger K flips the vote"
-            }
-        ],
-        "title": "Watch the nearest points vote"
+  "challenges": [
+    {
+      "check": "checkPredictionCorrect",
+      "description": "Predict the test point (3, 2.5) correctly at K = 3. Checked values: K must be exactly 3, the test point must be exactly (3, 2.5), and its predicted class must match its true class.",
+      "hint": "Set K to 3 with the test point at (3, 2.5) and check the prediction.",
+      "id": "classify-test-point-at-k3",
+      "maxSteps": 5,
+      "target": 0,
+      "targetLabel": "the true class of the test point",
+      "title": "Classify the test point at K = 3",
+      "solutionTargetLabel": "Test point predicted class 0"
     },
-    "id": "knn",
-    "khelo": {
-        "controls": [
-            {
-                "defaultValue": 3,
-                "id": "k",
-                "label": "K",
-                "max": 9,
-                "min": 1,
-                "step": 2,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 3,
-                "id": "test-x",
-                "label": "Test point x",
-                "max": 6,
-                "min": 0,
-                "step": 0.5,
-                "type": "slider"
-            },
-            {
-                "defaultValue": 2.5,
-                "id": "test-y",
-                "label": "Test point y",
-                "max": 6,
-                "min": 0,
-                "step": 0.5,
-                "type": "slider"
-            },
-            {
-                "defaultValue": false,
-                "id": "new-point-class",
-                "label": "New point class is 1",
-                "type": "toggle"
-            },
-            {
-                "id": "add-point",
-                "label": "Add a point by dragging",
-                "type": "drag"
-            }
-        ],
-        "title": "Move K and the test point yourself"
+    {
+      "check": "checkAccuracyAboveTarget",
+      "description": "Choose a K that raises the held-out accuracy to at least 0.90. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
+      "hint": "Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.",
+      "id": "reach-accuracy-above-0-90",
+      "maxSteps": 10,
+      "target": 0.9,
+      "targetLabel": "Held-out accuracy at least 0.90",
+      "title": "Reach accuracy of at least 0.90 on the held-out set"
     },
-    "quiz": [
-        {
-            "correctOptionIndex": 1,
-            "explanation": "KNN measures the distance to every stored point and predicts the majority class of the K nearest.",
-            "id": "definition",
-            "optionFeedback": [
-                "A straight line predicting a number is linear regression. KNN stores labelled points and lets the nearest ones vote on the class.",
-                "Right: KNN measures the distance to every stored point and predicts the majority class of the K nearest neighbours.",
-                "Clusters around centroids belong to K-Means, which has no labels or votes. KNN predicts from the labels of nearby stored points.",
-                "Yes or no splits down to a leaf belong to a decision tree. KNN has no splits, only distances and a neighbour vote."
-            ],
-            "options": [
-                "One straight line that predicts a number",
-                "The majority class of its K nearest neighbours",
-                "A set of clusters around centroids",
-                "A tree of yes or no splits"
-            ],
-            "question": "What does KNN use to predict a new point?",
-            "topic": "What KNN does"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "The distance is sqrt((3 - 3) ^ 2 + (3 - 2.5) ^ 2) = sqrt(0.25) = 0.5.",
-            "id": "distance",
-            "optionFeedback": [
-                "Right: the points share x = 3, so the distance is the y gap alone, 3 - 2.5 = 0.5.",
-                "1 doubles the real gap. The y values differ by 0.5 and the x values match, so the distance is 0.5.",
-                "1.5 adds coordinates instead of comparing them. Only the gap matters: 3 - 2.5 = 0.5 in y and 0 in x.",
-                "2 has no source in these coordinates. The single gap is 3 - 2.5 = 0.5, so the distance is 0.5."
-            ],
-            "options": [
-                "0.5",
-                "1",
-                "1.5",
-                "2"
-            ],
-            "question": "What is the distance between (3, 2.5) and (3, 3)?",
-            "topic": "Distance"
-        },
-        {
-            "correctOptionIndex": 1,
-            "explanation": "The three nearest neighbours are (3, 3) class 1, (2, 2) class 0, and (3, 1) class 0, so the vote is 2 to 1 for class 0.",
-            "id": "vote-flip",
-            "optionFeedback": [
-                "That is the K = 1 answer, where only the nearest neighbour counts. At K = 3 all three neighbours vote, and two of them are class 0.",
-                "Right: the three nearest are one class 1 and two class 0 points, so the vote flips the prediction to class 0, 2 to 1.",
-                "There is no tie to break: 3 neighbours split 2 to 1. The two class 0 neighbours outvote the single class 1 neighbour.",
-                "K = 3 is odd, which is exactly why a two-class vote cannot tie. The 2 to 1 vote predicts class 0."
-            ],
-            "options": [
-                "Class 1, because the nearest neighbour is class 1",
-                "Class 0, because the three nearest neighbours vote 2 to 1 for class 0",
-                "Class 1, because the vote is tied",
-                "Neither class, because K = 3 is even"
-            ],
-            "question": "The test point (3, 2.5) is predicted class 1 at K = 1. What is it predicted at K = 3?",
-            "topic": "Vote flips with K"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "KNN has no training phase. trainStep returns the same parameters with the current classification error.",
-            "id": "no-training",
-            "optionFeedback": [
-                "Right: KNN is lazy. It stores the points unchanged and does all the work, distances plus vote, at prediction time.",
-                "Gradient descent updates weights in models like linear and logistic regression. KNN has no weights to update.",
-                "Moving centroids is K-Means training. KNN keeps its stored points exactly where they are.",
-                "Growing splits is how a decision tree trains. KNN builds no structure at all before predicting."
-            ],
-            "options": [
-                "Nothing is learned, the points are stored and the vote happens at prediction time",
-                "Weights are updated by gradient descent",
-                "Centroids move until they stop",
-                "A tree grows one split at a time"
-            ],
-            "question": "What happens when KNN trains?",
-            "topic": "No training phase"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "At K = 5 the point (3, 3) is predicted class 0, so 1 of 10 points is wrong and the error is 1 / 10 = 0.10.",
-            "id": "larger-k",
-            "optionFeedback": [
-                "Right: at K = 5 the point (3, 3) is outvoted and predicted class 0, so 1 of 10 points is wrong and the error is 0.10.",
-                "0 is the training error at K = 1, where each point is its own nearest neighbour. At K = 5 one point is outvoted, giving error 0.10.",
-                "0.50 would mean 5 of the 10 points are wrong. Only (3, 3) flips at K = 5, so the error is 1 / 10 = 0.10.",
-                "1.0 would mean every point is predicted wrong. Nine of ten are still right at K = 5, so the error is 0.10."
-            ],
-            "options": [
-                "0.10",
-                "0",
-                "0.50",
-                "1.0"
-            ],
-            "question": "At K = 5, what is the classification error on the ten lab points?",
-            "topic": "Larger K"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "At K = 1 only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875.",
-            "id": "held-out-accuracy",
-            "optionFeedback": [
-                "Right: at K = 1 only (3, 2.5) is wrong on held-out data, so the accuracy is 7 / 8 = 0.875.",
-                "1.0 assumes the nearest neighbour is always right on new data. One held-out point, (3, 2.5), is wrong, so accuracy is 0.875.",
-                "0.5 is coin-flip accuracy, far below what happens here. Seven of the eight held-out points are right, giving 0.875.",
-                "0.75 means 6 of 8 right, one mistake too many. Only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875."
-            ],
-            "options": [
-                "0.875",
-                "1.0",
-                "0.5",
-                "0.75"
-            ],
-            "question": "At K = 1, what is the accuracy on the eight held-out points?",
-            "topic": "Held-out accuracy"
-        },
-        {
-            "correctOptionIndex": 0,
-            "explanation": "The gaps are 3 in x and 4 in y, so the distance is sqrt(3 ^ 2 + 4 ^ 2) = sqrt(25) = 5.",
-            "id": "numerical-distance",
-            "optionFeedback": [
-                "Right: the gaps are 3 in x and 4 in y, so the distance is sqrt(3 squared + 4 squared) = sqrt(25) = 5.",
-                "7 adds the gaps, 3 + 4, which is the Manhattan distance along a grid. Euclidean distance uses Pythagoras and gives 5.",
-                "25 is the squared distance, 9 + 16, with the square root forgotten. Taking the root gives sqrt(25) = 5.",
-                "2.65 is sqrt(7), the square root of the added gaps. Square each gap first, then add, then root: sqrt(9 + 16) = 5."
-            ],
-            "options": [
-                "5",
-                "7",
-                "25",
-                "2.65"
-            ],
-            "question": "What is the distance between (1, 1) and (4, 5)?",
-            "topic": "Numerical: distance between two points"
-        },
-        {
-            "correctOptionIndex": 2,
-            "explanation": "The vote is tied 1 to 1, so the nearest neighbour breaks the tie. The class 1 neighbour is at distance 1 and the class 0 neighbour is at distance 2, so the prediction is class 1. An odd K avoids ties like this.",
-            "id": "common-mistake-even-k-tie",
-            "optionFeedback": [
-                "That is the trap in the question: this lab always predicts. When the vote ties, the nearest neighbour breaks the tie.",
-                "Class 0 has no special tie-breaking power here. The nearer neighbour is the class 1 point at distance 1, so class 1 wins.",
-                "Right: the vote ties 1 to 1, and the class 1 neighbour at distance 1 is nearer than the class 0 neighbour at distance 2, so it breaks the tie.",
-                "The neighbours are one of each class, which is why the vote ties at all. The nearer class 1 neighbour decides it."
-            ],
-            "options": [
-                "No prediction, because the vote is tied",
-                "Class 0, because class 0 wins ties",
-                "Class 1, because the nearest neighbour breaks the tie",
-                "Class 1, because both neighbours are class 1"
-            ],
-            "question": "At K = 2 the two nearest neighbours of a point are (1, 0) of class 1 and (2, 0) of class 0, and the point is at (0, 0). A learner says the tied vote means no prediction. What does this lab predict?",
-            "topic": "Common mistake: an even K tie"
-        }
-    ],
-    "samjho": {
-        "formula": {
-            "id": "distance",
-            "latex": "d = \\sqrt{(x_1 - a_1)^2 + (x_2 - a_2)^2}",
-            "liveValues": [
-                {
-                    "key": "k",
-                    "label": "K",
-                    "parameterKey": "k",
-                    "source": "parameter"
-                }
-            ],
-            "plain": "d = sqrt((x1 - a1) ^ 2 + (x2 - a2) ^ 2)"
-        },
-        "lossFormula": {
-            "id": "classification-error",
-            "latex": "Classification\\ error = \\frac{1}{n} \\sum [prediction \\ne y]",
-            "liveValues": [
-                {
-                    "key": "error",
-                    "label": "Classification error",
-                    "source": "loss"
-                }
-            ],
-            "plain": "Classification error = (1 / n) * sum(prediction != y)"
-        },
-        "sentences": [
-            "K is how many nearest stored points get to vote on a new point. The majority class wins.",
-            "Distance is the straight line distance between two points on the plot.",
-            "A larger K votes with more neighbours, so one close point cannot decide alone.",
-            "KNN does not train. It stores the points, then votes only when a new point arrives."
-        ],
-        "title": "Distance and the vote in one formula"
-    },
-    "tagline": "Let the nearest points vote on the answer.",
-    "title": "K-Nearest Neighbours",
-    "train": {
-        "defaultLearningRate": 1,
-        "learningRateMax": 2,
-        "learningRateMin": 0,
-        "lossName": "Classification error",
-        "method": "distance-voting",
-        "updateRules": [
-            {
-                "latex": "prediction := \\text{majority vote of the K nearest neighbours}",
-                "parameter": "prediction",
-                "plain": "prediction = majority vote of the K nearest neighbours"
-            },
-            {
-                "latex": "k := \\text{chosen by the learner}",
-                "parameter": "k",
-                "plain": "k = chosen by the learner with the K slider, no update rule"
-            }
-        ]
+    {
+      "check": "checkAccuracyAboveTarget",
+      "description": "Choose a K that raises the held-out accuracy to at least 1.0, so every held-out point is right. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
+      "hint": "Try K = 3 in the Khelo step. At K = 1 one held-out point is wrong, so the accuracy is only 0.875. Choosing K is not training, so the step count does not gate this challenge.",
+      "id": "reach-held-out-accuracy-1-0",
+      "maxSteps": 10,
+      "target": 1,
+      "targetLabel": "Held-out accuracy at least 1.0",
+      "title": "Reach perfect held-out accuracy"
     }
+  ],
+  "dekho": {
+    "stages": [
+      {
+        "description": "Two groups of points appear, five of class 0 low on the left, four of class 1 high on the right, and one class 1 point at (3, 3) on its own.",
+        "durationSeconds": 8,
+        "id": "points",
+        "title": "The points"
+      },
+      {
+        "description": "A new point at (3, 2.5) appears with no class yet, between the two groups.",
+        "durationSeconds": 10,
+        "id": "test-point",
+        "title": "A new point with no class yet"
+      },
+      {
+        "description": "A line joins the test point to its nearest neighbour, (3, 3) class 1 at distance 0.50, so K = 1 predicts class 1.",
+        "durationSeconds": 12,
+        "id": "nearest-neighbour",
+        "title": "The nearest neighbour votes"
+      },
+      {
+        "description": "Lines join the test point to its three nearest neighbours, the vote is 2 to 1 for class 0, so K = 3 predicts class 0, and the classification error stays 0.00.",
+        "durationSeconds": 10,
+        "id": "vote-flips",
+        "title": "A larger K flips the vote"
+      }
+    ],
+    "title": "Watch the nearest points vote"
+  },
+  "id": "knn",
+  "khelo": {
+    "controls": [
+      {
+        "defaultValue": 3,
+        "id": "k",
+        "label": "K",
+        "max": 9,
+        "min": 1,
+        "step": 2,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 3,
+        "id": "test-x",
+        "label": "Test point x",
+        "max": 6,
+        "min": 0,
+        "step": 0.5,
+        "type": "slider"
+      },
+      {
+        "defaultValue": 2.5,
+        "id": "test-y",
+        "label": "Test point y",
+        "max": 6,
+        "min": 0,
+        "step": 0.5,
+        "type": "slider"
+      },
+      {
+        "defaultValue": false,
+        "id": "new-point-class",
+        "label": "New point class is 1",
+        "type": "toggle"
+      },
+      {
+        "id": "add-point",
+        "label": "Add a point by dragging",
+        "type": "drag"
+      }
+    ],
+    "title": "Move K and the test point yourself"
+  },
+  "quiz": [
+    {
+      "correctOptionIndex": 1,
+      "explanation": "KNN measures the distance to every stored point and predicts the majority class of the K nearest.",
+      "id": "definition",
+      "optionFeedback": [
+        "A straight line predicting a number is linear regression. KNN stores labelled points and lets the nearest ones vote on the class.",
+        "Right: KNN measures the distance to every stored point and predicts the majority class of the K nearest neighbours.",
+        "Clusters around centroids belong to K-Means, which has no labels or votes. KNN predicts from the labels of nearby stored points.",
+        "Yes or no splits down to a leaf belong to a decision tree. KNN has no splits, only distances and a neighbour vote."
+      ],
+      "options": [
+        "One straight line that predicts a number",
+        "The majority class of its K nearest neighbours",
+        "A set of clusters around centroids",
+        "A tree of yes or no splits"
+      ],
+      "question": "What does KNN use to predict a new point?",
+      "topic": "What KNN does"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "The distance is sqrt((3 - 3) ^ 2 + (3 - 2.5) ^ 2) = sqrt(0.25) = 0.5.",
+      "id": "distance",
+      "optionFeedback": [
+        "Right: the points share x = 3, so the distance is the y gap alone, 3 - 2.5 = 0.5.",
+        "1 doubles the real gap. The y values differ by 0.5 and the x values match, so the distance is 0.5.",
+        "1.5 adds coordinates instead of comparing them. Only the gap matters: 3 - 2.5 = 0.5 in y and 0 in x.",
+        "2 has no source in these coordinates. The single gap is 3 - 2.5 = 0.5, so the distance is 0.5."
+      ],
+      "options": [
+        "0.5",
+        "1",
+        "1.5",
+        "2"
+      ],
+      "question": "What is the distance between (3, 2.5) and (3, 3)?",
+      "topic": "Distance"
+    },
+    {
+      "correctOptionIndex": 1,
+      "explanation": "The three nearest neighbours are (3, 3) class 1, (2, 2) class 0, and (3, 1) class 0, so the vote is 2 to 1 for class 0.",
+      "id": "vote-flip",
+      "optionFeedback": [
+        "That is the K = 1 answer, where only the nearest neighbour counts. At K = 3 all three neighbours vote, and two of them are class 0.",
+        "Right: the three nearest are one class 1 and two class 0 points, so the vote flips the prediction to class 0, 2 to 1.",
+        "There is no tie to break: 3 neighbours split 2 to 1. The two class 0 neighbours outvote the single class 1 neighbour.",
+        "K = 3 is odd, which is exactly why a two-class vote cannot tie. The 2 to 1 vote predicts class 0."
+      ],
+      "options": [
+        "Class 1, because the nearest neighbour is class 1",
+        "Class 0, because the three nearest neighbours vote 2 to 1 for class 0",
+        "Class 1, because the vote is tied",
+        "Neither class, because K = 3 is even"
+      ],
+      "question": "The test point (3, 2.5) is predicted class 1 at K = 1. What is it predicted at K = 3?",
+      "topic": "Vote flips with K"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "KNN has no training phase. trainStep returns the same parameters with the current classification error.",
+      "id": "no-training",
+      "optionFeedback": [
+        "Right: KNN is lazy. It stores the points unchanged and does all the work, distances plus vote, at prediction time.",
+        "Gradient descent updates weights in models like linear and logistic regression. KNN has no weights to update.",
+        "Moving centroids is K-Means training. KNN keeps its stored points exactly where they are.",
+        "Growing splits is how a decision tree trains. KNN builds no structure at all before predicting."
+      ],
+      "options": [
+        "Nothing is learned, the points are stored and the vote happens at prediction time",
+        "Weights are updated by gradient descent",
+        "Centroids move until they stop",
+        "A tree grows one split at a time"
+      ],
+      "question": "What happens when KNN trains?",
+      "topic": "No training phase"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "At K = 5 the point (3, 3) is predicted class 0, so 1 of 10 points is wrong and the error is 1 / 10 = 0.10.",
+      "id": "larger-k",
+      "optionFeedback": [
+        "Right: at K = 5 the point (3, 3) is outvoted and predicted class 0, so 1 of 10 points is wrong and the error is 0.10.",
+        "0 is the training error at K = 1, where each point is its own nearest neighbour. At K = 5 one point is outvoted, giving error 0.10.",
+        "0.50 would mean 5 of the 10 points are wrong. Only (3, 3) flips at K = 5, so the error is 1 / 10 = 0.10.",
+        "1.0 would mean every point is predicted wrong. Nine of ten are still right at K = 5, so the error is 0.10."
+      ],
+      "options": [
+        "0.10",
+        "0",
+        "0.50",
+        "1.0"
+      ],
+      "question": "At K = 5, what is the classification error on the ten lab points?",
+      "topic": "Larger K"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "At K = 1 only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875.",
+      "id": "held-out-accuracy",
+      "optionFeedback": [
+        "Right: at K = 1 only (3, 2.5) is wrong on held-out data, so the accuracy is 7 / 8 = 0.875.",
+        "1.0 assumes the nearest neighbour is always right on new data. One held-out point, (3, 2.5), is wrong, so accuracy is 0.875.",
+        "0.5 is coin-flip accuracy, far below what happens here. Seven of the eight held-out points are right, giving 0.875.",
+        "0.75 means 6 of 8 right, one mistake too many. Only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875."
+      ],
+      "options": [
+        "0.875",
+        "1.0",
+        "0.5",
+        "0.75"
+      ],
+      "question": "At K = 1, what is the accuracy on the eight held-out points?",
+      "topic": "Held-out accuracy"
+    },
+    {
+      "correctOptionIndex": 0,
+      "explanation": "The gaps are 3 in x and 4 in y, so the distance is sqrt(3 ^ 2 + 4 ^ 2) = sqrt(25) = 5.",
+      "id": "numerical-distance",
+      "optionFeedback": [
+        "Right: the gaps are 3 in x and 4 in y, so the distance is sqrt(3 squared + 4 squared) = sqrt(25) = 5.",
+        "7 adds the gaps, 3 + 4, which is the Manhattan distance along a grid. Euclidean distance uses Pythagoras and gives 5.",
+        "25 is the squared distance, 9 + 16, with the square root forgotten. Taking the root gives sqrt(25) = 5.",
+        "2.65 is sqrt(7), the square root of the added gaps. Square each gap first, then add, then root: sqrt(9 + 16) = 5."
+      ],
+      "options": [
+        "5",
+        "7",
+        "25",
+        "2.65"
+      ],
+      "question": "What is the distance between (1, 1) and (4, 5)?",
+      "topic": "Numerical: distance between two points"
+    },
+    {
+      "correctOptionIndex": 2,
+      "explanation": "The vote is tied 1 to 1, so the nearest neighbour breaks the tie. The class 1 neighbour is at distance 1 and the class 0 neighbour is at distance 2, so the prediction is class 1. An odd K avoids ties like this.",
+      "id": "common-mistake-even-k-tie",
+      "optionFeedback": [
+        "That is the trap in the question: this lab always predicts. When the vote ties, the nearest neighbour breaks the tie.",
+        "Class 0 has no special tie-breaking power here. The nearer neighbour is the class 1 point at distance 1, so class 1 wins.",
+        "Right: the vote ties 1 to 1, and the class 1 neighbour at distance 1 is nearer than the class 0 neighbour at distance 2, so it breaks the tie.",
+        "The neighbours are one of each class, which is why the vote ties at all. The nearer class 1 neighbour decides it."
+      ],
+      "options": [
+        "No prediction, because the vote is tied",
+        "Class 0, because class 0 wins ties",
+        "Class 1, because the nearest neighbour breaks the tie",
+        "Class 1, because both neighbours are class 1"
+      ],
+      "question": "At K = 2 the two nearest neighbours of a point are (1, 0) of class 1 and (2, 0) of class 0, and the point is at (0, 0). A learner says the tied vote means no prediction. What does this lab predict?",
+      "topic": "Common mistake: an even K tie"
+    }
+  ],
+  "samjho": {
+    "formula": {
+      "id": "distance",
+      "latex": "d = \\sqrt{(x_1 - a_1)^2 + (x_2 - a_2)^2}",
+      "liveValues": [
+        {
+          "key": "k",
+          "label": "K",
+          "parameterKey": "k",
+          "source": "parameter"
+        }
+      ],
+      "plain": "d = sqrt((x1 - a1) ^ 2 + (x2 - a2) ^ 2)"
+    },
+    "lossFormula": {
+      "id": "classification-error",
+      "latex": "Classification\\ error = \\frac{1}{n} \\sum [prediction \\ne y]",
+      "liveValues": [
+        {
+          "key": "error",
+          "label": "Classification error",
+          "source": "loss"
+        }
+      ],
+      "plain": "Classification error = (1 / n) * sum(prediction != y)"
+    },
+    "sentences": [
+      "K is how many nearest stored points get to vote. They vote on the class of a new point. The majority class wins.",
+      "Distance is the straight line distance between two points. A larger K votes with more neighbours. So one close point cannot decide alone.",
+      "K-Nearest Neighbours does not train parameters. It stores the points, then votes for new points.",
+      "A stored point votes for itself when it is scored. Its distance to itself is zero, so it is nearest."
+    ],
+    "title": "K-Nearest Neighbours in one formula"
+  },
+  "tagline": "Let the nearest points vote on the answer.",
+  "title": "K-Nearest Neighbours",
+  "train": {
+    "defaultLearningRate": 1,
+    "learningRateMax": 2,
+    "learningRateMin": 0,
+    "lossName": "Classification error",
+    "method": "distance-voting",
+    "updateRules": [
+      {
+        "latex": "prediction := \\text{majority vote of the K nearest neighbours}",
+        "parameter": "prediction",
+        "plain": "prediction = majority vote of the K nearest neighbours"
+      },
+      {
+        "latex": "k := \\text{chosen by the learner}",
+        "parameter": "k",
+        "plain": "k = chosen by the learner with the K slider, no update rule"
+      }
+    ]
+  }
 }

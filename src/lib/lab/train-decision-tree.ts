@@ -14,7 +14,7 @@
 
 import {
   countSplits,
-  createDecisionTreeState,
+  createDecisionTreeStateForDataset,
   decisionTree,
   entropy,
   giniImpurity,
@@ -86,7 +86,7 @@ export function computeDecisionTreeTrainSteps(
     y: point.class,
   }));
   const steps: DecisionTreeTrainStep[] = [];
-  let state = createDecisionTreeState({ maxDepth });
+  let state = createDecisionTreeStateForDataset(dataset, maxDepth);
   for (let step = 1; step <= 10; step += 1) {
     const before = state.parameters.tree;
     const result = decisionTree.trainStep(state, dataset);

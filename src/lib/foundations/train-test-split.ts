@@ -203,12 +203,21 @@ export const TRAIN_TEST_QUIZ: QuizQuestion[] = [
 
 export const TRAIN_TEST_CHALLENGE: Challenge = {
   id: "set-test-share-to-20-percent",
-  title: "Set the test share to 20 percent",
+  title: "Set the test share for a standard split",
   description:
-    "Use the Test share slider in the Khelo step to set an 80/20 split: 16 train points and 4 test points out of 20. Checked values: the test share only, exactly 20 percent. Then check here.",
+    "Use the Test share slider in the Khelo step to set the standard split taught in this mini-lab. Checked value: the test share only. Then check here.",
   target: 0.2,
-  targetLabel: "test share exactly 0.20 (4 of 20 points)",
+  targetLabel: "the standard test share taught in this mini-lab",
+  solutionTargetLabel: "test share exactly 0.20 (20 percent, 4 of 20 points, an 80/20 split)",
   maxSteps: 4,
   check: "checkValueEqualsTarget",
-  hint: "Move the Test share percent slider in the Khelo step to 20, then come back and check.",
+  hint: "Think of the common split where most points train the model and a smaller share tests it. Set that share in Khelo, then check.",
 };
+
+/** Samjho sentences, each at most 20 words, audit group 5. */
+export const TRAIN_TEST_SAMJHO_SENTENCES: readonly string[] = [
+  "Split before training, never after.",
+  "Do not look at the test set until the final score.",
+  "A train score can reward memory.",
+  "A test score rewards learning the pattern.",
+];

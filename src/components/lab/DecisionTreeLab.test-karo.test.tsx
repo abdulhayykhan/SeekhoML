@@ -36,7 +36,7 @@ describe("DecisionTreeLab Train Karo, Phase 3", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
 
     expect(
-      screen.getByText(/Step 0 of 2. Press Step or Play/),
+      screen.getByText(/Step 0 of 2. One majority leaf holds all 12 points, error 0.33./),
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/Step 1: split x1 <= 3/),
@@ -104,7 +104,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Test point \(1.5, 4.5\) prediction: class 1 at depth 2. Its true class is 1/,
+        /Test point \(1.5, 4.5\) prediction: class 1 at depth 2/,
       ),
     ).toBeInTheDocument();
     expect(
@@ -138,7 +138,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
 
     expect(
       screen.getByText(
-        /Test point \(1.5, 4.5\) prediction: class 0 at depth 2. Its true class is 1/,
+        /Test point \(1.5, 4.5\) prediction: class 0 at depth 2/,
       ),
     ).toBeInTheDocument();
     fireEvent.click(

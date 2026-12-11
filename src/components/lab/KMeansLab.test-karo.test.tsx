@@ -73,14 +73,14 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Reach WCSS below 12")).toBeInTheDocument();
     expect(
-      screen.getByText("Assign the test point to cluster 1"),
+      screen.getByText("Assign the test point to its true cluster"),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/No trained model yet. Train in the Train step/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Test point \(5.5, 6.5\) assignment: no trained model yet. Its true cluster is 1./,
+        /Test point \(5.5, 6.5\) assignment: no trained model yet./,
       ),
     ).toBeInTheDocument();
     expect(
@@ -151,12 +151,12 @@ describe("KMeansLab Test Karo, Phase 3", () => {
 
     expect(
       screen.getByText(
-        /Test point \(5.5, 6.5\) assignment: cluster 1 at K = 2. Its true cluster is 1./,
+        /Test point \(5.5, 6.5\) assignment: cluster 1 at K = 2./,
       ),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Assign the test point to cluster 1",
+        name: "Check Assign the test point to its true cluster",
       }),
     );
 
@@ -176,12 +176,12 @@ describe("KMeansLab Test Karo, Phase 3", () => {
 
     expect(
       screen.getByText(
-        /Test point \(5.5, 6.5\) assignment: no trained model yet. Its true cluster is 1./,
+        /Test point \(5.5, 6.5\) assignment: no trained model yet./,
       ),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Assign the test point to cluster 1",
+        name: "Check Assign the test point to its true cluster",
       }),
     );
 
@@ -205,7 +205,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Test point \(5.5, 6.5\) assignment: cluster 0 at K = 1. Its true cluster is 1./,
+        /Test point \(5.5, 6.5\) assignment: cluster 0 at K = 1./,
       ),
     ).toBeInTheDocument();
     fireEvent.click(
@@ -218,7 +218,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Assign the test point to cluster 1",
+        name: "Check Assign the test point to its true cluster",
       }),
     );
     expect(screen.getAllByText(/exact setup stated/)).toHaveLength(2);

@@ -241,6 +241,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     [points],
   );
   const boundary = decisionBoundary({ weight, bias });
+  const thresholdBoundary = decisionBoundary({ weight, bias }, threshold);
 
   function movePoint(index: number, point: ScatterPoint) {
     setPoints((previous) =>
@@ -534,9 +535,9 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           {`Accuracy at threshold ${threshold.toFixed(2)}: ${Math.round(samjho.accuracy * 100)}% (${samjho.rows.filter((row) => row.predictedClass === row.y).length} of ${samjho.rows.length} correct)`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
-          {boundary === null
+          {thresholdBoundary === null || boundary === null
             ? "Decision boundary: none yet, because w is 0 and every probability is 0.5."
-            : `Decision boundary: x = ${boundary.toFixed(2)}`}
+            : `Decision boundary at threshold ${threshold.toFixed(2)}: x = ${thresholdBoundary.toFixed(2)} (p = 0.5 boundary: x = ${boundary.toFixed(2)})`}
         </p>
         <KheloGuide
           terms={[

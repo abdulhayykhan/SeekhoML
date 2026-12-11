@@ -261,7 +261,7 @@ the same template in Phase 3. It owns the training points, K, the
 draggable test point, and the training state, and passes one panel
 per step to `LabShell`. Its Dekho panel reuses `DekhoPlayer` with
 the K-Means visual state from `src/lib/lab/dekho-kmeans.ts`: the
-starting centroids at (1, 1) and (6, 7) appear as amber crosses,
+starting centroids at (1, 1) and (6, 7) appear as amber squares,
 the points are coloured by cluster, and the WCSS falls from 26
 to 11 when the centroids move to (1.5, 2) and (5.5, 6). Its Khelo
 panel uses the shared ScatterPlot with cluster colours, amber
@@ -857,6 +857,27 @@ at 26, fails after a second step that keeps the WCSS at 11 but
 breaks the limit, and fails at K = 1 with WCSS 107. The check
 messages for the K-Means challenge ids talk about training one
 step at K = 2, and about clusters instead of classes.
+
+
+## Naming and challenge wording, audit fix pass group 5
+
+Naming choice: "exam-style" is hyphenated everywhere. The model is
+"K-Nearest Neighbours" in titles and lists, with "(KNN)" at first
+mention in prose lists, and "KNN" only as the short label after
+that. Every Samjho heading uses one form, "<topic> in one
+formula", in model labs and foundations mini-labs alike.
+Centroids are amber squares in Dekho, Khelo, and Train, and the
+glossary says amber square.
+
+Challenge wording: foundations exact-value challenges and model
+prediction challenges keep title, description, target label, and
+hint neutral before a pass or give-up, so the exact answer is not
+given away. The exact value lives in `solutionTargetLabel` and in
+the proved solution text, shown only after passing or giving up.
+Checkers, targets, and boundaries are unchanged. This reconciles
+the group 3 exact-setup text: setup values that the learner must
+reproduce, such as K = 3 or max depth 2, stay stated, while the
+answer value itself stays hidden until the solution.
 
 ## Performance and accessibility, Phase 6 Step 6.4
 

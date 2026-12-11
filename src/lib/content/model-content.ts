@@ -108,6 +108,12 @@ export interface Challenge {
   description: string;
   target: number;
   targetLabel: string;
+  /**
+   * Exact answer label shown only in the solution view, audit group 5.
+   * targetLabel stays neutral before a pass or give-up when naming the
+   * exact value would give the answer away.
+   */
+  solutionTargetLabel?: string;
   maxSteps: number;
   check: ChallengeCheck;
   hint: string;
@@ -493,6 +499,13 @@ export function validateModelContent(value: unknown): string[] {
       checkString(errors, challenge.title, `${challengePath}.title`);
       checkString(errors, challenge.description, `${challengePath}.description`);
       checkString(errors, challenge.targetLabel, `${challengePath}.targetLabel`);
+      if (challenge.solutionTargetLabel !== undefined) {
+        checkString(
+          errors,
+          challenge.solutionTargetLabel,
+          `${challengePath}.solutionTargetLabel`,
+        );
+      }
       checkString(errors, challenge.hint, `${challengePath}.hint`);
       if (
         typeof challenge.target !== "number" ||

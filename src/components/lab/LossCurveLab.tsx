@@ -52,6 +52,7 @@ import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   CURVES,
   LOSS_CURVE_CHALLENGE,
+  LOSS_CURVE_SAMJHO_SENTENCES,
   LOSS_CURVE_QUIZ,
   MAX_EPOCH,
   challengeValue,
@@ -73,7 +74,7 @@ function fmt(value: number): string {
 
 function fmtChange(value: number | null): string {
   if (value === null) {
-    return "none yet, this is the first epoch";
+    return "not enough points yet";
   }
   return `${value >= 0 ? "+" : ""}${value.toFixed(4)}`;
 }
@@ -553,12 +554,11 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-lg font-semibold sm:text-xl">Each shape is one simple formula</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Loss curves in one formula</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
-          <li>One epoch is one full pass through the training data. Loss is an average error, lower is better, and its direction over epochs tells you what to do next.</li>
-          <li>Train loss can fall just by memorising. Validation loss uses held out data, data the model never trained on, so it is the honest check.</li>
-          <li>The change from the previous epoch shows the direction right now: negative is falling, positive is rising.</li>
-          <li>A growing gap between validation and train loss is the overfitting signal.</li>
+          {LOSS_CURVE_SAMJHO_SENTENCES.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
         </ul>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
@@ -589,7 +589,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`Change from previous epoch at epoch ${epoch}: train ${fmtChange(point.trainChange)}, validation ${fmtChange(point.validationChange)}. Switch the curve or move the Epoch slider in Khelo and these numbers follow. On the overfitting curve the validation change turns positive at epoch 6, one epoch after the lowest validation loss at epoch 5.`}
+          {epoch === 0 ? "Epoch 0 is the start: not enough points yet for a change. Move the Epoch slider to see each change." : `Change from previous epoch at epoch ${epoch}: train ${fmtChange(point.trainChange)}, validation ${fmtChange(point.validationChange)}. On the overfitting curve, validation change turns positive at epoch 6. That is one epoch after its lowest loss.`}
         </p>
         {diagnosisCard(diagnosis.headline, diagnosis.explanation, diagnosis.nextAction)}
       </div>

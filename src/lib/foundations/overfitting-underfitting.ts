@@ -283,10 +283,23 @@ export const OVERFITTING_CHALLENGE: Challenge = {
   id: "choose-degree-with-lowest-test-error",
   title: "Choose the degree with the lowest test error",
   description:
-    "Use the Polynomial degree slider in the Khelo step to choose the degree with the lowest test MSE on the 7 held out points. Checked values: the polynomial degree only, exactly 2. Then check here.",
+    "Use the Polynomial degree slider in the Khelo step to choose the degree with the lowest test MSE on the 7 held out points. Checked value: the polynomial degree only. Then check here.",
   target: 2,
-  targetLabel: "degree exactly 2 (test MSE 0.0179, the lowest)",
+  targetLabel: "the degree with the lowest test MSE",
+  solutionTargetLabel: "degree exactly 2 (test MSE 0.0179, the lowest)",
   maxSteps: 7,
   check: "checkValueEqualsTarget",
-  hint: "Compare the test MSE column in the Khelo step. The lowest value is at degree 2, between the underfitting and overfitting zones.",
+  hint: "Compare the test MSE column in the Khelo step. Look between the underfitting and overfitting zones for the lowest value.",
 };
+
+/** Samjho sentences, each at most 20 words, audit group 5. */
+export const OVERFITTING_SAMJHO_SENTENCES: readonly string[] = [
+  "Underfitting means train and test error are both high.",
+  "The model is too simple.",
+  "A good fit has test error at its lowest.",
+  "The model matches the pattern.",
+  "Overfitting means train error keeps falling.",
+  "At the same time, test error rises.",
+  "The model memorises noise.",
+  "Here y-hat means the predicted y value.",
+];

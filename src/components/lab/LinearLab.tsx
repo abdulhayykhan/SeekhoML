@@ -38,6 +38,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { CostExplorer } from "./CostExplorer";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -50,6 +51,7 @@ import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import { computeHiddenLoss } from "@/lib/challenges/hidden-dataset";
 import type { StepId } from "@/lib/design-tokens";
+import { linearCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeSamjhoNumbers } from "@/lib/lab/samjho";
 import {
   TRAIN_STEP_CAP,
@@ -332,6 +334,16 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       : null;
   const shownMechanics = lastMechanics ?? previewMechanics;
 
+  const costExplorerData = useMemo(
+    () =>
+      linearCostExplorer(
+        allPoints,
+        trainState.parameters.slope,
+        trainState.parameters.intercept,
+      ),
+    [allPoints, trainState.parameters],
+  );
+
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <DekhoPlayer
@@ -574,6 +586,9 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             status={trainStatus}
             lossLabel="MSE"
           />
+        </div>
+        <div className="mt-5">
+          <CostExplorer data={costExplorerData} />
         </div>
       </div>
     ),

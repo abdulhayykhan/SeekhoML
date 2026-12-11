@@ -32,6 +32,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { CostExplorer } from "./CostExplorer";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -49,6 +50,7 @@ import {
   logisticDekhoVisualState,
   sigmoidCurve,
 } from "@/lib/lab/dekho-logistic";
+import { logisticCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeLogisticSamjhoNumbers } from "@/lib/lab/samjho-logistic";
 import {
   TRAIN_STEP_CAP,
@@ -325,6 +327,16 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
       : null;
   const shownMechanics = lastMechanics ?? previewMechanics;
 
+  const costExplorerData = useMemo(
+    () =>
+      logisticCostExplorer(
+        points,
+        trainState.parameters.weight,
+        trainState.parameters.bias,
+      ),
+    [points, trainState.parameters],
+  );
+
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <DekhoPlayer
@@ -580,6 +592,9 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             status={trainStatus}
             lossLabel="Log loss"
           />
+        </div>
+        <div className="mt-5">
+          <CostExplorer data={costExplorerData} />
         </div>
       </div>
     ),

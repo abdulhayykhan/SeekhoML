@@ -237,6 +237,24 @@ Live site: https://seekhoml.vercel.app/
   for them. 694 tests in 71 files passing with typecheck, lint,
   and build. The SonarCloud quality gate is checked after the
   push, as for every push to `main`.
+- **Phase 4 Step 4.3: done.** Cost function explorer in the Linear
+  Regression and Logistic Regression Train steps. One shared
+  component and helper draw a slice through the cost surface: slope
+  or intercept for MSE, weight or bias for log loss, with the other
+  value fixed at its trained value. Every loss on the curve comes
+  from the shared model module `loss()` on the current points,
+  including the outlier when it is shown. The amber dot marks where
+  the trained model sits, so it moves with each training step and
+  returns to the start on reset. The green ring is the exact lowest
+  point on a linear slice, with the joint least squares line named
+  in the note, and the lowest point found by grid search on a
+  logistic slice, labelled as a grid result. Separable logistic
+  points get the honest note that no finite best weight and bias
+  exist. Hover, tap, or the inspect slider reads exact values. When
+  far values would flatten the bowl, the chart top is capped and
+  the cap is stated. 710 tests in 74 files passing with typecheck,
+  lint, and build. The SonarCloud quality gate is checked after the
+  push, as for every push to `main`.
 
 ## The five steps
 

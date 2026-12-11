@@ -207,6 +207,25 @@ by the lab panels:
   for its best validation marker, epoch readout, and validation
   status. KNN and Train / Test Split plot no loss curve, so they
   have no LossChart and no faked curve.
+- `src/components/lab/CostExplorer.tsx` and
+  `src/lib/lab/cost-explorer.ts`: the cost function explorer,
+  Phase 4 Step 4.3, in the Linear Regression and Logistic
+  Regression Train steps. The helper builds one dimensional slices
+  through the cost surface from the shared model module `loss()` on
+  the current points: slope or intercept holding the other trained
+  value fixed, and weight or bias the same way. The component marks
+  the current trained values with an amber dot and the slice best
+  with a green ring. Linear slice bests are exact conditional
+  minima and the note names the joint least squares line computed
+  from the points, or says no single best line exists when every x
+  is the same. Logistic slice bests are grid search results over
+  the shown range and are labelled as such, and separable points
+  carry the note that no finite best weight and bias exist.
+  Inspecting by hover, tap, or slider reads exact losses from the
+  helper. A training step, a reset, or changed points rebuild the
+  slice and clear the inspected value. The chart top is capped
+  when far values would flatten the bowl, and the cap is stated in
+  text under the chart.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
@@ -515,7 +534,8 @@ clusters instead of classes.
 Tests use Vitest + Testing Library and live next to the code they cover
 (`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
 Phase 3 closed with 646 tests in 68 files, Phase 4 Step 4.1
-closed with 665 tests in 69 files, and Phase 4 Step 4.2 closed
-with 694 tests in 71 files, all passing. Run them with `npm test`. Typecheck with
+closed with 665 tests in 69 files, Phase 4 Step 4.2 closed
+with 694 tests in 71 files, and Phase 4 Step 4.3 closed with 710
+tests in 74 files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

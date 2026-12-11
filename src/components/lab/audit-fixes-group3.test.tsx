@@ -11,7 +11,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { resetLabTestState } from "@/test/lab-test-helpers";
 
+import { PROGRESS_STORAGE_KEY, readProgress } from "@/lib/progress/progress";
+
 import { DecisionTreeLab } from "./DecisionTreeLab";
+import { LogisticLab } from "./LogisticLab";
 import { KMeansLab } from "./KMeansLab";
 import { KnnLab } from "./KnnLab";
 import { LinearLab } from "./LinearLab";
@@ -91,5 +94,100 @@ describe("Train goal with carried Khelo state, B2 and B7", () => {
     );
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByText(/current K = 2/i)).toBeInTheDocument();
+  });
+});
+
+describe("trained state survives reload, B3", () => {
+  it("Linear trained loss is restored on a deep link to Test and passes the challenge", async () => {
+    const first = render(<LinearLab initialStep="train" />);
+    fireEvent.click(screen.getByRole("button", { name: /Jump to End/i }));
+    expect(readProgress().linear?.trainedState?.loss).toBeLessThan(0.05);
+    expect(readProgress().linear?.trainedState?.stepCount).toBe(100);
+    first.unmount();
+    render(<LinearLab initialStep="test" />);
+    expect(
+      await screen.findByText(/Current loss \(MSE\): 0\.0/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Reach MSE below 0.05" }),
+    );
+    expect(screen.getByText(/Passed\. Current loss/)).toBeInTheDocument();
+  });
+
+  it("Logistic Khelo weight and bias are restored for the hidden challenge", async () => {
+    const first = render(<LogisticLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: /Weight/i }), {
+      target: { value: "2" },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: /Bias/i }), {
+      target: { value: "-3" },
+    });
+    first.unmount();
+    render(<LogisticLab initialStep="test" />);
+    expect(
+      await screen.findByText(/Hidden dataset loss \(log loss\): 0\.1809/),
+    ).toBeInTheDocument();
+  });
+
+  it("Decision Tree trained prediction and accuracy are restored", async () => {
+    const first = render(<DecisionTreeLab initialStep="train" />);
+    fireEvent.click(screen.getByRole("button", { name: /^Step$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Step$/i }));
+    first.unmount();
+    render(<DecisionTreeLab initialStep="test" />);
+    expect(
+      await screen.findByText(/prediction: class 1 at depth 2/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Check Classify the test point at depth 2",
+      }),
+    );
+    expect(screen.getByText(/Passed\. The test point/)).toBeInTheDocument();
+  });
+
+  it("K-Means trained WCSS and centroids are restored", async () => {
+    const first = render(<KMeansLab initialStep="train" />);
+    fireEvent.click(screen.getByRole("button", { name: /^Step$/i }));
+    expect(readProgress().kmeans?.trainedState?.centroids).toHaveLength(2);
+    first.unmount();
+    render(<KMeansLab initialStep="test" />);
+    expect(
+      await screen.findByText(/Current loss \(WCSS\): 11\.0000/),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check Reach WCSS below 12" }),
+    );
+    expect(screen.getByText(/Passed\. Current loss/)).toBeInTheDocument();
+  });
+
+  it("KNN K and test point are restored", async () => {
+    const first = render(<KnnLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: "K" }), {
+      target: { value: "7" },
+    });
+    first.unmount();
+    render(<KnnLab initialStep="test" />);
+    expect((await screen.findAllByText(/at K = 7/)).length).toBeGreaterThan(0);
+  });
+
+  it("corrupt trained state is dropped and old progress still reads", async () => {
+    window.localStorage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: null,
+          challengesPassed: [],
+          trainedState: { loss: "bad", stepCount: -3, slope: "x" },
+        },
+      }),
+    );
+    expect(readProgress().linear?.completedSteps).toEqual(["dekho"]);
+    expect(readProgress().linear?.trainedState).toBeUndefined();
+    render(<LinearLab initialStep="test" />);
+    expect(
+      await screen.findByText(/No trained loss yet/),
+    ).toBeInTheDocument();
   });
 });

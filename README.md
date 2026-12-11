@@ -713,6 +713,23 @@ with interactive challenges.
   passing with typecheck, lint, and build. The SonarCloud quality
   gate is checked after the push, as for every push to `main`.
 
+- **Audit fix pass, group 3 (part 3, B3): done.** Trained state
+  survives a reload and a deep link straight to Test Karo. Each
+  model lab saves an additive `trainedState` snapshot in the same
+  `seekhoml-progress-v1` store through the shared read-modify-write
+  path: trained loss and step count, plus the essential parameters
+  its challenges read, slope and intercept and trained line,
+  weight and bias and trained boundary, K and test point, max
+  depth, test point, prediction and held-out accuracy, or K, test
+  point, and centroids. Data saved before this fix reads exactly
+  as before, and a corrupt snapshot is dropped without touching
+  the rest of the progress. Points moved in Khelo, the loss
+  history, and history strip rows are session only, and the Test
+  step says so when it restores a trained result. 965 tests in
+  95 files passing with typecheck, lint, and build. The
+  SonarCloud quality gate is checked after the push, as for every
+  push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

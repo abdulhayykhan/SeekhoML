@@ -143,6 +143,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   } = useLabProgress("logistic");
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
@@ -179,6 +180,53 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
   );
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<TrainSpeed>(1);
+  const [restored, setRestored] = useState(false);
+  const restoredRef = useRef(false);
+
+  // Audit B3: restore the saved trained state once progress loads.
+  useEffect(() => {
+    // Restore in a timer callback, like the progress load itself,
+    // so state is set from the external store, not during render.
+    const timer = window.setTimeout(() => {
+    const snapshot = getModelProgress(progress, "logistic").trainedState;
+    if (!snapshot || restoredRef.current || trainStateRef.current.step > 0) {
+      return;
+    }
+    restoredRef.current = true;
+    if (snapshot.weight !== undefined) setWeight(snapshot.weight);
+    if (snapshot.bias !== undefined) setBias(snapshot.bias);
+    const restoredState = {
+      ...createLogisticRegressionState({
+        weight: snapshot.trainedWeight ?? 0,
+        bias: snapshot.trainedBias ?? 0,
+      }),
+      step: snapshot.stepCount,
+      lossHistory: snapshot.loss === null ? [] : [snapshot.loss],
+    };
+    trainStateRef.current = restoredState;
+    setTrainState(restoredState);
+    setRestored(snapshot.stepCount > 0);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(
+    state: typeof trainState,
+    nextWeight: number,
+    nextBias: number,
+  ) {
+    handleTrainedState({
+      loss:
+        state.lossHistory.length > 0
+          ? state.lossHistory[state.lossHistory.length - 1]
+          : null,
+      stepCount: state.step,
+      weight: nextWeight,
+      bias: nextBias,
+      trainedWeight: state.parameters.weight,
+      trainedBias: state.parameters.bias,
+    });
+  }
 
   const logLoss = logLossForPoints(points, weight, bias);
   const samjho = computeLogisticSamjhoNumbers(
@@ -228,6 +276,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     });
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    saveSnapshot(result.state, weight, bias);
     setHistoryEntries((entries) => [
       ...entries,
       {
@@ -262,6 +311,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     );
     trainStateRef.current = run.state;
     setTrainState(run.state);
+    saveSnapshot(run.state, weight, bias);
     setHistoryEntries((entries) => [
       ...entries,
       ...run.history.map(({ before, result }) => ({
@@ -297,6 +347,8 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     const initial = createLogisticRegressionState({ weight: 0, bias: 0 });
     trainStateRef.current = initial;
     setTrainState(initial);
+    setRestored(false);
+    saveSnapshot(initial, weight, bias);
     setLastMechanics(null);
     setHistoryEntries([]);
   }
@@ -461,7 +513,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             step={0.1}
             value={weight}
             accent="khelo"
-            onChange={setWeight}
+            onChange={(value) => {
+              setWeight(value);
+              saveSnapshot(trainStateRef.current, value, bias);
+            }}
           />
           <Slider
             label="Bias b"
@@ -470,7 +525,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             step={0.1}
             value={bias}
             accent="khelo"
-            onChange={setBias}
+            onChange={(value) => {
+              setBias(value);
+              saveSnapshot(trainStateRef.current, weight, value);
+            }}
           />
         </div>
         <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
@@ -731,6 +789,13 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             ? "No trained loss yet. Train in the Train step to get one."
             : `Current loss (log loss): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
+        {restored ? (
+          <p className="mt-3 text-base leading-7 text-muted">
+            Your trained loss and Khelo boundary were restored from
+            your last visit. Points you moved and the step by step
+            history are session only and start fresh.
+          </p>
+        ) : null}
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Hidden dataset loss (log loss): ${hiddenLoss.toFixed(4)} from the Khelo boundary. Move the weight and bias sliders in Khelo to fit it.`}
         </p>

@@ -101,6 +101,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   } = useLabProgress("kmeans");
 
   const [points, setPoints] = useState<KmeansLabPoint[]>(INITIAL_POINTS);
@@ -134,11 +135,68 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     trainState.step > 0
       ? computeTestPointPrediction(trainState, testPoint)
       : null;
+  const [restored, setRestored] = useState(false);
+  const restoredRef = useRef(false);
+
+  // Audit B3: restore K, test point, centroids, WCSS, and step.
+  useEffect(() => {
+    // Restore in a timer callback, like the progress load itself,
+    // so state is set from the external store, not during render.
+    const timer = window.setTimeout(() => {
+    const snapshot = getModelProgress(progress, "kmeans").trainedState;
+    if (!snapshot || restoredRef.current || trainStateRef.current.step > 0) {
+      return;
+    }
+    restoredRef.current = true;
+    if (snapshot.k !== undefined) setK(snapshot.k);
+    if (snapshot.testPoint) setTestPoint(snapshot.testPoint);
+    if (snapshot.centroids && snapshot.centroids.length > 0) {
+      const restoredState = {
+        ...createKmeansState({
+          k: snapshot.k ?? snapshot.centroids.length,
+          centroids: snapshot.centroids.map((point) => [point.x, point.y]),
+        }),
+        step: snapshot.stepCount,
+        lossHistory: snapshot.loss === null ? [] : [snapshot.loss],
+      };
+      trainStateRef.current = restoredState;
+      setTrainState(restoredState);
+      setRestored(snapshot.stepCount > 0);
+    }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(
+    state: typeof trainState,
+    nextK: number,
+    nextTestPoint: ScatterPoint,
+  ) {
+    handleTrainedState({
+      loss:
+        state.lossHistory.length > 0
+          ? state.lossHistory[state.lossHistory.length - 1]
+          : null,
+      stepCount: state.step,
+      k: nextK,
+      testPoint: nextTestPoint,
+      centroids: state.parameters.centroids.map(([x, y]) => ({ x, y })),
+      prediction:
+        state.step > 0
+          ? computeTestPointPrediction(state, nextTestPoint)
+          : null,
+    });
+  }
+
   const wcssByKText = samjho.wcssByK
     .map((entry) => `${entry.wcss.toFixed(2)} at K = ${entry.k}`)
     .join(", ");
 
-  function resetTraining(nextK: number, nextPoints: KmeansLabPoint[] = points) {
+  function resetTraining(
+    nextK: number,
+    nextPoints: KmeansLabPoint[] = points,
+    nextTestPoint: ScatterPoint = testPoint,
+  ) {
     setPlaying(false);
     const nextDataset = toDataset(nextPoints);
     const initial = createKmeansState({
@@ -147,6 +205,8 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     });
     trainStateRef.current = initial;
     setTrainState(initial);
+    setRestored(false);
+    saveSnapshot(initial, nextK, nextTestPoint);
   }
 
   function movePoint(index: number, point: ScatterPoint) {
@@ -181,11 +241,13 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     setPoints(INITIAL_POINTS);
     setK(2);
     setTestPoint(INITIAL_TEST_POINT);
-    resetTraining(2, INITIAL_POINTS);
+    resetTraining(2, INITIAL_POINTS, INITIAL_TEST_POINT);
   }
 
   function moveTestPoint(point: ScatterPoint) {
-    setTestPoint({ x: round2(point.x), y: round2(point.y) });
+    const next = { x: round2(point.x), y: round2(point.y) };
+    setTestPoint(next);
+    saveSnapshot(trainStateRef.current, k, next);
   }
 
   function handleKChange(value: number) {
@@ -202,6 +264,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     const result = kmeans.trainStep(previous, dataset);
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    saveSnapshot(result.state, k, testPoint);
     if (result.state.step >= trainSteps.totalSteps) {
       setPlaying(false);
     }
@@ -218,6 +281,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     }
     trainStateRef.current = state;
     setTrainState(state);
+    saveSnapshot(state, k, testPoint);
   }
 
   const trainStatus =
@@ -306,9 +370,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.x}
             accent="khelo"
-            onChange={(value) =>
-              setTestPoint((previous) => ({ ...previous, x: value }))
-            }
+            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
           />
         </div>
         <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
@@ -319,9 +381,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.y}
             accent="khelo"
-            onChange={(value) =>
-              setTestPoint((previous) => ({ ...previous, y: value }))
-            }
+            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
           />
         </div>
         <div className="mt-5">
@@ -537,6 +597,13 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`WCSS by K: ${wcssByKText}.`}
         </p>
+        {restored ? (
+          <p className="mt-3 text-base leading-7 text-muted">
+            Your trained WCSS and centroids were restored from your
+            last visit. Points you moved and the step by step
+            history are session only and start fresh.
+          </p>
+        ) : null}
         <div className="mt-5">
           <QuizEngine
             questions={content.quiz}

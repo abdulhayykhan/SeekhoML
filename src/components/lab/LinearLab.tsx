@@ -136,6 +136,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   } = useLabProgress("linear");
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
@@ -172,6 +173,55 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
   );
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<TrainSpeed>(1);
+  const [restored, setRestored] = useState(false);
+  const restoredRef = useRef(false);
+
+  // Audit B3: restore the saved trained state once progress loads,
+  // so a reload or deep link to Test keeps the trained loss and
+  // the Khelo line. Points and history rows stay session-only.
+  useEffect(() => {
+    // Restore in a timer callback, like the progress load itself,
+    // so state is set from the external store, not during render.
+    const timer = window.setTimeout(() => {
+    const snapshot = getModelProgress(progress, "linear").trainedState;
+    if (!snapshot || restoredRef.current || trainStateRef.current.step > 0) {
+      return;
+    }
+    restoredRef.current = true;
+    if (snapshot.slope !== undefined) setSlope(snapshot.slope);
+    if (snapshot.intercept !== undefined) setIntercept(snapshot.intercept);
+    const restoredState = {
+      ...createLinearRegressionState({
+        slope: snapshot.trainedSlope ?? 0,
+        intercept: snapshot.trainedIntercept ?? 0,
+      }),
+      step: snapshot.stepCount,
+      lossHistory: snapshot.loss === null ? [] : [snapshot.loss],
+    };
+    trainStateRef.current = restoredState;
+    setTrainState(restoredState);
+    setRestored(snapshot.stepCount > 0);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(
+    state: typeof trainState,
+    nextSlope: number,
+    nextIntercept: number,
+  ) {
+    handleTrainedState({
+      loss:
+        state.lossHistory.length > 0
+          ? state.lossHistory[state.lossHistory.length - 1]
+          : null,
+      stepCount: state.step,
+      slope: nextSlope,
+      intercept: nextIntercept,
+      trainedSlope: state.parameters.slope,
+      trainedIntercept: state.parameters.intercept,
+    });
+  }
 
   const allPoints = useMemo(
     () => (showOutlier ? [...points, OUTLIER_POINT] : points),
@@ -238,6 +288,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     });
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    saveSnapshot(result.state, slope, intercept);
     setHistoryEntries((entries) => [
       ...entries,
       {
@@ -275,6 +326,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     );
     trainStateRef.current = run.state;
     setTrainState(run.state);
+    saveSnapshot(run.state, slope, intercept);
     setHistoryEntries((entries) => [
       ...entries,
       ...run.history.map(({ before, result }) => ({
@@ -310,6 +362,8 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     const initial = createLinearRegressionState({ slope: 0, intercept: 0 });
     trainStateRef.current = initial;
     setTrainState(initial);
+    setRestored(false);
+    saveSnapshot(initial, slope, intercept);
     setLastMechanics(null);
     setHistoryEntries([]);
   }
@@ -458,7 +512,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             step={0.1}
             value={slope}
             accent="khelo"
-            onChange={setSlope}
+            onChange={(value) => {
+              setSlope(value);
+              saveSnapshot(trainStateRef.current, value, intercept);
+            }}
           />
           <Slider
             label="Intercept c"
@@ -467,7 +524,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             step={0.1}
             value={intercept}
             accent="khelo"
-            onChange={setIntercept}
+            onChange={(value) => {
+              setIntercept(value);
+              saveSnapshot(trainStateRef.current, slope, value);
+            }}
           />
         </div>
         <CheckboxField
@@ -722,6 +782,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             ? "No trained loss yet. Train in the Train step to get one."
             : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
+        {restored ? (
+          <p className="mt-3 text-base leading-7 text-muted">
+            Your trained loss and Khelo line were restored from your
+            last visit. Points you moved and the step by step history
+            are session only and start fresh.
+          </p>
+        ) : null}
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Hidden dataset loss (MSE): ${hiddenLoss.toFixed(4)} from the Khelo line. Move the slope and intercept sliders in Khelo to fit it.`}
         </p>

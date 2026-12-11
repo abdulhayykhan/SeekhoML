@@ -414,7 +414,16 @@ by the lab panels:
 `src/lib/progress/progress.ts` reads and writes the progress store in
 localStorage under the key `seekhoml-progress-v1`. Per lab it stores
 completed steps, the best quiz score, passed challenge ids, and an
-optional `challengesGivenUp` list added by the audit fix pass. The
+optional `challengesGivenUp` list added by the audit fix pass, and
+an optional `trainedState` snapshot (audit B3): trained loss, step
+count, and the essential parameters each lab challenge reads, so a
+reload or deep link to Test Karo restores the trained model. The
+snapshot is additive, old data reads as before, corrupt values are
+dropped on read, and points, loss history, and history rows stay
+session-only, which the Test step states when it restores one.
+Writes go through `handleTrainedState` in the shared lab progress
+hook, the same read-modify-write path as every other event, and
+saving a snapshot never stamps a streak day or completes Test. The
 list is absent in data saved before it existed and absent when
 empty, so old data reads exactly as before, and corrupt ids are
 dropped on read. The store is keyed by lab id (`LabId`): a model id

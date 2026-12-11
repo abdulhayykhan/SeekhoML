@@ -93,6 +93,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   } = useLabProgress("knn");
 
   const [points, setPoints] = useState<KnnLabPoint[]>(INITIAL_POINTS);
@@ -123,6 +124,37 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     heldOutAccuracy * HELD_OUT_DATASET_POINTS.length,
   );
   const classificationError = samjho.trainingError;
+  const restoredRef = useRef(false);
+
+  // Audit B3: restore K, the test point, and revealed neighbours.
+  useEffect(() => {
+    // Restore in a timer callback, like the progress load itself,
+    // so state is set from the external store, not during render.
+    const timer = window.setTimeout(() => {
+    const snapshot = getModelProgress(progress, "knn").trainedState;
+    if (!snapshot || restoredRef.current) {
+      return;
+    }
+    restoredRef.current = true;
+    if (snapshot.k !== undefined) setK(snapshot.k);
+    if (snapshot.testPoint) setTestPoint(snapshot.testPoint);
+    const revealed = Math.min(snapshot.stepCount, snapshot.k ?? 3);
+    revealedRef.current = revealed;
+    setRevealedCount(revealed);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(nextK: number, nextTestPoint: ScatterPoint, revealed: number) {
+    handleTrainedState({
+      loss: classificationError,
+      stepCount: revealed,
+      k: nextK,
+      testPoint: nextTestPoint,
+      prediction: samjho.prediction,
+      accuracy: heldOutAccuracy,
+    });
+  }
   const highlightIndices = voting.sorted
     .slice(0, k)
     .map((neighbour) => neighbour.index);
@@ -153,13 +185,16 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
   }
 
   function moveTestPoint(point: ScatterPoint) {
-    setTestPoint({ x: round2(point.x), y: round2(point.y) });
+    const next = { x: round2(point.x), y: round2(point.y) };
+    setTestPoint(next);
     resetVoting();
+    saveSnapshot(k, next, 0);
   }
 
   function handleKChange(value: number) {
     setK(value);
     resetVoting();
+    saveSnapshot(value, testPoint, 0);
   }
 
   function resetVoting() {
@@ -177,6 +212,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     const next = previous + 1;
     revealedRef.current = next;
     setRevealedCount(next);
+    saveSnapshot(k, testPoint, next);
     if (next >= k) {
       setPlaying(false);
     }
@@ -189,6 +225,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     setPlaying(false);
     revealedRef.current = k;
     setRevealedCount(k);
+    saveSnapshot(k, testPoint, k);
   }
 
   const revealedSteps = voting.steps.slice(0, revealedCount);
@@ -270,10 +307,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.x}
             accent="khelo"
-            onChange={(value) => {
-              setTestPoint((previous) => ({ ...previous, x: value }));
-              resetVoting();
-            }}
+            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
           />
         </div>
         <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
@@ -284,10 +318,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.y}
             accent="khelo"
-            onChange={(value) => {
-              setTestPoint((previous) => ({ ...previous, y: value }));
-              resetVoting();
-            }}
+            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
           />
         </div>
         <CheckboxField

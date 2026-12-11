@@ -73,7 +73,10 @@ import {
   decisionTree,
 } from "@/lib/models/decision-tree";
 import type { Dataset, ModelId } from "@/lib/models/types";
-import { getModelProgress } from "@/lib/progress/progress";
+import {
+  getModelProgress,
+  type TrainedStateSnapshot,
+} from "@/lib/progress/progress";
 
 import decisionTreeContentJson from "../../../content/models/decision-tree.json";
 import { CheckboxField } from "./CheckboxField";
@@ -104,6 +107,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   } = useLabProgress("decision-tree");
 
   const [points, setPoints] = useState<DecisionTreeLabPoint[]>(INITIAL_POINTS);
@@ -145,16 +149,73 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
       : null;
   const trainedAccuracy =
     trainState.step > 0 ? computeHeldOutAccuracy(trainState) : null;
-  const trainedCorrect =
-    trainedAccuracy === null
+  // Audit B3: the tree itself is session-only, so a restored
+  // snapshot supplies the trained loss, prediction, and accuracy
+  // until the learner trains again in this session.
+  const [restoredSnapshot, setRestoredSnapshot] =
+    useState<TrainedStateSnapshot | null>(null);
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    // Restore in a timer callback, like the progress load itself,
+    // so state is set from the external store, not during render.
+    const timer = window.setTimeout(() => {
+    const snapshot = getModelProgress(progress, "decision-tree").trainedState;
+    if (!snapshot || restoredRef.current) {
+      return;
+    }
+    restoredRef.current = true;
+    if (snapshot.maxDepth !== undefined) setMaxDepth(snapshot.maxDepth);
+    if (snapshot.testPoint) setTestPoint(snapshot.testPoint);
+    if (snapshot.stepCount > 0) setRestoredSnapshot(snapshot);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+  const effectiveTrainedLoss =
+    trainState.step > 0 ? trainedLoss : (restoredSnapshot?.loss ?? null);
+  const effectivePrediction =
+    trainState.step > 0
+      ? trainedPrediction
+      : (restoredSnapshot?.prediction ?? null);
+  const effectiveAccuracy =
+    trainState.step > 0
+      ? trainedAccuracy
+      : (restoredSnapshot?.accuracy ?? null);
+  const effectiveStep =
+    trainState.step > 0 ? trainState.step : (restoredSnapshot?.stepCount ?? 0);
+  const effectiveCorrect =
+    effectiveAccuracy === null
       ? 0
-      : Math.round(trainedAccuracy * HELD_OUT_DATASET_POINTS.length);
+      : Math.round(effectiveAccuracy * HELD_OUT_DATASET_POINTS.length);
 
-  function resetTraining(nextMaxDepth: number) {
+  function saveSnapshot(
+    state: typeof trainState,
+    nextMaxDepth: number,
+    nextTestPoint: ScatterPoint,
+  ) {
+    handleTrainedState({
+      loss:
+        state.lossHistory.length > 0
+          ? state.lossHistory[state.lossHistory.length - 1]
+          : null,
+      stepCount: state.step,
+      maxDepth: nextMaxDepth,
+      testPoint: nextTestPoint,
+      prediction:
+        state.step > 0 ? computeTestPointPrediction(state) : null,
+      accuracy: state.step > 0 ? computeHeldOutAccuracy(state) : null,
+    });
+  }
+
+  function resetTraining(
+    nextMaxDepth: number,
+    nextTestPoint: ScatterPoint = testPoint,
+  ) {
     setPlaying(false);
     const initial = createDecisionTreeState({ maxDepth: nextMaxDepth });
     trainStateRef.current = initial;
     setTrainState(initial);
+    setRestoredSnapshot(null);
+    saveSnapshot(initial, nextMaxDepth, nextTestPoint);
   }
 
   function movePoint(index: number, point: ScatterPoint) {
@@ -193,11 +254,13 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     setPoints(INITIAL_POINTS);
     setMaxDepth(2);
     setTestPoint(INITIAL_TEST_POINT);
-    resetTraining(2);
+    resetTraining(2, INITIAL_TEST_POINT);
   }
 
   function moveTestPoint(point: ScatterPoint) {
-    setTestPoint({ x: round2(point.x), y: round2(point.y) });
+    const next = { x: round2(point.x), y: round2(point.y) };
+    setTestPoint(next);
+    saveSnapshot(trainStateRef.current, maxDepth, next);
   }
 
   function handleMaxDepthChange(value: number) {
@@ -214,6 +277,8 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     const result = decisionTree.trainStep(previous, dataset);
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    setRestoredSnapshot(null);
+    saveSnapshot(result.state, maxDepth, testPoint);
     if (result.state.step >= trainSteps.totalSplits) {
       setPlaying(false);
     }
@@ -230,6 +295,8 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     }
     trainStateRef.current = state;
     setTrainState(state);
+    setRestoredSnapshot(null);
+    saveSnapshot(state, maxDepth, testPoint);
   }
 
   const trainStatus =
@@ -348,9 +415,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.x}
             accent="khelo"
-            onChange={(value) =>
-              setTestPoint((previous) => ({ ...previous, x: value }))
-            }
+            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
           />
         </div>
         <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
@@ -361,9 +426,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             step={0.5}
             value={testPoint.y}
             accent="khelo"
-            onChange={(value) =>
-              setTestPoint((previous) => ({ ...previous, y: value }))
-            }
+            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
           />
         </div>
         <CheckboxField
@@ -610,20 +673,27 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. All three challenges use the trained tree, so train two steps at max depth 2 in the Train step first if you have no trained tree yet.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {trainedLoss === null
+          {effectiveTrainedLoss === null
             ? "No trained tree yet. Train in the Train step to get one."
-            : `Current loss (classification error): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+            : `Current loss (classification error): ${effectiveTrainedLoss.toFixed(4)} after ${effectiveStep} training steps.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {trainedPrediction === null
+          {effectivePrediction === null
             ? `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: no trained tree yet. Its true class is 1.`
-            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${trainedPrediction} at depth ${maxDepth}. Its true class is 1.`}
+            : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${effectivePrediction} at depth ${maxDepth}. Its true class is 1.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {trainedAccuracy === null
+          {effectiveAccuracy === null
             ? "Held-out accuracy: no trained tree yet."
-            : `Held-out accuracy: ${trainedAccuracy.toFixed(2)} (${trainedCorrect} of ${HELD_OUT_DATASET_POINTS.length}) at depth ${maxDepth}.`}
+            : `Held-out accuracy: ${effectiveAccuracy.toFixed(2)} (${effectiveCorrect} of ${HELD_OUT_DATASET_POINTS.length}) at depth ${maxDepth}.`}
         </p>
+        {restoredSnapshot ? (
+          <p className="mt-3 text-base leading-7 text-muted">
+            Your trained result was restored from your last visit.
+            The tree splits and step by step history are session
+            only, so train again to see them.
+          </p>
+        ) : null}
         <div className="mt-5">
           <QuizEngine
             questions={content.quiz}
@@ -634,10 +704,10 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           <ChallengePanel
             challenges={content.challenges}
             labState={{
-              loss: trainedLoss,
-              accuracy: trainedAccuracy,
-              prediction: trainedPrediction,
-              stepCount: trainState.step,
+              loss: effectiveTrainedLoss,
+              accuracy: effectiveAccuracy,
+              prediction: effectivePrediction,
+              stepCount: effectiveStep,
             }}
             passedChallengeIds={
               getModelProgress(progress, "decision-tree").challengesPassed

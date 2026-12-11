@@ -31,9 +31,11 @@ import {
   recordChallengePassed,
   recordLastActive,
   recordQuizScore,
+  recordTrainedState,
   writeProgress,
   type LabId,
   type ProgressStore,
+  type TrainedStateSnapshot,
 } from "@/lib/progress/progress";
 
 export interface LabProgress {
@@ -44,6 +46,8 @@ export interface LabProgress {
   handleQuizComplete: (result: { percentage: number }) => void;
   handleChallengeComplete: (challengeId: string, passed: boolean) => void;
   handleChallengeGivenUp: (challengeId: string) => void;
+  /** Save the trained state snapshot, audit B3, through the same read-modify-write path. */
+  handleTrainedState: (snapshot: TrainedStateSnapshot | null) => void;
 }
 
 export function useLabProgress(labId: LabId): LabProgress {
@@ -141,6 +145,13 @@ export function useLabProgress(labId: LabId): LabProgress {
     [apply, labId],
   );
 
+  const handleTrainedState = useCallback(
+    (snapshot: TrainedStateSnapshot | null) => {
+      apply((store) => recordTrainedState(store, labId, snapshot));
+    },
+    [apply, labId],
+  );
+
   return {
     progress,
     storageFailed,
@@ -149,5 +160,6 @@ export function useLabProgress(labId: LabId): LabProgress {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleTrainedState,
   };
 }

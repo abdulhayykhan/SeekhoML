@@ -18,6 +18,14 @@
  * before this step has no activityDates key and reads exactly as
  * before, with a streak of 0 and nothing lost.
  *
+ * Audit fix pass group 3 (B3) adds an optional trainedState
+ * snapshot per lab: trained loss, step count, and the essential
+ * parameters a challenge reads, so a reload or a deep link to Test
+ * Karo keeps the trained model instead of resetting it. Additive
+ * like challengesGivenUp: absent in old data, corrupt values are
+ * dropped on read, and points, loss history, and history strip
+ * rows stay session-only.
+ *
  * Audit fix pass group 2: writes are read-modify-write per event
  * through applyProgressUpdate, so two tabs no longer erase each other
  * from a stale mount snapshot. An optional lastActive entry records
@@ -36,6 +44,35 @@ import { MODEL_IDS, type ModelId } from "../models/types";
 
 export const PROGRESS_STORAGE_KEY = "seekhoml-progress-v1";
 
+/**
+ * Essential trained state saved per lab, audit B3. Only the values
+ * a challenge check reads, never the whole session: points, loss
+ * history, and history rows are session-only and start fresh.
+ */
+export interface TrainedStateSnapshot {
+  loss: number | null;
+  stepCount: number;
+  /** Khelo slider values, for the hidden dataset challenges. */
+  slope?: number;
+  intercept?: number;
+  weight?: number;
+  bias?: number;
+  /** Trained parameters, so training can continue after a reload. */
+  trainedSlope?: number;
+  trainedIntercept?: number;
+  trainedWeight?: number;
+  trainedBias?: number;
+  k?: number;
+  maxDepth?: number;
+  testPoint?: { x: number; y: number };
+  centroids?: { x: number; y: number }[];
+  prediction?: number | null;
+  accuracy?: number | null;
+  /** Foundations challenge value, such as a degree or test share. */
+  value?: number;
+  curve?: string;
+}
+
 /** Progress saved for one model. */
 export interface ModelProgress {
   completedSteps: StepId[];
@@ -47,6 +84,8 @@ export interface ModelProgress {
    * reads exactly as before. Absent means none given up.
    */
   challengesGivenUp?: string[];
+  /** Trained state snapshot, audit B3. Absent in old data. */
+  trainedState?: TrainedStateSnapshot;
 }
 
 /** Any lab that saves progress: a model lab or a foundations mini-lab. */
@@ -207,6 +246,120 @@ function normalizeChallengeIds(value: unknown): string[] {
   return ids;
 }
 
+function finiteNumber(value: unknown, maxAbs = 1e6): number | undefined {
+  return typeof value === "number" &&
+    Number.isFinite(value) &&
+    Math.abs(value) <= maxAbs
+    ? value
+    : undefined;
+}
+
+function snapshotPoint(value: unknown): { x: number; y: number } | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const x = finiteNumber(value.x);
+  const y = finiteNumber(value.y);
+  return x === undefined || y === undefined ? undefined : { x, y };
+}
+
+/**
+ * Keep a saved trained state only when its core is sound: a loss
+ * that is null or a finite non-negative number, and a whole step
+ * count in range. Optional fields are kept only when valid, so a
+ * corrupt field drops alone and a corrupt core drops the snapshot.
+ */
+export function normalizeTrainedState(
+  value: unknown,
+): TrainedStateSnapshot | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const loss =
+    value.loss === null
+      ? null
+      : finiteNumber(value.loss, 1e9);
+  if (loss === undefined || (loss !== null && loss < 0)) {
+    return undefined;
+  }
+  const stepCount = value.stepCount;
+  if (
+    typeof stepCount !== "number" ||
+    !Number.isInteger(stepCount) ||
+    stepCount < 0 ||
+    stepCount > 1000
+  ) {
+    return undefined;
+  }
+  const snapshot: TrainedStateSnapshot = { loss, stepCount };
+  for (const field of [
+    "slope",
+    "intercept",
+    "weight",
+    "bias",
+    "trainedSlope",
+    "trainedIntercept",
+    "trainedWeight",
+    "trainedBias",
+    "value",
+  ] as const) {
+    const parsed = finiteNumber(value[field]);
+    if (parsed !== undefined) {
+      snapshot[field] = parsed;
+    }
+  }
+  if (
+    typeof value.k === "number" &&
+    Number.isInteger(value.k) &&
+    value.k >= 1 &&
+    value.k <= 20
+  ) {
+    snapshot.k = value.k;
+  }
+  if (
+    typeof value.maxDepth === "number" &&
+    Number.isInteger(value.maxDepth) &&
+    value.maxDepth >= 0 &&
+    value.maxDepth <= 10
+  ) {
+    snapshot.maxDepth = value.maxDepth;
+  }
+  const testPoint = snapshotPoint(value.testPoint);
+  if (testPoint) {
+    snapshot.testPoint = testPoint;
+  }
+  if (Array.isArray(value.centroids)) {
+    const centroids = value.centroids
+      .map(snapshotPoint)
+      .filter((point): point is { x: number; y: number } => point !== undefined);
+    if (centroids.length > 0 && centroids.length <= 20 && centroids.length === value.centroids.length) {
+      snapshot.centroids = centroids;
+    }
+  }
+  if (
+    value.prediction === null ||
+    (typeof value.prediction === "number" &&
+      Number.isInteger(value.prediction) &&
+      value.prediction >= 0 &&
+      value.prediction <= 10)
+  ) {
+    snapshot.prediction = value.prediction;
+  }
+  if (
+    value.accuracy === null ||
+    (typeof value.accuracy === "number" &&
+      Number.isFinite(value.accuracy) &&
+      value.accuracy >= 0 &&
+      value.accuracy <= 1)
+  ) {
+    snapshot.accuracy = value.accuracy;
+  }
+  if (typeof value.curve === "string" && value.curve.length <= 64) {
+    snapshot.curve = value.curve;
+  }
+  return snapshot;
+}
+
 /**
  * Normalize one saved model entry. Unknown step ids are dropped, duplicate
  * steps are removed, and a best quiz score outside 0 to 100 becomes null.
@@ -241,6 +394,9 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
     // Only present when non-empty, so data saved before given-up
     // challenges existed reads back in exactly its old shape.
     ...(challengesGivenUp.length > 0 ? { challengesGivenUp } : {}),
+    ...(normalizeTrainedState(value.trainedState)
+      ? { trainedState: normalizeTrainedState(value.trainedState) }
+      : {}),
   };
 }
 
@@ -415,6 +571,29 @@ export function recordLastActive(
   step: StepId,
 ): ProgressStore {
   return { ...store, lastActive: { labId, step } };
+}
+
+/**
+ * Return a copy of the store with one lab trained state snapshot
+ * saved, or removed when null. This records the trained model, not
+ * a finished step, so it never stamps an activity day and never
+ * completes Test Karo by itself. An invalid snapshot is dropped
+ * instead of saved. The input store is not changed.
+ */
+export function recordTrainedState(
+  store: ProgressStore,
+  labId: LabId,
+  snapshot: TrainedStateSnapshot | null,
+): ProgressStore {
+  const model = getModelProgress(store, labId);
+  const normalized = snapshot ? normalizeTrainedState(snapshot) : undefined;
+  const next: ModelProgress = { ...model };
+  if (normalized) {
+    next.trainedState = normalized;
+  } else {
+    delete next.trainedState;
+  }
+  return { ...store, [labId]: next };
 }
 
 /**
@@ -604,6 +783,9 @@ export function mergeProgressStores(
       bestQuizScore: scores.length > 0 ? Math.max(...scores) : null,
       challengesPassed,
       ...(challengesGivenUp.length > 0 ? { challengesGivenUp } : {}),
+      ...((right.trainedState ?? left.trainedState)
+        ? { trainedState: right.trainedState ?? left.trainedState }
+        : {}),
     };
   }
   const activityDates = normalizeActivityDates([

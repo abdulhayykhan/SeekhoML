@@ -483,6 +483,32 @@ Live site: https://seekhoml.vercel.app/
   answer, or challenge changed. 844 tests in 87 files passing
   with typecheck, lint, and build. The SonarCloud quality gate
   is checked after the push, as for every push to `main`.
+- **Phase 6 Step 6.3: done.** First-time user fixes from a
+  simulated walkthrough. No real users were observed for this
+  step, so this is not a real user test. The top five issues
+  found were fixed, and only those five: (1) the home FAQ no
+  longer says four models are coming soon, all five models and
+  the four foundations mini-labs are available now, (2) every
+  model Khelo step now has a What carries over note that says
+  which points and settings are used again in Samjho, Train
+  Karo, and Test Karo, and which ones do not carry, such as the
+  Khelo line not being the training start, (3) every model
+  Train Karo step states its goal up front, for example MSE
+  below 0.05 within 100 steps, and names the method in plain
+  words such as gradient descent, never as a raw id such as
+  gradient-descent, (4) Dekho tells a first-time learner to
+  press Play to watch, or to press Step forward when reduced
+  motion is on, and the hint hides while playing, and (5) every
+  model Khelo step defines its control words in plain English,
+  such as slope, threshold, feature, max depth, K, cluster,
+  and centroid, in a Words in this step panel. The shared
+  panels live in `src/components/lab/FirstTimeGuide.tsx`, and
+  `src/components/lab/first-time-labs.test.tsx` checks the
+  Khelo, Train Karo, and Dekho fixes in all five model labs.
+  No quiz answer, challenge target, or saved progress format
+  changed. 867 tests in 89 files passing with typecheck, lint,
+  and build. The SonarCloud quality gate is checked after the
+  push, as for every push to `main`.
 
 ## The five steps
 

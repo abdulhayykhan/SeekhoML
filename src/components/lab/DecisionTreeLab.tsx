@@ -37,6 +37,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { TreeView } from "./TreeView";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -284,6 +285,35 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           to move the test point. Pick a feature and a threshold for a
           split, set the max depth, and watch the tree grow below.
         </p>
+        <KheloGuide
+          terms={[
+            {
+              term: "Feature",
+              meaning: "one input measurement, x1 or x2 here.",
+            },
+            {
+              term: "Threshold",
+              meaning: "the cut value. Points at or below it go left.",
+            },
+            {
+              term: "Split",
+              meaning: "one yes or no question that divides the points.",
+            },
+            {
+              term: "Max depth",
+              meaning: "the most split levels the tree may grow.",
+            },
+            {
+              term: "Class",
+              meaning: "the label the model must predict, 0 or 1 here.",
+            },
+            {
+              term: "Test point",
+              meaning: "the amber diamond, a new point with no label yet.",
+            },
+          ]}
+          carryOver="Points you move or add, and your max depth, are used again in Train Karo and Test Karo, and changing them resets the trained tree. The feature and threshold manual split is only for exploring here, the tree picks its own splits when it trains. The test point is the point the trained tree labels in Test Karo."
+        />
         <div className="mt-4">
           <ScatterPlot
             points={points}
@@ -492,12 +522,12 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     train: (
       <div>
         <h2 className="text-xl font-semibold">Grow the tree, one split at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
-          Training uses {content.train.method} on{" "}
-          {content.train.lossName}. Step grows the tree by one split,
-          the leaf with the best information gain, within the max
-          depth of {maxDepth}. There is no learning rate to tune.
-        </p>
+        <TrainGoal
+          goal="With the starting points, train two steps at max depth 2. The error should reach 0 and the test point should be class 1."
+          method={content.train.method}
+          lossName={content.train.lossName}
+          detail={`Step grows the tree by one split, the leaf with the best information gain, within the max depth of ${maxDepth} you set in Khelo. There is no learning rate to tune.`}
+        />
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>

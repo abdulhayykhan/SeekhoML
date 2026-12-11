@@ -33,6 +33,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
@@ -267,6 +268,29 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
           grouped into. The amber squares are the centroids, and the
           points are coloured by cluster.
         </p>
+        <KheloGuide
+          terms={[
+            { term: "K", meaning: "how many clusters the points form." },
+            {
+              term: "Cluster",
+              meaning: "a group of points that sit close together.",
+            },
+            {
+              term: "Centroid",
+              meaning: "the centre of a cluster, shown as an amber square.",
+            },
+            {
+              term: "Test point",
+              meaning: "the amber diamond, a new point with no label yet.",
+            },
+            {
+              term: "WCSS",
+              meaning:
+                "within cluster sum of squares, how spread out the clusters are. Lower is tighter.",
+            },
+          ]}
+          carryOver="Points you move or add, and your K, are used again in Train Karo and Test Karo, and changing them resets the trained centroids. The centroids shown here are the final ones for your K. Train Karo starts again from the starting centroids and moves them step by step. The test point is assigned to a cluster in Test Karo."
+        />
         <div className="mt-4">
           <ScatterPlot
             points={points}
@@ -423,13 +447,12 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     train: (
       <div>
         <h2 className="text-xl font-semibold">Move the centroids, one step at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
-          Training uses {content.train.method} on{" "}
-          {content.train.lossName}. Step runs one Lloyd iteration:
-          every point joins its nearest centroid, then each centroid
-          moves to the mean of its points. There is no learning rate
-          to tune.
-        </p>
+        <TrainGoal
+          goal="At K = 2, bring the WCSS below 12 in one step, then keep stepping until the centroids settle and stop moving."
+          method={content.train.method}
+          lossName={content.train.lossName}
+          detail="Step runs one Lloyd iteration: every point joins its nearest centroid, then each centroid moves to the mean of its points. There is no learning rate to tune."
+        />
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>

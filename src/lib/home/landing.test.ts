@@ -42,6 +42,16 @@ describe("landing content", () => {
     }
   });
 
+  it("says all five models are available now, with no stale coming soon claim", () => {
+    const answer = FAQS.find(
+      (faq) => faq.question === "Which models can I learn?",
+    )?.answer;
+
+    expect(answer).toMatch(/All five are available now/);
+    expect(answer).toMatch(/four foundations mini-labs/);
+    expect(answer).not.toMatch(/coming soon/i);
+  });
+
   it("lists only honest hero facts", () => {
     expect(HERO_FACTS).toEqual([
       "5 models",

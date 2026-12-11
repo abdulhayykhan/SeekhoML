@@ -45,6 +45,7 @@ import {
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { HistoryStrip } from "./HistoryStrip";
@@ -434,6 +435,25 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           the line with the sliders. Watch the MSE change as the line fits
           better or worse.
         </p>
+        <KheloGuide
+          terms={[
+            { term: "Slope m", meaning: "how steep the line is." },
+            {
+              term: "Intercept c",
+              meaning: "where the line crosses the y axis, at x = 0.",
+            },
+            {
+              term: "Outlier",
+              meaning: "a point far from the other points.",
+            },
+            {
+              term: "MSE",
+              meaning:
+                "mean squared error, the average squared miss. Lower is better.",
+            },
+          ]}
+          carryOver="Points you move or add, and the outlier if you show it, are used again in Samjho and Train Karo. Your slope and intercept are used in Samjho and in the hidden challenge in Test Karo. Training itself starts from m = 0, c = 0, not from your Khelo line."
+        />
         <div className="mt-4">
           <ScatterPlot
             points={allPoints}
@@ -600,9 +620,12 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     train: (
       <div>
         <h2 className="text-xl font-semibold">Train the line</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
-          {`Training uses ${content.train.method} on ${content.train.lossName}, starting with a learning rate of ${content.train.defaultLearningRate}.`}
-        </p>
+        <TrainGoal
+          goal="Bring the MSE below 0.05 within 100 steps. Press Step to train one step at a time, or Play to run."
+          method={content.train.method}
+          lossName={content.train.lossName}
+          detail={`It starts at m = 0, c = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}
+        />
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>

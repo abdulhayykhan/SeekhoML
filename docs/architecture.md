@@ -285,6 +285,20 @@ by the lab panels:
   Test Split is the documented exception: split, memorise,
   predict, score is a procedure order with no evolving parameters
   or loss per step, so no history is faked for it.
+- `src/components/lab/FirstTimeGuide.tsx`: the first-time user
+  panels, Phase 6 Step 6.3, from a simulated walkthrough with no
+  real users observed. `KheloGuide` defines the Khelo control
+  words in plain English and states what carries over into
+  Samjho, Train Karo, and Test Karo, per lab, so the state link
+  between steps is never silent. `TrainGoal` states the Train
+  Karo goal up front and names the training method in plain
+  words, mapping the raw content ids gradient-descent,
+  greedy-splitting, distance-voting, and lloyds-iterations to
+  plain names, with unknown ids de-hyphenated. The Dekho player
+  shows a press Play hint while paused, or a press Step forward
+  hint under reduced motion, and hides it while playing. The
+  home FAQ in `src/lib/home/landing.ts` says all five models and
+  the four foundations mini-labs are available now.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
@@ -689,6 +703,12 @@ wording that disagreed with the arithmetic, with proofs in
 `src/lib/content/accuracy-audit.test.ts`. Phase 6 Step 6.2 closed with
 844 tests in 87 files: Samjho sentences are at most 20 words,
 proved in `src/lib/content/samjho-language.test.ts`, with new
-terms defined at first use. Run them with `npm test`. Typecheck with
+terms defined at first use. Phase 6 Step 6.3 closed with 867
+tests in 89 files: the five first-time user fixes from a
+simulated walkthrough, with no real users observed, checked in
+all five model labs in
+`src/components/lab/first-time-labs.test.tsx` and in
+`src/components/lab/FirstTimeGuide.test.tsx`, plus the home FAQ
+and Dekho hint tests. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

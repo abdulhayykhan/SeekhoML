@@ -34,6 +34,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { HistoryStrip } from "./HistoryStrip";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -247,6 +248,24 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
           many neighbours vote. The amber rings are the K nearest
           neighbours of the test point.
         </p>
+        <KheloGuide
+          terms={[
+            { term: "K", meaning: "how many neighbours vote." },
+            {
+              term: "Neighbour",
+              meaning: "a stored point near the test point.",
+            },
+            {
+              term: "Class",
+              meaning: "the label the model must predict, 0 or 1 here.",
+            },
+            {
+              term: "Test point",
+              meaning: "the amber diamond, a new point with no label yet.",
+            },
+          ]}
+          carryOver="The points here are the stored neighbours. Your K and your test point are used again in Samjho, in the Train Karo vote, and in the Test Karo challenges. Changing K or the test point resets the vote reveal in Train Karo."
+        />
         <div className="mt-4">
           <ScatterPlot
             points={points}
@@ -416,13 +435,12 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     train: (
       <div>
         <h2 className="text-xl font-semibold">Vote, one neighbour at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
-          KNN has no training phase, so there is nothing to train and
-          no learning rate. Training uses {content.train.method} on{" "}
-          {content.train.lossName}. Step reveals the nearest
-          neighbours one by one, in distance order, and the vote tally
-          updates live.
-        </p>
+        <TrainGoal
+          goal="Reveal the neighbours one by one and watch the vote. With the starting setup at K = 3 the test point is class 0, even though its single nearest neighbour is class 1."
+          method={content.train.method}
+          lossName={content.train.lossName}
+          detail="KNN has no training phase, so there is nothing to train and no learning rate. Step reveals the nearest neighbours in distance order, and the vote tally updates live."
+        />
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>

@@ -221,6 +221,18 @@ describe("DekhoPlayer stages", () => {
   });
 });
 
+describe("DekhoPlayer first-time hint, Phase 6 Step 6.3", () => {
+  it("tells a first-time learner to press Play, then hides the hint while playing", () => {
+    renderPlayer();
+
+    expect(screen.getByText(/Press Play to watch/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+
+    expect(screen.queryByText(/Press Play to watch/i)).not.toBeInTheDocument();
+  });
+});
+
 describe("DekhoPlayer reduced motion", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -233,6 +245,10 @@ describe("DekhoPlayer reduced motion", () => {
       renderPlayer();
 
       expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
+      expect(screen.queryByText(/Press Play to watch/i)).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/Press Step forward to move through/i),
+      ).toBeInTheDocument();
       expect(
         screen.getByText(/Reduced motion is on/),
       ).toBeInTheDocument();

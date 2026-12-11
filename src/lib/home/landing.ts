@@ -135,7 +135,7 @@ export const FAQS: readonly FaqEntry[] = [
   {
     question: "Which models can I learn?",
     answer:
-      "Five models: Linear Regression, Logistic Regression, Decision Tree, K-Nearest Neighbours, and K-Means. Linear Regression is available now, and the other four are coming soon.",
+      "Five models: Linear Regression, Logistic Regression, Decision Tree, K-Nearest Neighbours, and K-Means. All five are available now, along with four foundations mini-labs on train and test data, overfitting, bias and variance, and loss curves.",
   },
   {
     question: "How long does one lab take?",

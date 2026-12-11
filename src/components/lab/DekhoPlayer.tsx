@@ -459,6 +459,20 @@ export function DekhoPlayer({
         </svg>
       </div>
 
+      {!effectivePlaying && !isAtEnd ? (
+        <p
+          role="status"
+          className="lab-glass mt-4 border-2 px-4 py-3 text-base font-medium leading-7 text-foreground"
+          style={{ borderColor: STEP_ACCENTS.dekho.color }}
+        >
+          {reducedMotion
+            ? "Press Step forward to move through the walkthrough one stage at a time."
+            : stageIndex === 0 && shrinkStep === 0
+              ? "Press Play to watch the model work, stage by stage. You can pause, step back, or step forward at any time."
+              : "Press Play to keep watching, or use Step forward and Step back to move one stage at a time."}
+        </p>
+      ) : null}
+
       <h3 className="mt-4 text-lg font-semibold">{stage.title}</h3>
       <p className="mt-1 text-base leading-7 text-muted">
         {stage.description}

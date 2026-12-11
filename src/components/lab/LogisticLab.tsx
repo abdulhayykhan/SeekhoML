@@ -39,6 +39,7 @@ import {
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { HistoryStrip } from "./HistoryStrip";
@@ -431,6 +432,32 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           boundary with the sliders and watch the log loss change as
           the curve fits the two classes better or worse.
         </p>
+        <KheloGuide
+          terms={[
+            {
+              term: "Weight w",
+              meaning: "how strongly x pushes the probability up or down.",
+            },
+            {
+              term: "Bias b",
+              meaning: "where the boundary sits before x has any effect.",
+            },
+            {
+              term: "Threshold",
+              meaning:
+                "the cut off probability. At or above it, the model predicts class 1.",
+            },
+            {
+              term: "Class",
+              meaning: "the label the model must predict, 0 or 1 here.",
+            },
+            {
+              term: "Log loss",
+              meaning: "how wrong the probabilities are. Lower is better.",
+            },
+          ]}
+          carryOver="Points you move or add are used again in Samjho and Train Karo. Your weight and bias are used in Samjho and in the hidden challenge in Test Karo. Training itself starts from w = 0, b = 0, not from your Khelo boundary. The threshold only changes which class is predicted, not the training."
+        />
         <div className="mt-4">
           <ScatterPlot
             points={points}
@@ -601,9 +628,12 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     train: (
       <div>
         <h2 className="text-xl font-semibold">Train the boundary</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
-          {`Training uses ${content.train.method} on ${content.train.lossName}, starting with a learning rate of ${content.train.defaultLearningRate}.`}
-        </p>
+        <TrainGoal
+          goal="Bring the log loss below 0.20 within 100 steps. Press Step to train one step at a time, or Play to run."
+          method={content.train.method}
+          lossName={content.train.lossName}
+          detail={`It starts at w = 0, b = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}
+        />
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>

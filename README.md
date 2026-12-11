@@ -18,7 +18,7 @@ Live site: https://seekhoml.vercel.app/
 - **Phase 1: done, gate passed.** Lab shell, home page model map, shared lab
   components, quiz and challenges, progress saved in localStorage, responsive
   and touch pass, logo and site icon. 220 tests in 23 files, all passing.
-- **Phase 2: in progress.** Linear Regression lab, built step by step from
+- **Phase 2: done, gate passed.** Linear Regression lab, built step by step from
   its audited spec. Step 2.1 done: the spec is checked against the model
   module with real arithmetic, and the hidden dataset is defined
   (points (0, 1), (1, 2), (2, 3), (3, 4) on y = x + 1, MSE below 0.05
@@ -61,7 +61,7 @@ Live site: https://seekhoml.vercel.app/
   learning rate 0.01, and the hidden dataset reaches below 0.05 in 40
   steps, with the visible fit failing the hidden challenge at hidden
   MSE 3.5.
-- **Phase 3: in progress.** Logistic Regression spec and model module
+- **Phase 3: done, gate passed.** Logistic Regression spec and model module
   done: the spec is checked against the model module with real
   arithmetic, and the hidden dataset is defined (points (0, 0),
   (1, 0), (2, 1), (3, 1), separated between 1 and 2, log loss below
@@ -191,7 +191,10 @@ Live site: https://seekhoml.vercel.app/
   and rises back to 2.0000, a 300 percent rise from its minimum,
   the overfitting signal. The home card links to the mini-lab
   and shows progress. All four Foundations mini-labs are now
-  built. The Phase 3 gate has not run yet.
+  built. The Phase 3 gate passed: all five MVP model labs and all
+  four Foundations mini-labs verified through all five steps,
+  progress persistence verified, and 646 tests in 68 files passing
+  with typecheck, lint, and build.
 
 ## The five steps
 
@@ -343,7 +346,8 @@ SeekhoML
     │   ├── layout.tsx           # Root layout, metadata, viewport
     │   ├── icon.svg             # Site icon
     │   ├── design-system/page.tsx
-    │   └── models/[slug]/page.tsx   # Lab route, Coming soon for unknown slugs
+    │   ├── models/[slug]/page.tsx   # Lab route, Coming soon for unknown slugs
+    │   └── foundations/[slug]/page.tsx # Foundations mini-lab route
     ├── components/
     │   ├── Logo.tsx
     │   ├── ScatterPlot.tsx      # Draggable points, touch aware
@@ -361,7 +365,12 @@ SeekhoML
     │   │   ├── DecisionTreeLab.tsx # Decision Tree lab panels
     │   │   ├── TreeView.tsx     # Decision Tree view
     │   │   ├── KnnLab.tsx       # K-Nearest Neighbours lab panels
-    │   │   └── KMeansLab.tsx    # K-Means lab panels
+    │   │   ├── KMeansLab.tsx    # K-Means lab panels
+    │   │   ├── TrainMechanics.tsx # Gradient step mechanics view
+    │   │   ├── TrainTestSplitLab.tsx # Foundations mini-lab panels
+    │   │   ├── OverfittingUnderfittingLab.tsx # Foundations mini-lab panels
+    │   │   ├── BiasVarianceLab.tsx # Foundations mini-lab panels
+    │   │   └── LossCurveLab.tsx  # Foundations mini-lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
         ├── design-tokens.ts     # Step accents, colours, glass, motion
@@ -377,22 +386,25 @@ SeekhoML
         ├── home/
         │   ├── model-map.ts     # Five MVP models, four foundations
         │   └── landing.ts       # Home page sections, FAQ
+        ├── foundations/         # Foundations ids, maths, and content
         ├── lab/navigation.ts    # Step parsing and reachability
         ├── lab/dekho.ts         # Dekho stage maths and line fit
         ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
         ├── lab/dekho-knn.ts       # Dekho stage maths and neighbour links
         ├── lab/dekho-decision-tree.ts # Dekho stage maths and tree splits
         ├── lab/dekho-kmeans.ts      # Dekho stage maths and centroid moves
+        ├── lab/samjho.ts        # Linear Samjho live numbers
         ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
         ├── lab/samjho-knn.ts      # KNN Samjho live numbers
         ├── lab/samjho-decision-tree.ts # Decision Tree Samjho live numbers
         ├── lab/samjho-kmeans.ts     # K-Means Samjho live numbers
+        ├── lab/train.ts         # Linear Train mechanics
         ├── lab/train-logistic.ts  # Logistic Train mechanics
         ├── lab/train-knn.ts       # KNN voting steps
         ├── lab/train-decision-tree.ts # Decision Tree training steps
         ├── lab/train-kmeans.ts      # K-Means Lloyd iterations
         ├── progress/progress.ts # localStorage progress
-        └── challenges/challenge-checks.ts
+        └── challenges/          # Challenge checks, hidden and held-out sets
 ```
 
 ## Model interface and content format

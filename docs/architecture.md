@@ -308,7 +308,8 @@ chosen curve with the diagnosis updating. The challenge
 counts on the overfitting curve, and passes only at epoch 5.
 The home foundations card links to the mini-lab and shows its
 progress. All four Foundations mini-labs are now built; the
-Phase 3 gate has not run yet.
+Phase 3 gate passed, with all five model labs and all four
+mini-labs verified through all five steps.
 
 ## Model interface
 
@@ -476,6 +477,6 @@ clusters instead of classes.
 
 Tests use Vitest + Testing Library and live next to the code they cover
 (`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
-all passing. Run them with `npm test`. Typecheck with
+and Phase 3 closed with 646 tests in 68 files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

@@ -903,6 +903,23 @@ with interactive challenges.
   the KaTeX chunk itself, 263,435 bytes raw and 75,807 gzip plus
   24,383 bytes of KaTeX CSS, but no other route or step does.
 
+- **Audit fix pass, group 6 (part 2, home islands): done.** The
+  home page is now a server component. Static copy renders on the
+  server, and only the progress provider, hero action, progress
+  and continue panels, model and foundations cards, and FAQ
+  toggles are client islands in
+  `src/components/home/HomeProgress.tsx`. The fade-up animation is
+  plain CSS, scroll-driven where supported and simply visible
+  where not, and the root layout no longer wraps every route in
+  Framer Motion, so the home and About pages download none of it.
+  The SaaS sections, progress placeholder, export, reset, and hero
+  continue copy are unchanged. Measured from the local production
+  build manifests: home page assets fell from 781,165 to 649,254
+  bytes raw (239,365 to 196,818 gzip) in this step, and from
+  805,548 raw (243,142 gzip) before group 6. About fell from
+  649,088 raw (193,859 gzip) before group 6 to 622,909 raw
+  (189,177 gzip), with no Framer Motion chunk in either route.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

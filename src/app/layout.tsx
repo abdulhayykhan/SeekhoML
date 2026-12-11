@@ -4,7 +4,6 @@ import "./globals.css";
 
 import { Analytics } from "@vercel/analytics/next";
 
-import { MotionProvider } from "@/components/MotionProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
@@ -82,7 +81,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <MotionProvider>{children}</MotionProvider>
+        {children}
         {/* Vercel Web Analytics, Phase 7 Step 7.2. Page views only,
             no custom events. Collection starts once analytics is
             enabled for the project in the Vercel dashboard. */}

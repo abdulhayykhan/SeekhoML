@@ -48,8 +48,13 @@ foundations route does the same with `FOUNDATION_IDS` from
 - `src/app/globals.css` holds the design tokens as CSS variables and the
   glassmorphism styles (`.lab-glass`), plus the neubrutalist button and
   card styles.
-- `src/app/page.tsx` is the home page. It reads progress with
-  `readProgress()` after mount, showing a neutral loading placeholder
+- `src/app/page.tsx` is the home page, a server component since
+  audit group 6. Static copy renders on the server, and only the
+  progress islands and FAQ toggles in
+  `src/components/home/HomeProgress.tsx` are client components.
+  The fade-up animation is plain CSS in `globals.css`, so the home
+  and About pages download no Framer Motion. The progress island
+  reads progress with `readProgress()` after mount, showing a neutral loading placeholder
   that reserves the progress panel space until then, so saved
   progress never flashes as zero. It shows the overall progress
   summary (completion ring across all 9 labs, total challenges
@@ -941,10 +946,11 @@ answer value itself stays hidden until the solution.
   Both matter because answering disables the option buttons, a
   pass disables Check, and giving up removes its buttons, so
   focus would otherwise fall to the page body.
-- Reduced motion: `src/components/MotionProvider.tsx` wraps the
-  app in MotionConfig with reducedMotion user from the root
-  layout, so Framer Motion transform animation stops app wide,
-  not only on the home page and in LabShell. The reduced motion
+- Reduced motion: `src/components/MotionProvider.tsx` wraps each
+  lab in MotionConfig with reducedMotion user from LabShell, so
+  Framer Motion transform animation stops in the labs. The home
+  page fade-up is CSS and stops under the reduced motion block,
+  and the About page has no motion. The reduced motion
   CSS block stops CSS animation and transitions on every
   element. Dekho already disabled autoplay and its stage
   animation under reduced motion, and still does. Opacity fades

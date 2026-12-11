@@ -48,7 +48,7 @@
  * interactive core and never waits below the fold.
  */
 
-import { motion, MotionConfig } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   useCallback,
@@ -83,6 +83,7 @@ import { ProgressStorageNotice } from "@/components/ProgressStorageNotice";
 import { LabSessionContext, type LabSession } from "./lab-session";
 import { StepNav } from "./StepNav";
 import { Logo } from "@/components/Logo";
+import { MotionProvider } from "@/components/MotionProvider";
 
 export interface LabShellProps {
   modelId: LabId;
@@ -286,7 +287,7 @@ export function LabShell({
   const previous = previousStep(currentStep);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionProvider>
       <LabSessionContext.Provider value={session}>
       <main
         ref={shellRef}
@@ -410,6 +411,6 @@ export function LabShell({
       </div>
       </main>
       </LabSessionContext.Provider>
-    </MotionConfig>
+    </MotionProvider>
   );
 }

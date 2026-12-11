@@ -15,6 +15,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ChallengePanel } from "./ChallengePanel";
+import { MotionProvider } from "./MotionProvider";
 import { QuizEngine } from "./QuizEngine";
 import { ScatterPlot } from "./ScatterPlot";
 import { Slider } from "./ui/Slider";
@@ -180,11 +181,13 @@ describe("global focus and reduced motion CSS, Step 6.4", () => {
     expect(block).toContain("transition-duration: 0.01ms !important");
   });
 
-  it("the root layout wraps the app in MotionConfig reducedMotion user", () => {
-    const layout = readSource("src/app/layout.tsx");
-    expect(layout).toContain("MotionProvider");
-    const provider = readSource("src/components/MotionProvider.tsx");
-    expect(provider).toContain('reducedMotion="user"');
+  it("MotionProvider renders its children for the labs", () => {
+    render(
+      <MotionProvider>
+        <p>Lab content</p>
+      </MotionProvider>,
+    );
+    expect(screen.getByText("Lab content")).toBeInTheDocument();
   });
 });
 

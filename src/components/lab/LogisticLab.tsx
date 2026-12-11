@@ -53,6 +53,7 @@ import { computeLogisticSamjhoNumbers } from "@/lib/lab/samjho-logistic";
 import {
   TRAIN_STEP_CAP,
   describeLossStatus,
+  runGradientDescentToEnd,
   type TrainMechanics as TrainMechanicsData,
 } from "@/lib/lab/train";
 import { computeLogisticTrainMechanics } from "@/lib/lab/train-logistic";
@@ -227,6 +228,32 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
       divergedRef.current = true;
       setPlaying(false);
     }
+  }
+
+  // Jump to End, Phase 4 Step 4.1: run the remaining gradient steps
+  // through the shared model module to the step cap, stopping early
+  // if a step grows the loss, exactly as Play would.
+  function jumpToEnd() {
+    setPlaying(false);
+    if (divergedRef.current) {
+      return;
+    }
+    const run = runGradientDescentToEnd(trainStateRef.current, (state) =>
+      logisticRegression.trainStep(state, dataset, { learningRate }),
+    );
+    trainStateRef.current = run.state;
+    setTrainState(run.state);
+    if (run.lastBefore && run.lastResult) {
+      setLastMechanics(
+        computeLogisticTrainMechanics(
+          run.lastBefore,
+          run.lastResult,
+          points,
+          learningRate,
+        ),
+      );
+    }
+    divergedRef.current = run.diverged;
   }
 
   function resetTraining() {
@@ -511,6 +538,9 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetTraining}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainState.step === 0}
+            atEnd={diverged || reachedCap}
             onSpeedChange={setSpeed}
             onLearningRateChange={handleLearningRateChange}
           />
@@ -525,13 +555,13 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           >
             The loss grew instead of shrinking. The learning rate is too
             high, so the step overshot the best boundary. Training
-            stopped. Lower the learning rate and press Reset to try
-            again.
+            stopped. Lower the learning rate and press Reset to start to
+            try again.
           </p>
         ) : null}
         {reachedCap ? (
           <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
-            {`Reached the ${TRAIN_STEP_CAP} step limit. Press Reset to train again.`}
+            {`Reached the ${TRAIN_STEP_CAP} step limit. Press Reset to start to train again.`}
           </p>
         ) : null}
         {shownMechanics ? (

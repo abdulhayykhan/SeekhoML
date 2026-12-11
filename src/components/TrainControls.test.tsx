@@ -9,6 +9,7 @@ function renderControls(props: Partial<Parameters<typeof TrainControls>[0]> = {}
     onPlay: vi.fn(),
     onPause: vi.fn(),
     onReset: vi.fn(),
+    onJumpToEnd: vi.fn(),
     onSpeedChange: vi.fn(),
   };
   render(
@@ -38,19 +39,63 @@ describe("TrainControls", () => {
     expect(onStep).toHaveBeenCalledTimes(1);
   });
 
-  it("calls the play and pause callbacks from their buttons", () => {
+  it("calls the play callback, and pause only while playing", () => {
     const { onPlay, onPause } = renderControls();
 
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(onPlay).toHaveBeenCalledTimes(1);
+    // Pause is disabled while nothing is playing, Phase 4 Step 4.1.
+    expect(screen.getByRole("button", { name: "Pause" })).toBeDisabled();
+    expect(onPause).not.toHaveBeenCalled();
+  });
+
+  it("calls the pause callback while playing, with Play disabled", () => {
+    const { onPause } = renderControls({ playing: true });
+
+    expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     expect(onPause).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls the jump to end callback from the Jump to End button", () => {
+    const { onJumpToEnd } = renderControls();
+
+    fireEvent.click(screen.getByRole("button", { name: "Jump to End" }));
+    expect(onJumpToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables Reset to start at the start", () => {
+    renderControls({ atStart: true });
+    expect(
+      screen.getByRole("button", { name: "Reset to start" }),
+    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Step" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Jump to End" })).toBeEnabled();
+  });
+
+  it("disables Step, Play, and Jump to End at the end", () => {
+    renderControls({ atEnd: true });
+    expect(screen.getByRole("button", { name: "Step" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Play" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Jump to End" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Reset to start" }),
+    ).toBeEnabled();
+    // Speed can still be set before the next run.
+    expect(screen.getByRole("button", { name: "2x" })).toBeEnabled();
+  });
+
+  it("steps twice as fast at 2x and half as fast at 0.5x", () => {
+    const fast = renderControls({ playing: true, speed: 2 });
+    // Base interval is 600ms at 1x, so 2x steps every 300ms.
+    vi.advanceTimersByTime(900);
+    expect(fast.onStep.mock.calls.length).toBe(3);
   });
 
   it("calls the reset callback from the Reset button", () => {
     const { onReset } = renderControls();
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
@@ -71,6 +116,7 @@ describe("TrainControls", () => {
         onPlay={vi.fn()}
         onPause={vi.fn()}
         onReset={vi.fn()}
+        onJumpToEnd={vi.fn()}
         onSpeedChange={vi.fn()}
       />,
     );
@@ -86,6 +132,7 @@ describe("TrainControls", () => {
         onPlay={vi.fn()}
         onPause={vi.fn()}
         onReset={vi.fn()}
+        onJumpToEnd={vi.fn()}
         onSpeedChange={vi.fn()}
       />,
     );

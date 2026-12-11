@@ -1,13 +1,20 @@
 "use client";
 
 /**
- * TrainControls, Phase 1 Step 1.3.
+ * TrainControls, Phase 1 Step 1.3, uniform in Phase 4 Step 4.1.
  *
- * The transport controls for training a model: Step, Play, Pause, Reset,
- * a speed control, and a learning rate slider when the caller supplies
- * one. The component holds no model logic. Play advances on a timer that
- * calls onStep, Pause stops that timer, and Reset and Step call their
- * callbacks exactly once per click.
+ * The transport controls for training a model, the same in every lab:
+ * Step, Play, Pause, Reset to start, Jump to End, a speed control
+ * (0.5x, 1x, 2x), and a learning rate slider when the caller supplies
+ * one. The component holds no model logic. Play advances on a timer
+ * that calls onStep at the chosen speed, Pause stops that timer, and
+ * Step, Reset to start, and Jump to End call their callbacks exactly
+ * once per click. The caller says where training stands with atStart
+ * and atEnd, and the disabled states follow from that one rule: at
+ * the start there is nothing to reset, at the end there is no next
+ * step, Play is off while already playing, and Pause is only on
+ * while playing. Speed stays changeable so the learner can set it
+ * before pressing Play.
  */
 
 import { useEffect, useRef } from "react";
@@ -28,6 +35,11 @@ export interface TrainControlsProps {
   onPlay: () => void;
   onPause: () => void;
   onReset: () => void;
+  onJumpToEnd: () => void;
+  /** Training is at step 0, so Reset to start has nothing to undo. */
+  atStart?: boolean;
+  /** Training reached its end, so no further step can run. */
+  atEnd?: boolean;
   onSpeedChange: (speed: TrainSpeed) => void;
   onLearningRateChange?: (value: number) => void;
   disabled?: boolean;
@@ -47,6 +59,9 @@ export function TrainControls({
   onPlay,
   onPause,
   onReset,
+  onJumpToEnd,
+  atStart = false,
+  atEnd = false,
   onSpeedChange,
   onLearningRateChange,
   disabled = false,
@@ -77,7 +92,7 @@ export function TrainControls({
         <Button
           variant="primary"
           accent="train"
-          disabled={disabled}
+          disabled={disabled || atEnd}
           onClick={onStep}
         >
           Step
@@ -85,7 +100,7 @@ export function TrainControls({
         <Button
           variant="primary"
           accent="train"
-          disabled={disabled}
+          disabled={disabled || atEnd || playing}
           onClick={onPlay}
         >
           Play
@@ -93,7 +108,7 @@ export function TrainControls({
         <Button
           variant="secondary"
           accent="train"
-          disabled={disabled}
+          disabled={disabled || !playing}
           onClick={onPause}
         >
           Pause
@@ -101,10 +116,18 @@ export function TrainControls({
         <Button
           variant="secondary"
           accent="train"
-          disabled={disabled}
+          disabled={disabled || atStart}
           onClick={onReset}
         >
-          Reset
+          Reset to start
+        </Button>
+        <Button
+          variant="secondary"
+          accent="train"
+          disabled={disabled || atEnd}
+          onClick={onJumpToEnd}
+        >
+          Jump to End
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">

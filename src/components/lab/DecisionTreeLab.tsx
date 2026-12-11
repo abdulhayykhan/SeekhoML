@@ -232,6 +232,19 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: grow the remaining splits one
+  // shared trainStep at a time until the tree is complete at the
+  // chosen max depth, exactly as pressing Step would.
+  function jumpToEnd() {
+    setPlaying(false);
+    let state = trainStateRef.current;
+    while (state.step < trainSteps.totalSplits) {
+      state = decisionTree.trainStep(state, dataset).state;
+    }
+    trainStateRef.current = state;
+    setTrainState(state);
+  }
+
   const trainStatus =
     trainState.step === 0
       ? `Step 0 of ${trainSteps.totalSplits}. Press Step or Play to grow the first split.`
@@ -490,6 +503,9 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={() => resetTraining(maxDepth)}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainState.step === 0}
+            atEnd={treeComplete}
             onSpeedChange={setSpeed}
           />
         </div>
@@ -515,7 +531,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         ) : null}
         {treeComplete && trainState.step > 0 ? (
           <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
-            {`Tree complete at depth ${maxDepth}. Every leaf is pure, so a deeper tree adds no split. Press Reset to grow again.`}
+            {`Tree complete at depth ${maxDepth}. Every leaf is pure, so a deeper tree adds no split. Press Reset to start to grow again.`}
           </p>
         ) : null}
         <p className="mt-3 text-base leading-7 text-muted">

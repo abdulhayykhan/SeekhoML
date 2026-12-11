@@ -220,6 +220,19 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: run the remaining Lloyd
+  // iterations one shared trainStep at a time until the centroids
+  // stop moving, exactly as pressing Step would.
+  function jumpToEnd() {
+    setPlaying(false);
+    let state = trainStateRef.current;
+    while (state.step < trainSteps.totalSteps) {
+      state = kmeans.trainStep(state, dataset).state;
+    }
+    trainStateRef.current = state;
+    setTrainState(state);
+  }
+
   const trainStatus =
     trainState.step === 0
       ? `Step 0 of ${trainSteps.totalSteps}. Press Step or Play to run the first Lloyd iteration.`
@@ -432,6 +445,9 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={() => resetTraining(k)}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainState.step === 0}
+            atEnd={trainingComplete}
             onSpeedChange={setSpeed}
           />
         </div>
@@ -457,7 +473,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         ) : null}
         {trainingComplete && trainState.step > 0 ? (
           <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
-            {`Training converged at step ${trainState.step}. The centroids stopped moving and the WCSS stays ${trainedLoss?.toFixed(2)}. Press Reset to train again.`}
+            {`Training converged at step ${trainState.step}. The centroids stopped moving and the WCSS stays ${trainedLoss?.toFixed(2)}. Press Reset to start to train again.`}
           </p>
         ) : null}
         <p className="mt-3 text-base leading-7 text-muted">

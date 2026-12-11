@@ -4,6 +4,7 @@ import {
   TRAIN_STEP_CAP,
   computeTrainMechanics,
   describeLossStatus,
+  runGradientDescentToEnd,
 } from "./train";
 import {
   createLinearRegressionState,
@@ -120,5 +121,52 @@ describe("describeLossStatus", () => {
 describe("TRAIN_STEP_CAP", () => {
   it("caps Play at 100 steps", () => {
     expect(TRAIN_STEP_CAP).toBe(100);
+  });
+});
+
+describe("runGradientDescentToEnd, Phase 4 Step 4.1", () => {
+  it("runs every step to the cap, with the independently worked out end", () => {
+    const run = runGradientDescentToEnd(
+      createLinearRegressionState({ slope: 0, intercept: 0 }),
+      (state) =>
+        linearRegression.trainStep(state, dataset(), { learningRate: 0.01 }),
+    );
+
+    expect(run.diverged).toBe(false);
+    expect(run.state.step).toBe(TRAIN_STEP_CAP);
+    expect(run.state.lossHistory).toHaveLength(TRAIN_STEP_CAP);
+    // Worked out step by step outside the model module: 100 steps at
+    // learning rate 0.01 from m = 0, c = 0 end near m = 2.0513,
+    // c = 0.7725, MSE 0.0377, close to the least squares line.
+    expect(run.state.parameters.slope).toBeCloseTo(2.0513, 4);
+    expect(run.state.parameters.intercept).toBeCloseTo(0.7725, 4);
+    expect(run.lastResult?.loss).toBeCloseTo(0.0377, 4);
+    expect(run.lastBefore?.step).toBe(TRAIN_STEP_CAP - 1);
+  });
+
+  it("stops at the step that grows the loss instead of running away", () => {
+    const run = runGradientDescentToEnd(
+      createLinearRegressionState({ slope: 0, intercept: 0 }),
+      (state) =>
+        linearRegression.trainStep(state, dataset(), { learningRate: 1 }),
+    );
+
+    expect(run.diverged).toBe(true);
+    expect(run.state.step).toBe(1);
+    expect(run.lastResult?.loss).toBeCloseTo(16539.23, 2);
+  });
+
+  it("runs no step when already at the cap", () => {
+    const atCap = {
+      ...createLinearRegressionState({ slope: 2, intercept: 1 }),
+      step: TRAIN_STEP_CAP,
+    };
+    const run = runGradientDescentToEnd(atCap, (state) =>
+      linearRegression.trainStep(state, dataset(), { learningRate: 0.01 }),
+    );
+
+    expect(run.state).toBe(atCap);
+    expect(run.lastResult).toBeNull();
+    expect(run.diverged).toBe(false);
   });
 });

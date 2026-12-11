@@ -255,6 +255,14 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: see all 8 training sets, so the
+  // running values are the exact decomposition.
+  function jumpToEnd() {
+    setPlaying(false);
+    setsSeenRef.current = TRAINING_SETS.length;
+    setSetsSeen(TRAINING_SETS.length);
+  }
+
   const running =
     setsSeen > 0 ? runningDecomposition(flexibility, setsSeen) : null;
   const currentSet = setsSeen > 0 ? TRAINING_SETS[setsSeen - 1] : null;
@@ -442,6 +450,9 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetTrain}
+            onJumpToEnd={jumpToEnd}
+            atStart={setsSeen === 0}
+            atEnd={setsSeen >= TRAINING_SETS.length}
             onSpeedChange={setSpeed}
           />
         </div>

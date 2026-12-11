@@ -200,6 +200,21 @@ Live site: https://seekhoml.vercel.app/
   excluded from duplication detection only, in
   `.sonarcloud.properties`; they are still analysed for reliability,
   and no production file is excluded. See `docs/contributing.md`.
+- **Phase 4 Step 4.1: done.** Uniform TrainControls in every Train
+  Karo step, all five model labs and all four Foundations mini-labs:
+  Step, Play, Pause, Reset to start, Jump to End, and speed 0.5x, 1x,
+  2x, with the same labels and disabled states everywhere. At the
+  start Reset to start and Pause are disabled; at the end Step, Play,
+  and Jump to End are disabled. Jump to End runs the shared model
+  steps to the defined end, never a hardcoded final answer: gradient
+  descent to the 100 step cap or the step that diverges for Linear
+  and Logistic Regression, the final vote with all K neighbours
+  revealed for KNN, the complete tree for Decision Tree, convergence
+  for K-Means, and the final counter for each Foundations mini-lab
+  (step 4 of 4, degree 7, all 8 training sets, epoch 10). 665 tests
+  in 69 files passing with typecheck, lint, and build. The SonarCloud
+  quality gate is checked after the push, as for every push to
+  `main`.
 
 ## The five steps
 

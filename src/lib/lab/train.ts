@@ -136,3 +136,47 @@ export function describeLossStatus(lossHistory: number[]): LossStatus {
     text: `Loss is falling well: from ${first.toFixed(2)} down to ${last.toFixed(2)} after ${steps} ${steps === 1 ? "step" : "steps"}.`,
   };
 }
+
+/** The outcome of running gradient descent to its defined end. */
+export interface RunToEndResult<S, P> {
+  /** The state after the last step that ran. */
+  state: S;
+  /** The state before the last step that ran, or null if none ran. */
+  lastBefore: S | null;
+  /** The trainStep result of the last step, or null if none ran. */
+  lastResult: TrainStepResult<P> | null;
+  /** True when a step grew the loss and the run stopped there. */
+  diverged: boolean;
+}
+
+/**
+ * Run gradient descent steps through the shared model module until
+ * the step cap or until a step grows the loss, whichever comes
+ * first. This is the Jump to End behaviour for the gradient labs:
+ * every intermediate step really runs, so the loss history, the
+ * trained loss, and the mechanics of the last step are exactly what
+ * pressing Step that many times would have produced. Nothing about
+ * the final parameters is hardcoded.
+ */
+export function runGradientDescentToEnd<S extends { step: number }, P>(
+  initial: S,
+  trainStep: (state: S) => TrainStepResult<P> & { state: S },
+  cap: number = TRAIN_STEP_CAP,
+): RunToEndResult<S, P> {
+  let state = initial;
+  let lastBefore: S | null = null;
+  let lastResult: TrainStepResult<P> | null = null;
+  let diverged = false;
+  while (state.step < cap) {
+    const before = state;
+    const result = trainStep(before);
+    lastBefore = before;
+    lastResult = result;
+    state = result.state;
+    if (result.loss > result.previousLoss) {
+      diverged = true;
+      break;
+    }
+  }
+  return { state, lastBefore, lastResult, diverged };
+}

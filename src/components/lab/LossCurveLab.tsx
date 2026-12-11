@@ -287,6 +287,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: run to the last epoch of the
+  // chosen curve.
+  function jumpToEnd() {
+    setPlaying(false);
+    trainEpochRef.current = MAX_EPOCH;
+    setTrainEpoch(MAX_EPOCH);
+  }
+
   function pointCards(current: CurvePoint) {
     return (
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -512,13 +520,16 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetTrain}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainEpoch === 0}
+            atEnd={trainEpoch >= MAX_EPOCH}
             onSpeedChange={setSpeed}
           />
         </div>
         <p className="mt-5 text-base leading-7 text-foreground" role="status">
           {`Epoch ${trainEpoch} of ${MAX_EPOCH} on the ${info.title} curve.${
             trainEpoch === MAX_EPOCH
-              ? " That is the last epoch. Reset to run it again, or choose another curve in Khelo."
+              ? " That is the last epoch. Reset to start to run it again, or choose another curve in Khelo."
               : " Press Step or Play for the next epoch."
           }`}
         </p>

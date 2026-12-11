@@ -206,6 +206,15 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: KNN trains no parameters, so the
+  // honest end is the final vote, with every one of the K neighbours
+  // revealed in distance order by the shared voting walkthrough.
+  function jumpToEnd() {
+    setPlaying(false);
+    revealedRef.current = k;
+    setRevealedCount(k);
+  }
+
   const revealedSteps = voting.steps.slice(0, revealedCount);
   const lastRevealed =
     revealedSteps.length > 0
@@ -429,6 +438,9 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetVoting}
+            onJumpToEnd={jumpToEnd}
+            atStart={revealedCount === 0}
+            atEnd={revealedCount >= k}
             onSpeedChange={setSpeed}
           />
         </div>
@@ -456,7 +468,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
         ) : null}
         {revealedCount >= k ? (
           <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
-            {`All ${k} neighbours revealed. Final prediction: class ${voting.finalPrediction}. Press Reset to vote again.`}
+            {`All ${k} neighbours revealed. Final prediction: class ${voting.finalPrediction}. Press Reset to start to vote again.`}
           </p>
         ) : null}
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">

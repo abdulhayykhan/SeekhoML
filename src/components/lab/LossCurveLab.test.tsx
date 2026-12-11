@@ -74,7 +74,7 @@ describe("How to Read a Loss Curve mini-lab", () => {
     expect(screen.getAllByText(/Epoch 10 of 10/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Train loss: 0\.1537/)).toBeInTheDocument();
     expect(screen.getAllByText(/falling well/i).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
     expect(screen.getAllByText(/Epoch 0 of 10/).length).toBeGreaterThan(0);
   });
 

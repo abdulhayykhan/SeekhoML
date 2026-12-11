@@ -49,7 +49,7 @@ describe("KMeansLab Train Karo, Phase 3", () => {
     render(<KMeansLab initialStep={"train" as StepId} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Step" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
 
     expect(
       screen.getByText(/Step 0 of 2. Press Step or Play/),

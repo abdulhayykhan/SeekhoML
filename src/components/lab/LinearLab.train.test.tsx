@@ -114,7 +114,7 @@ describe("LinearLab Train Karo, Step 2.5", () => {
     clickStep();
     expect(screen.getByText(/Step 2, MSE/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
 
     expect(screen.getByText("No training data yet.")).toBeInTheDocument();
     expect(

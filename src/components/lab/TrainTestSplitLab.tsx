@@ -127,6 +127,14 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: go straight to the scored step,
+  // split, memorise, predict, and score all done.
+  function jumpToEnd() {
+    setPlaying(false);
+    trainStepRef.current = 4;
+    setTrainStepCount(4);
+  }
+
   const points = SPLIT_DATASET.map((point) => ({ x: point.x, y: point.y }));
   const pointClasses = SPLIT_DATASET.map((point) => point.label);
 
@@ -283,6 +291,9 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetTrain}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainStepCount === 0}
+            atEnd={trainStepCount >= 4}
             onSpeedChange={setSpeed}
           />
         </div>

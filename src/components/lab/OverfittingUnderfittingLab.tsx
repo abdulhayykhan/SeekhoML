@@ -141,6 +141,14 @@ export function OverfittingUnderfittingLab({
     }
   }
 
+  // Jump to End, Phase 4 Step 4.1: raise the degree to 7, where the
+  // curve memorises the train points.
+  function jumpToEnd() {
+    setPlaying(false);
+    trainDegreeRef.current = 7;
+    setTrainDegree(7);
+  }
+
   const points = [...TRAIN_POINTS, ...TEST_POINTS].map((point) => ({
     x: point.x,
     y: point.y,
@@ -351,6 +359,9 @@ export function OverfittingUnderfittingLab({
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onReset={resetTrain}
+            onJumpToEnd={jumpToEnd}
+            atStart={trainDegree === 0}
+            atEnd={trainDegree >= 7}
             onSpeedChange={setSpeed}
           />
         </div>

@@ -187,8 +187,23 @@ by the lab panels:
 - `LossChart.tsx`: the live loss curve from the training loss history.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
-- `TrainControls.tsx`: Step, Play, Speed, Reset and the learning rate.
-  Play advances on a timer that calls the step callback.
+- `TrainControls.tsx`: the uniform training transport, Phase 4
+  Step 4.1, used by every Train Karo step in the five model labs and
+  the four Foundations mini-labs. Step, Play, Pause, Reset to start,
+  Jump to End, speed 0.5x, 1x, 2x, and the learning rate when the
+  caller supplies one. Play advances on a timer that calls the step
+  callback at the chosen speed. The caller reports `atStart` and
+  `atEnd`, and the disabled states follow one rule: Reset to start is
+  disabled at the start, Step, Play, and Jump to End are disabled at
+  the end, Play is disabled while playing, and Pause is enabled only
+  while playing. Jump to End is the caller running its shared model
+  steps to the defined end: `runGradientDescentToEnd` in
+  `src/lib/lab/train.ts` for the gradient labs (100 step cap, stopping
+  at the step that grows the loss), repeated `trainStep` calls for
+  Decision Tree and K-Means, the final vote for KNN, and the final
+  counter for each Foundations mini-lab. No final parameters are
+  hardcoded, so the trained loss and challenge checks read exactly
+  what stepping there would have produced.
 - `src/components/lab/TrainMechanics.tsx`: the step-by-step view of one
   gradient descent step, in order, with the parameter update
   highlighted when the step just ran.
@@ -477,6 +492,7 @@ clusters instead of classes.
 
 Tests use Vitest + Testing Library and live next to the code they cover
 (`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
-and Phase 3 closed with 646 tests in 68 files, all passing. Run them with `npm test`. Typecheck with
+Phase 3 closed with 646 tests in 68 files, and Phase 4 Step 4.1
+closed with 665 tests in 69 files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

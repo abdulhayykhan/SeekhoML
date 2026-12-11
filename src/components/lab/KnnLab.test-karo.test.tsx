@@ -52,7 +52,7 @@ describe("KnnLab Train Karo, Phase 3", () => {
     render(<KnnLab initialStep={"train" as StepId} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Step" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
 
     expect(
       screen.getByText(/Step 0 of 3. Press Step or Play/),

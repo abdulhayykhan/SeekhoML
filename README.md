@@ -548,6 +548,17 @@ Live site: https://seekhoml.vercel.app/
   in 90 files passing with typecheck, lint, and build. The
   SonarCloud quality gate is checked after the push, as for
   every push to `main`.
+- **Phase 6 gate: PASS.** Content hardening and QA is complete:
+  accuracy audit with no wrong quiz answer, Samjho language pass,
+  top five first-time user fixes from a simulated walkthrough with
+  no real users observed, and performance and accessibility fixes
+  with honest limits, no Lighthouse score claimed, no screen
+  reader or real phone browser used. Gate verification: 886 tests
+  in 90 files, typecheck, lint, and build passing with 16 static
+  pages, banned checks 0, home plus all 9 labs at all 5 steps
+  returning HTTP 200 on the live site, 46 of 46 URLs. The plan
+  done line about a first-time user finishing a lab unaided is
+  not claimed as proven, because no real user was observed.
 
 ## The five steps
 

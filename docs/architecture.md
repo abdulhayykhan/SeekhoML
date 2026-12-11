@@ -787,6 +787,11 @@ and Dekho hint tests. Phase 6 Step 6.4 closed with 886 tests in
 global focus-visible and reduced motion CSS, quiz and challenge
 focus moves, native slider and quiz controls, and the per slug
 dynamic import structure, in
-`src/components/accessibility.test.tsx`. Run them with `npm test`. Typecheck with
+`src/components/accessibility.test.tsx`. The Phase 6 gate passed
+with the same 886 tests in 90 files, typecheck, lint, and build
+passing, banned checks 0, and home plus all 9 labs at all 5
+steps returning HTTP 200 live, 46 of 46 URLs. No real user was
+observed in Phase 6, so a first-time user finishing a lab
+unaided is not claimed as proven. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

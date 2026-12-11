@@ -272,6 +272,7 @@ describe("LinearLab progress saving, Step 1.5", () => {
     expect(savedProgress().linear).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,
+      lastQuizScore: 100,
       challengesPassed: [],
     });
   });

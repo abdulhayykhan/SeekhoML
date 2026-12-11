@@ -215,6 +215,7 @@ describe("KnnLab progress saving, Phase 3", () => {
     expect(savedProgress().knn).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,
+      lastQuizScore: 100,
       challengesPassed: [],
     });
   });

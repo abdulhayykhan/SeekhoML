@@ -11,6 +11,8 @@
 
 import katex from "katex";
 
+import { formatNumber } from "@/lib/lab/format-number";
+
 export interface LiveValue {
   key: string;
   label: string;
@@ -39,6 +41,7 @@ export function FormulaPanel({ latex, plain, liveValues = [] }: FormulaPanelProp
       {rendered ? (
         <>
           <span
+            aria-hidden="true"
             data-testid="formula-katex"
             className="block overflow-x-auto text-base text-foreground sm:text-lg"
             dangerouslySetInnerHTML={{ __html: rendered }}
@@ -59,7 +62,7 @@ export function FormulaPanel({ latex, plain, liveValues = [] }: FormulaPanelProp
             >
               <dt className="text-xs font-medium text-muted">{item.label}</dt>
               <dd className="mt-0.5 font-mono text-base font-semibold text-foreground">
-                {item.value.toFixed(2)}
+                {formatNumber(item.value, 2)}
               </dd>
             </div>
           ))}

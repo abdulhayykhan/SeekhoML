@@ -42,8 +42,8 @@ export async function generateMetadata({
   return {
     title:
       foundation && foundation.available
-        ? `${foundation.title} mini-lab | SeekhoML`
-        : "Coming soon | SeekhoML",
+        ? `${foundation.title} mini-lab`
+        : "Coming soon",
     description:
       foundation && foundation.available
         ? `${foundation.title}: ${foundation.description}`

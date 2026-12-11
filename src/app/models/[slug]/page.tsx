@@ -44,7 +44,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const model = MODEL_MAP.find((entry) => entry.id === slug);
   return {
-    title: model ? `${model.title} lab | SeekhoML` : "Coming soon | SeekhoML",
+    title: model ? `${model.title} lab` : "Coming soon",
     description: model
       ? `${model.title}: ${model.tagline}`
       : "This SeekhoML lab is coming soon.",

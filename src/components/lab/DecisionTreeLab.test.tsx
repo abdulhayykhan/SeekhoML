@@ -222,6 +222,7 @@ describe("DecisionTreeLab progress saving, Phase 3", () => {
     expect(savedProgress()["decision-tree"]).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,
+      lastQuizScore: 100,
       challengesPassed: [],
     });
   });

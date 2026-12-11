@@ -99,7 +99,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
 
     expect(
       screen.getByText(
-        /Current loss \(classification error\): 0.0000 after 2 training steps/,
+        /Current loss \(classification error\): 0.0000 after 2 steps of training/,
       ),
     ).toBeInTheDocument();
     expect(

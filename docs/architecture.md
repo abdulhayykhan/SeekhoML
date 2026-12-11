@@ -486,7 +486,8 @@ by the lab panels:
 
 `src/lib/progress/progress.ts` reads and writes the progress store in
 localStorage under the key `seekhoml-progress-v1`. Per lab it stores
-completed steps, the best quiz score, passed challenge ids, and an
+completed steps, the best quiz score, an optional last quiz score
+(audit group 5, additive, absent in old data), passed challenge ids, and an
 optional `challengesGivenUp` list added by the audit fix pass, and
 an optional `trainedState` snapshot (audit B3): trained loss, step
 count, and the essential parameters each lab challenge reads, so a

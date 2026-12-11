@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
+
+import { formatNumber } from "@/lib/lab/format-number";
 
 import { STEP_ACCENTS, type StepId } from "@/lib/design-tokens";
 
@@ -23,6 +25,7 @@ export function Slider({
   disabled = false,
   onChange,
 }: SliderProps) {
+  const sliderId = useId();
   const sliderStyle: CSSProperties = {
     "--slider-accent": STEP_ACCENTS[accent].color,
   } as CSSProperties;
@@ -31,22 +34,21 @@ export function Slider({
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-4">
         <label
-          htmlFor={`slider-${label}`}
+          htmlFor={sliderId}
           className="text-sm font-medium text-foreground"
         >
           {label}
         </label>
         <output
-          htmlFor={`slider-${label}`}
+          htmlFor={sliderId}
           className="rounded-md border border-border bg-surface-raised px-2 py-0.5 font-mono text-sm text-foreground"
         >
-          {value}
+          {formatNumber(value)}
         </output>
       </div>
       <input
-        id={`slider-${label}`}
+        id={sliderId}
         type="range"
-        aria-label={label}
         className="lab-slider"
         data-accent={accent}
         style={sliderStyle}
@@ -58,8 +60,8 @@ export function Slider({
         onChange={(event) => onChange(Number(event.target.value))}
       />
       <div className="-mt-1 flex justify-between text-xs leading-4 text-muted">
-        <span>{min}</span>
-        <span>{max}</span>
+        <span>{formatNumber(min)}</span>
+        <span>{formatNumber(max)}</span>
       </div>
     </div>
   );

@@ -405,7 +405,7 @@ export function OverfittingUnderfittingLab({
           {`Current degree: ${fit.degree} (${fit.zone}). Train MSE ${mse(fit.trainMse)}, test MSE ${mse(fit.testMse)}.`}
         </p>
         <div className="mt-3">
-          <QuizEngine questions={OVERFITTING_QUIZ} onComplete={handleQuizComplete} />
+          <QuizEngine questions={OVERFITTING_QUIZ} bestScore={getLabProgress(progress, LAB_ID).bestQuizScore} lastScore={getLabProgress(progress, LAB_ID).lastQuizScore ?? null} onComplete={handleQuizComplete} />
         </div>
         <div className="mt-3">
           <ChallengePanel

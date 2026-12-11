@@ -196,6 +196,7 @@ describe("progress storage", () => {
       linear: {
         completedSteps: ["dekho", "khelo", "samjho", "train", "test"] as StepId[],
         bestQuizScore: 100,
+        lastQuizScore: 100,
         challengesPassed: [],
       },
       knn: {
@@ -217,6 +218,7 @@ describe("progress storage", () => {
         linear: {
           completedSteps: ["dekho", "khelo", "samjho", "train", "test"],
           bestQuizScore: 100,
+          lastQuizScore: 100,
           challengesPassed: [],
         },
       }),
@@ -260,6 +262,7 @@ describe("progress writes", () => {
     expect(scored.linear).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 80,
+      lastQuizScore: 80,
       challengesPassed: [],
     });
     expect(recordQuizScore(scored, "linear", 60).linear?.bestQuizScore).toBe(
@@ -399,6 +402,7 @@ describe("foundation progress", () => {
     expect(reread["train-test-split"]).toEqual({
       completedSteps: ["dekho", "test"],
       bestQuizScore: 75,
+      lastQuizScore: 75,
       challengesPassed: ["set-test-share-to-20-percent"],
     });
     // Continue where you left off follows the last active lab,
@@ -415,6 +419,7 @@ describe("foundation progress", () => {
         "not-a-lab": {
           completedSteps: ["dekho"],
           bestQuizScore: 100,
+          lastQuizScore: 100,
           challengesPassed: [],
         },
       }),
@@ -440,6 +445,7 @@ describe("activity dates and streak, Phase 5 Step 5.5", () => {
     expect(store.linear).toEqual({
       completedSteps: ["dekho", "test"],
       bestQuizScore: 80,
+      lastQuizScore: 80,
       challengesPassed: ["reach-mse-below-0-05"],
     });
   });

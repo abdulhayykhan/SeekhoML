@@ -682,7 +682,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
           {`Current choice from Khelo: ${info.title} curve at epoch ${epoch}. Train loss ${fmt(point.trainLoss)}, validation loss ${fmt(point.validationLoss)}.`}
         </p>
         <div className="mt-3">
-          <QuizEngine questions={LOSS_CURVE_QUIZ} onComplete={handleQuizComplete} />
+          <QuizEngine questions={LOSS_CURVE_QUIZ} bestScore={getLabProgress(progress, LAB_ID).bestQuizScore} lastScore={getLabProgress(progress, LAB_ID).lastQuizScore ?? null} onComplete={handleQuizComplete} />
         </div>
         <div className="mt-3">
           <ChallengePanel

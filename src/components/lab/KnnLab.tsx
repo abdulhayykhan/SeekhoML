@@ -59,6 +59,7 @@ import {
 } from "@/lib/lab/samjho-knn";
 import { computeKnnVotingSteps } from "@/lib/lab/train-knn";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
+import { formatNumber } from "@/lib/lab/format-number";
 import { LAB_DATASET } from "@/lib/models/knn";
 import type { Dataset, ModelId } from "@/lib/models/types";
 import { getModelProgress } from "@/lib/progress/progress";
@@ -488,7 +489,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
                 className="rounded-lg border border-border bg-surface px-4 py-3"
               >
                 <p className="font-medium text-foreground">
-                  {`Step ${step.revealedCount}: (${step.neighbour.point.x[0]}, ${step.neighbour.point.x[1]}) class ${step.neighbour.point.y ?? 0}, distance ${step.neighbour.distance.toFixed(2)}`}
+                  {`Step ${step.revealedCount}: (${formatNumber(step.neighbour.point.x[0], 2)}, ${formatNumber(step.neighbour.point.x[1], 2)}) class ${step.neighbour.point.y ?? 0}, distance ${step.neighbour.distance.toFixed(2)}`}
                 </p>
                 <p className="mt-1 font-mono text-sm text-foreground">
                   {`Vote: class 0 has ${step.class0Votes}, class 1 has ${step.class1Votes}. Prediction: class ${step.prediction}.`}
@@ -522,7 +523,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
                 : null;
               return {
                 step: step.revealedCount,
-                parameters: `(${step.neighbour.point.x[0]}, ${step.neighbour.point.x[1]}) class ${step.neighbour.point.y ?? 0}, distance ${formatHistoryNumber(step.neighbour.distance)}, vote class 0: ${step.class0Votes}, class 1: ${step.class1Votes}, prediction class ${step.prediction}`,
+                parameters: `(${formatNumber(step.neighbour.point.x[0], 2)}, ${formatNumber(step.neighbour.point.x[1], 2)}) class ${step.neighbour.point.y ?? 0}, distance ${formatHistoryNumber(step.neighbour.distance)}, vote class 0: ${step.class0Votes}, class 1: ${step.class1Votes}, prediction class ${step.prediction}`,
                 parameterChange:
                   `vote +1 for class ${step.neighbour.point.y ?? 0}` +
                   (previous && previous.prediction !== step.prediction
@@ -556,6 +557,8 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
         <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
+            bestScore={getModelProgress(progress, "knn").bestQuizScore}
+            lastScore={getModelProgress(progress, "knn").lastQuizScore ?? null}
             onComplete={handleQuizComplete}
           />
         </div>

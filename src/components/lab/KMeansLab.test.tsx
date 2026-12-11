@@ -190,6 +190,7 @@ describe("KMeansLab progress saving, Phase 3", () => {
     expect(savedProgress().kmeans).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,
+      lastQuizScore: 100,
       challengesPassed: [],
     });
   });

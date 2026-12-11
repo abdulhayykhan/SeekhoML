@@ -63,6 +63,7 @@ import {
 import type { Dataset, ModelId } from "@/lib/models/types";
 import { getModelProgress } from "@/lib/progress/progress";
 
+import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import kmeansContentJson from "../../../content/models/kmeans.json";
 
 const INITIAL_POINTS: KmeansLabPoint[] = LAB_DATASET.map((point) => ({
@@ -82,7 +83,7 @@ function toDataset(points: KmeansLabPoint[]): Dataset {
 
 function formatCentroids(centroids: number[][]): string {
   return centroids
-    .map((centroid) => `(${centroid[0]}, ${centroid[1]})`)
+    .map((centroid) => `(${formatNumber(centroid[0], 2)}, ${formatNumber(centroid[1], 2)})`)
     .join(", ");
 }
 
@@ -593,7 +594,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained model yet. Train in the Train step to get one."
-            : `Current loss (WCSS): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+            : `Current loss (WCSS): ${trainedLoss.toFixed(4)} after ${stepCountLabel(trainState.step)} of training.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedPrediction === null
@@ -613,6 +614,8 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
+            bestScore={getModelProgress(progress, "kmeans").bestQuizScore}
+            lastScore={getModelProgress(progress, "kmeans").lastQuizScore ?? null}
             onComplete={handleQuizComplete}
           />
         </div>

@@ -77,6 +77,12 @@ export interface TrainedStateSnapshot {
 export interface ModelProgress {
   completedSteps: StepId[];
   bestQuizScore: number | null;
+  /**
+   * Most recent quiz percentage, audit group 5 (B16). Optional and
+   * absent in data saved before it existed, so old data reads
+   * exactly as before.
+   */
+  lastQuizScore?: number | null;
   challengesPassed: string[];
   /**
    * Challenge ids the learner gave up on, added by the audit fix pass.
@@ -383,6 +389,13 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
     value.bestQuizScore <= 100
       ? value.bestQuizScore
       : null;
+  const lastQuizScore =
+    typeof value.lastQuizScore === "number" &&
+    Number.isFinite(value.lastQuizScore) &&
+    value.lastQuizScore >= 0 &&
+    value.lastQuizScore <= 100
+      ? value.lastQuizScore
+      : null;
   const challengesPassed = normalizeChallengeIds(value.challengesPassed);
   const challengesGivenUp = normalizeChallengeIds(
     value.challengesGivenUp,
@@ -390,6 +403,7 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
   return {
     completedSteps,
     bestQuizScore,
+    ...(lastQuizScore !== null ? { lastQuizScore } : {}),
     challengesPassed,
     // Only present when non-empty, so data saved before given-up
     // challenges existed reads back in exactly its old shape.
@@ -597,8 +611,8 @@ export function recordTrainedState(
 }
 
 /**
- * Return a new store with a quiz percentage recorded for a model. Only
- * the best score is kept, and finishing a quiz marks the test step
+ * Return a new store with a quiz percentage recorded for a model. The
+ * best and last scores are kept, and finishing a quiz marks the test step
  * complete. A percentage outside 0 to 100 leaves the store unchanged.
  * The input store is not changed.
  */
@@ -624,7 +638,11 @@ export function recordQuizScore(
   const withTest = completeStepUnchecked(store, modelId, "test", today);
   return {
     ...withTest,
-    [modelId]: { ...withTest[modelId]!, bestQuizScore },
+    [modelId]: {
+      ...withTest[modelId]!,
+      bestQuizScore,
+      lastQuizScore: percentage,
+    },
   };
 }
 
@@ -805,6 +823,9 @@ export function mergeProgressStores(
           right.completedSteps.includes(step),
       ),
       bestQuizScore: scores.length > 0 ? Math.max(...scores) : null,
+      ...((right.lastQuizScore ?? left.lastQuizScore) != null
+        ? { lastQuizScore: right.lastQuizScore ?? left.lastQuizScore }
+        : {}),
       challengesPassed,
       ...(challengesGivenUp.length > 0 ? { challengesGivenUp } : {}),
       ...((right.trainedState ?? left.trainedState)

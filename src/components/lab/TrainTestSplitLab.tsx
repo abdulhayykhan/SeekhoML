@@ -309,7 +309,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
           {`Current split: ${split.trainCount} train (${split.trainPercent}%), ${split.testCount} test (${split.testPercent}%). Test score ${percent(split.testAccuracy)}, train score ${percent(split.trainAccuracy)}.`}
         </p>
         <div className="mt-3">
-          <QuizEngine questions={TRAIN_TEST_QUIZ} onComplete={handleQuizComplete} />
+          <QuizEngine questions={TRAIN_TEST_QUIZ} bestScore={getLabProgress(progress, LAB_ID).bestQuizScore} lastScore={getLabProgress(progress, LAB_ID).lastQuizScore ?? null} onComplete={handleQuizComplete} />
         </div>
         <div className="mt-3">
           <ChallengePanel

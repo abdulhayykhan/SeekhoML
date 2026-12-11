@@ -222,6 +222,7 @@ describe("LogisticLab progress saving, Phase 3", () => {
     expect(savedProgress().logistic).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,
+      lastQuizScore: 100,
       challengesPassed: [],
     });
   });

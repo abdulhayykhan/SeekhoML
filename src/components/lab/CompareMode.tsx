@@ -23,6 +23,7 @@
  * readout and summary, never from reading pixels.
  */
 
+import { formatNumber } from "@/lib/lab/format-number";
 import { memo, useId, useMemo, useState } from "react";
 import { chartFitStyle } from "./chart-fit";
 import { scaleLinear } from "d3-scale";
@@ -230,7 +231,7 @@ export const CompareMode = memo(function CompareMode({
                   className="inline-block h-3 w-3 rounded-full border border-border"
                   style={{ backgroundColor: CURVE_COLORS[index] }}
                 />
-                {`${run.label}: learning rate ${run.learningRate}`}
+                {`${run.label}: learning rate ${formatNumber(run.learningRate)}`}
               </span>
             ))}
           </div>
@@ -245,7 +246,7 @@ export const CompareMode = memo(function CompareMode({
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
             role="group"
-            aria-label={`Compare chart, ${lossLabel} against training step. A is learning rate ${runs[0].learningRate}, B is learning rate ${runs[1].learningRate}. Hover or tap a point, or use the inspect slider, to read both values at a step.`}
+            aria-label={`Compare chart, ${lossLabel} against training step. A is learning rate ${formatNumber(runs[0].learningRate)}, B is learning rate ${formatNumber(runs[1].learningRate)}. Hover or tap a point, or use the inspect slider, to read both values at a step.`}
           >
             <line
               x1={MARGIN.left}

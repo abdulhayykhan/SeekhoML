@@ -13,6 +13,7 @@
  * what the next step will do, with no highlight.
  */
 
+import { formatNumber } from "@/lib/lab/format-number";
 import type { TrainMechanics as TrainMechanicsData } from "@/lib/lab/train";
 
 export interface TrainMechanicsProps {
@@ -136,10 +137,10 @@ export function TrainMechanics({
             ) : null}
           </p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`${firstParam} = ${mechanics.beforeSlope.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientSlope.toFixed(2)}) = ${mechanics.nextSlope.toFixed(4)}`}
+            {`${firstParam} = ${mechanics.beforeSlope.toFixed(4)} - ${formatNumber(mechanics.learningRate)} x (${mechanics.gradientSlope.toFixed(2)}) = ${mechanics.nextSlope.toFixed(4)}`}
           </p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`${secondParam} = ${mechanics.beforeIntercept.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientIntercept.toFixed(2)}) = ${mechanics.nextIntercept.toFixed(4)}`}
+            {`${secondParam} = ${mechanics.beforeIntercept.toFixed(4)} - ${formatNumber(mechanics.learningRate)} x (${mechanics.gradientIntercept.toFixed(2)}) = ${mechanics.nextIntercept.toFixed(4)}`}
           </p>
           <p className="mt-1 text-sm leading-6 text-muted">
             {`${lossName} after the step: ${mechanics.lossAfter.toFixed(2)}.`}

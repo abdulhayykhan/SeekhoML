@@ -839,6 +839,24 @@ with interactive challenges.
   with typecheck, lint, and build. The SonarCloud quality gate is
   checked after the push, as for every push to `main`.
 
+- **Audit fix pass, group 5 (part 2, quiz and formatting): done.**
+  The hidden dataset challenges now have slope and intercept, or
+  weight and bias, sliders in Test Karo beside the hidden loss,
+  with blind search explained and the hidden points still hidden.
+  Quiz best and last scores show on the Test page and results.
+  Last score is an additive `lastQuizScore` in the same progress
+  store, so old data reads exactly as before. After answering,
+  the correct option carries a Correct answer label and the picked
+  wrong option carries Your answer, not colour alone, and retake
+  clears both. Lab page titles no longer duplicate the brand
+  through the title template. Number formatting is shared in
+  `src/lib/lab/format-number.ts`: K, depth, and epoch show as
+  integers, raw floats are rounded and trimmed, 1 step grammar is
+  correct, and slider ids use useId with no redundant aria-label.
+  1039 tests in 99 files passing with typecheck, lint, and build.
+  The SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

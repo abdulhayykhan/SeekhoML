@@ -128,7 +128,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     goToTestFromTrain();
 
     expect(
-      screen.getByText(/Current loss \(WCSS\): 11.0000 after 1 training steps/),
+      screen.getByText(/Current loss \(WCSS\): 11.0000 after 1 step of training/),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
@@ -201,7 +201,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     goToTestFromTrain();
 
     expect(
-      screen.getByText(/Current loss \(WCSS\): 107.0000 after 1 training steps/),
+      screen.getByText(/Current loss \(WCSS\): 107.0000 after 1 step of training/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(

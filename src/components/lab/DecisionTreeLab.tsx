@@ -65,6 +65,7 @@ import {
 } from "@/lib/lab/samjho-decision-tree";
 import { computeDecisionTreeTrainSteps } from "@/lib/lab/train-decision-tree";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
+import { stepCountLabel } from "@/lib/lab/format-number";
 import {
   LAB_DATASET,
   buildTree,
@@ -689,7 +690,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectiveTrainedLoss === null
             ? "No trained tree yet. Train in the Train step to get one."
-            : `Current loss (classification error): ${effectiveTrainedLoss.toFixed(4)} after ${effectiveStep} training steps.`}
+            : `Current loss (classification error): ${effectiveTrainedLoss.toFixed(4)} after ${stepCountLabel(effectiveStep)} of training.`}
         </p>
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectivePrediction === null
@@ -711,6 +712,8 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
+            bestScore={getModelProgress(progress, "decision-tree").bestQuizScore}
+            lastScore={getModelProgress(progress, "decision-tree").lastQuizScore ?? null}
             onComplete={handleQuizComplete}
           />
         </div>

@@ -85,6 +85,7 @@ import type { Dataset } from "@/lib/models/types";
 import type { ModelId } from "@/lib/models/types";
 
 import linearContentJson from "../../../content/models/linear.json";
+import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import { CheckboxField } from "./CheckboxField";
 
 const INITIAL_POINTS: ScatterPoint[] = [
@@ -661,7 +662,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           {`Gradient for c: ${samjho.gradientIntercept.toFixed(2)}`}
         </p>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`After one step at learning rate ${learningRate}: m = ${samjho.nextSlope.toFixed(4)}, c = ${samjho.nextIntercept.toFixed(4)}.`}
+          {`After one step at learning rate ${formatNumber(learningRate)}: m = ${samjho.nextSlope.toFixed(4)}, c = ${samjho.nextIntercept.toFixed(4)}.`}
         </p>
       </div>
     ),
@@ -786,7 +787,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained loss yet. Train in the Train step to get one."
-            : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+            : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${stepCountLabel(trainState.step)} of training.`}
         </p>
         {restored ? (
           <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
@@ -795,12 +796,48 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             are session only and start fresh.
           </p>
         ) : null}
-        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
-          {`Hidden dataset loss (MSE): ${hiddenLoss.toFixed(4)} from the Khelo line. Move the slope and intercept sliders in Khelo to fit it.`}
-        </p>
+        <div className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-3">
+          <p className="font-mono text-sm text-foreground">
+            {`Hidden dataset loss (MSE): ${hiddenLoss.toFixed(4)}`}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-muted">
+            The hidden points stay hidden. This is a blind search:
+            move the slope and intercept here, or in Khelo, and use
+            only this loss as feedback. Lower is closer to the hidden
+            pattern.
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <Slider
+              label="Slope m"
+              min={-5}
+              max={5}
+              step={0.1}
+              value={slope}
+              accent="test"
+              onChange={(value) => {
+                setSlope(value);
+                saveSnapshot(trainStateRef.current, value, intercept);
+              }}
+            />
+            <Slider
+              label="Intercept c"
+              min={-5}
+              max={5}
+              step={0.1}
+              value={intercept}
+              accent="test"
+              onChange={(value) => {
+                setIntercept(value);
+                saveSnapshot(trainStateRef.current, slope, value);
+              }}
+            />
+          </div>
+        </div>
         <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
+            bestScore={getModelProgress(progress, "linear").bestQuizScore}
+            lastScore={getModelProgress(progress, "linear").lastQuizScore ?? null}
             onComplete={handleQuizComplete}
           />
         </div>

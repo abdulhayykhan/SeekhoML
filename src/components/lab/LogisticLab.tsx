@@ -85,6 +85,7 @@ import {
 import type { Dataset } from "@/lib/models/types";
 import type { ModelId } from "@/lib/models/types";
 
+import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import logisticContentJson from "../../../content/models/logistic.json";
 
 const COMPARE_PRESETS = [0.01, 0.1, 0.5, 2];
@@ -665,7 +666,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           {`Gradient for b: ${samjho.gradientBias.toFixed(2)}`}
         </p>
         <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
-          {`After one step at learning rate ${learningRate}: w = ${samjho.nextWeight.toFixed(4)}, b = ${samjho.nextBias.toFixed(4)}.`}
+          {`After one step at learning rate ${formatNumber(learningRate)}: w = ${samjho.nextWeight.toFixed(4)}, b = ${samjho.nextBias.toFixed(4)}.`}
         </p>
       </div>
     ),
@@ -792,7 +793,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained loss yet. Train in the Train step to get one."
-            : `Current loss (log loss): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+            : `Current loss (log loss): ${trainedLoss.toFixed(4)} after ${stepCountLabel(trainState.step)} of training.`}
         </p>
         {restored ? (
           <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
@@ -801,12 +802,48 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             history are session only and start fresh.
           </p>
         ) : null}
-        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
-          {`Hidden dataset loss (log loss): ${hiddenLoss.toFixed(4)} from the Khelo boundary. Move the weight and bias sliders in Khelo to fit it.`}
-        </p>
+        <div className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-3">
+          <p className="font-mono text-sm text-foreground">
+            {`Hidden dataset loss (log loss): ${hiddenLoss.toFixed(4)}`}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-muted">
+            The hidden points stay hidden. This is a blind search:
+            move the weight and bias here, or in Khelo, and use only
+            this loss as feedback. Lower is closer to the hidden
+            pattern.
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <Slider
+              label="Weight w"
+              min={-5}
+              max={5}
+              step={0.1}
+              value={weight}
+              accent="test"
+              onChange={(value) => {
+                setWeight(value);
+                saveSnapshot(trainStateRef.current, value, bias);
+              }}
+            />
+            <Slider
+              label="Bias b"
+              min={-5}
+              max={5}
+              step={0.1}
+              value={bias}
+              accent="test"
+              onChange={(value) => {
+                setBias(value);
+                saveSnapshot(trainStateRef.current, weight, value);
+              }}
+            />
+          </div>
+        </div>
         <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
+            bestScore={getModelProgress(progress, "logistic").bestQuizScore}
+            lastScore={getModelProgress(progress, "logistic").lastQuizScore ?? null}
             onComplete={handleQuizComplete}
           />
         </div>

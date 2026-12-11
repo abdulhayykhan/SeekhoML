@@ -138,7 +138,7 @@ export function HistoryStrip({
           </div>
           <p className="mt-2 text-sm leading-6 text-muted">
             {total > shown.length
-              ? `Showing the last ${shown.length} of ${total} steps. A negative change means the ${lossLabel.toLowerCase()} fell in that step.`
+              ? `Showing the last ${shown.length} of ${total} ${total === 1 ? "step" : "steps"}. A negative change means the ${lossLabel.toLowerCase()} fell in that step.`
               : `A negative change means the ${lossLabel.toLowerCase()} fell in that step.`}
           </p>
         </>

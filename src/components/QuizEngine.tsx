@@ -64,8 +64,35 @@ export interface QuizResult {
 
 export interface QuizEngineProps {
   questions: QuizQuestion[];
+  /** Best saved quiz percentage for this lab, audit B16. */
+  bestScore?: number | null;
+  /** Most recent saved quiz percentage for this lab, audit B16. */
+  lastScore?: number | null;
   onAnswer?: (answer: QuizAnswer) => void;
   onComplete?: (result: QuizResult) => void;
+}
+
+function ScoreLine({
+  bestScore,
+  lastScore,
+}: {
+  bestScore?: number | null;
+  lastScore?: number | null;
+}) {
+  if (bestScore == null && lastScore == null) {
+    return null;
+  }
+  return (
+    <p className="mt-1 text-sm font-semibold text-muted">
+      {[
+        bestScore != null ? `Best score: ${bestScore}%` : null,
+        lastScore != null ? `Last score: ${lastScore}%` : null,
+      ]
+        .filter(Boolean)
+        .join(". ")}
+      .
+    </p>
+  );
 }
 
 function formatTimeTaken(totalSeconds: number): string {
@@ -151,7 +178,7 @@ function TopicBreakdown({
                     }
                     const label = `Review question ${index + 1} in ${STEP_ACCENTS[step].label}`;
                     const className =
-                      "rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-sm font-semibold text-foreground transition hover:border-[#a78bfa]";
+                      "inline-flex min-h-11 items-center rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-sm font-semibold text-foreground transition hover:border-[#a78bfa]";
                     // Inside a lab, switch step in page through the
                     // shell so the results survive the trip. A plain
                     // anchor would reload the page and destroy them.
@@ -192,6 +219,8 @@ interface QuizSnapshot {
 
 export function QuizEngine({
   questions,
+  bestScore,
+  lastScore,
   onAnswer,
   onComplete,
 }: QuizEngineProps) {
@@ -358,6 +387,14 @@ export function QuizEngine({
         <p className="mt-2 text-base text-muted">
           {`Time taken: ${formatTimeTaken(result.timeTakenSeconds)}`}
         </p>
+        <ScoreLine
+          bestScore={
+            bestScore == null
+              ? result.percentage
+              : Math.max(bestScore, result.percentage)
+          }
+          lastScore={result.percentage}
+        />
         <TopicBreakdown questions={questions} result={result} />
         <div className="mt-5 flex flex-wrap gap-3">
           <Button
@@ -439,6 +476,7 @@ export function QuizEngine({
           {`Question ${currentIndex + 1} of ${questions.length}`}
         </p>
       </div>
+      <ScoreLine bestScore={bestScore} lastScore={lastScore} />
       <motion.div
         key={question.id}
         initial={{ opacity: 0, y: 8 }}
@@ -478,7 +516,6 @@ export function QuizEngine({
                 key={option}
                 type="button"
                 disabled={answered}
-                aria-pressed={isSelected}
                 onClick={() => selectOption(optionIndex)}
                 className={optionClass}
                 style={
@@ -493,6 +530,21 @@ export function QuizEngine({
                   {String.fromCodePoint(65 + optionIndex)}
                 </span>
                 {option}
+                {answered && isCorrectOption ? (
+                  <span className="ml-2 rounded-full bg-[#4ade80] px-2 py-0.5 text-xs font-bold text-[#0a0f1e]">
+                    Correct answer
+                  </span>
+                ) : null}
+                {answered && isSelected && !isCorrectOption ? (
+                  <span className="ml-2 rounded-full bg-[#fb7185] px-2 py-0.5 text-xs font-bold text-[#0a0f1e]">
+                    Your answer
+                  </span>
+                ) : null}
+                {answered && isSelected && isCorrectOption ? (
+                  <span className="ml-2 text-xs font-bold text-muted">
+                    Your answer
+                  </span>
+                ) : null}
               </button>
             );
           })}

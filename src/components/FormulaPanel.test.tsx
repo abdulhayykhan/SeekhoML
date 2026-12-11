@@ -26,8 +26,8 @@ describe("FormulaPanel", () => {
     );
 
     expect(screen.getByText("Slope")).toBeInTheDocument();
-    expect(screen.getByText("2.00")).toBeInTheDocument();
-    expect(screen.getByText("1.00")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(screen.getByText("1")).toBeInTheDocument();
 
     rerender(
       <FormulaPanel
@@ -40,9 +40,9 @@ describe("FormulaPanel", () => {
       />,
     );
 
-    expect(screen.getByText("3.50")).toBeInTheDocument();
+    expect(screen.getByText("3.5")).toBeInTheDocument();
     expect(screen.getByText("-0.25")).toBeInTheDocument();
-    expect(screen.queryByText("2.00")).not.toBeInTheDocument();
+    expect(screen.queryByText("2")).not.toBeInTheDocument();
   });
 
   it("falls back to plain text when KaTeX cannot parse the latex", () => {

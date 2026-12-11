@@ -548,7 +548,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
           {`Current flexibility: ${result.flexibility} (${result.zone}). Bias squared ${fmt(result.biasSquared)}, variance ${fmt(result.variance)}, total ${fmt(result.total)}.`}
         </p>
         <div className="mt-3">
-          <QuizEngine questions={BIAS_VARIANCE_QUIZ} onComplete={handleQuizComplete} />
+          <QuizEngine questions={BIAS_VARIANCE_QUIZ} bestScore={getLabProgress(progress, LAB_ID).bestQuizScore} lastScore={getLabProgress(progress, LAB_ID).lastQuizScore ?? null} onComplete={handleQuizComplete} />
         </div>
         <div className="mt-3">
           <ChallengePanel

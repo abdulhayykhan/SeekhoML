@@ -85,6 +85,10 @@ import type { Dataset } from "@/lib/models/types";
 import type { ModelId } from "@/lib/models/types";
 
 import linearContentJson from "../../../content/models/linear.json";
+
+// Parsed once at module scope, audit group 6: the content JSON is
+// static, so re-parsing it on every render was wasted work.
+const content = parseModelContent(linearContentJson);
 import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import { CheckboxField } from "./CheckboxField";
 
@@ -123,7 +127,6 @@ function meanSquaredError(
 }
 
 export function LinearLab({ initialStep }: { initialStep: StepId }) {
-  const content = parseModelContent(linearContentJson);
 
   // Progress wiring is shared by all 9 labs: read-modify-write per
   // event, so two tabs cannot erase each other. See

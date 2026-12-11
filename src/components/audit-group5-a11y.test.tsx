@@ -64,7 +64,7 @@ describe("audit group 5 accessibility", () => {
     expect(slider).not.toHaveAttribute("aria-label");
   });
 
-  it("TreeView and LossChart use plain regions, FormulaPanel hides KaTeX", () => {
+  it("TreeView and LossChart use plain regions, FormulaPanel hides KaTeX", async () => {
     render(
       <TreeView
         tree={{ prediction: 1, samples: 3, classCounts: [1, 2], entropy: 0.9, gini: 0.4, depth: 0 }}
@@ -76,7 +76,7 @@ describe("audit group 5 accessibility", () => {
     expect(screen.getByText("No training data yet.")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     render(<FormulaPanel latex="x" plain="x plain" />);
-    expect(screen.getByTestId("formula-katex")).toHaveAttribute("aria-hidden", "true");
+    expect(await screen.findByTestId("formula-katex")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByText("x plain")).toBeInTheDocument();
   });
 });

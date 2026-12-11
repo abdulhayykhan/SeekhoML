@@ -890,6 +890,19 @@ with interactive challenges.
   The SonarCloud quality gate is checked after the push, as for
   every push to `main`.
 
+- **Audit fix pass, group 6 (part 1, lazy KaTeX): done.** KaTeX and
+  its CSS load only when a Samjho panel mounts, through React.lazy
+  into `FormulaPanelKatex.tsx`. The plain formula and live values
+  show at once while that chunk loads, and the typeset HTML is
+  memoized on the latex string. Model content is parsed once at
+  module scope in the five model labs. Measured from the local
+  production build manifests before and after: global CSS fell from
+  62,285 to 37,902 bytes raw, home page assets from 805,548 to
+  781,165 bytes raw (243,142 to 239,365 gzip), and the largest
+  chunk from 361,146 to 263,435 bytes raw. Samjho still downloads
+  the KaTeX chunk itself, 263,435 bytes raw and 75,807 gzip plus
+  24,383 bytes of KaTeX CSS, but no other route or step does.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

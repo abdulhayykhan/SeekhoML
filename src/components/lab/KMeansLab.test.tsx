@@ -68,10 +68,10 @@ describe("KMeansLab wiring, Phase 3", () => {
     expect(screen.getByText(/WCSS: 11.00 at K = 2/)).toBeInTheDocument();
   });
 
-  it("shows live formula values in the Samjho panel", () => {
+  it("shows live formula values in the Samjho panel", async () => {
     render(<KMeansLab initialStep={"samjho" as StepId} />);
 
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
     expect(
       screen.getByText("cluster = argmin(distance to centroid)"),
     ).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe("KMeansLab wiring, Phase 3", () => {
     expect(screen.getByText("K = 4: WCSS 5.33")).toBeInTheDocument();
   });
 
-  it("keeps the 4 sentences and the two formula panels", () => {
+  it("keeps the 4 sentences and the two formula panels", async () => {
     render(<KMeansLab initialStep={"samjho" as StepId} />);
 
     expect(
@@ -117,7 +117,7 @@ describe("KMeansLab wiring, Phase 3", () => {
         "Pick K where the fall slows down. That bend is called the elbow.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
   });
 
   it("shows the animated Dekho player with the centroids moving", () => {

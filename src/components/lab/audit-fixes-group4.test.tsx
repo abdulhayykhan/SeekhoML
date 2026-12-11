@@ -396,13 +396,13 @@ describe("all 9 labs, every step type fits the viewport core", () => {
     expect(screen.getByTestId("lab-step-bar").className).toContain("sticky");
   });
 
-  it.each(labs)("%s Samjho formulas sit side by side on wide screens", (_name, Lab) => {
+  it.each(labs)("%s Samjho formulas sit side by side on wide screens", async (_name, Lab) => {
     const { container } = render(<Lab initialStep="samjho" />);
     const formulaGrid = [...container.querySelectorAll("div")].find((div) =>
       div.className.includes("sm:grid-cols-2"),
     );
     expect(formulaGrid).toBeDefined();
-    expect(screen.getAllByTestId("formula-katex").length).toBeGreaterThan(0);
+    expect((await screen.findAllByTestId("formula-katex")).length).toBeGreaterThan(0);
   });
 
   it.each(labs)("%s Train core has controls and a live status", (_name, Lab) => {

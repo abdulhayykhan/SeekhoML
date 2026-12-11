@@ -65,6 +65,10 @@ import type { Dataset, ModelId } from "@/lib/models/types";
 import { getModelProgress } from "@/lib/progress/progress";
 
 import knnContentJson from "../../../content/models/knn.json";
+
+// Parsed once at module scope, audit group 6: the content JSON is
+// static, so re-parsing it on every render was wasted work.
+const content = parseModelContent(knnContentJson);
 import { CheckboxField } from "./CheckboxField";
 
 const INITIAL_POINTS: KnnLabPoint[] = LAB_DATASET.map((point) => ({
@@ -80,7 +84,6 @@ function round2(value: number): number {
 }
 
 export function KnnLab({ initialStep }: { initialStep: StepId }) {
-  const content = parseModelContent(knnContentJson);
 
   // Progress wiring is shared by all 9 labs: read-modify-write per
   // event, so two tabs cannot erase each other. See

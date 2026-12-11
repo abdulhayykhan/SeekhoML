@@ -75,10 +75,10 @@ describe("KnnLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows live formula values in the Samjho panel", () => {
+  it("shows live formula values in the Samjho panel", async () => {
     render(<KnnLab initialStep={"samjho" as StepId} />);
 
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
     expect(
       screen.getByText("d = sqrt((x1 - a1) ^ 2 + (x2 - a2) ^ 2)"),
     ).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("KnnLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the 4 sentences and the two formula panels", () => {
+  it("keeps the 4 sentences and the two formula panels", async () => {
     render(<KnnLab initialStep={"samjho" as StepId} />);
 
     expect(
@@ -143,7 +143,7 @@ describe("KnnLab wiring, Phase 3", () => {
         "K-Nearest Neighbours does not train parameters. It stores the points, then votes for new points.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
   });
 
   it("shows the animated Dekho player with the test point and the vote flip", () => {

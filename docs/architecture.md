@@ -42,8 +42,9 @@ foundations route does the same with `FOUNDATION_IDS` from
 - `src/app/layout.tsx` sets the launch metadata (canonical base,
   title template, Open Graph and Twitter cards with `/og-image.svg`),
   icons (`/icon.svg` and `/apple-icon.svg`), the Geist fonts, and the viewport
-  (`device-width`, initial scale 1) for phone rendering. It imports the
-  KaTeX CSS and `globals.css`.
+  (`device-width`, initial scale 1) for phone rendering. It imports
+  `globals.css` only. KaTeX CSS lives with the lazy KaTeX chunk, so
+  the home and About pages do not download it.
 - `src/app/globals.css` holds the design tokens as CSS variables and the
   glassmorphism styles (`.lab-glass`), plus the neubrutalist button and
   card styles.
@@ -422,8 +423,13 @@ by the lab panels:
   hint under reduced motion, and hides it while playing. The
   home FAQ in `src/lib/home/landing.ts` says all five models and
   the four foundations mini-labs are available now.
-- `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
-  when KaTeX cannot parse.
+- `FormulaPanel.tsx`: lazy KaTeX formula with live values. It shows
+  the plain text and live values at once from `FormulaPanelView.tsx`,
+  then loads `FormulaPanelKatex.tsx`, the only module importing KaTeX
+  and its CSS, with React.lazy when a Samjho panel mounts. The
+  typeset HTML is memoized on the latex string. Plain text fallback
+  when KaTeX cannot parse. Model content JSON is parsed once at
+  module scope in each model lab, not on every render.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
   Step 4.1, used by every Train Karo step in the five model labs and
   the four Foundations mini-labs. Step, Play, Pause, Reset to start,

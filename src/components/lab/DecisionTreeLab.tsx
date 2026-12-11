@@ -79,6 +79,10 @@ import {
 } from "@/lib/progress/progress";
 
 import decisionTreeContentJson from "../../../content/models/decision-tree.json";
+
+// Parsed once at module scope, audit group 6: the content JSON is
+// static, so re-parsing it on every render was wasted work.
+const content = parseModelContent(decisionTreeContentJson);
 import { CheckboxField } from "./CheckboxField";
 
 const INITIAL_POINTS: DecisionTreeLabPoint[] = LAB_DATASET.map((point) => ({
@@ -94,7 +98,6 @@ function round2(value: number): number {
 }
 
 export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
-  const content = parseModelContent(decisionTreeContentJson);
 
   // Progress wiring is shared by all 9 labs: read-modify-write per
   // event, so two tabs cannot erase each other. See

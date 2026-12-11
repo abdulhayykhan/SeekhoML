@@ -88,6 +88,10 @@ import type { ModelId } from "@/lib/models/types";
 import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import logisticContentJson from "../../../content/models/logistic.json";
 
+// Parsed once at module scope, audit group 6: the content JSON is
+// static, so re-parsing it on every render was wasted work.
+const content = parseModelContent(logisticContentJson);
+
 const COMPARE_PRESETS = [0.01, 0.1, 0.5, 2];
 
 const INITIAL_POINTS: ScatterPoint[] = [
@@ -130,7 +134,6 @@ function snapPoint(point: ScatterPoint): ScatterPoint {
 }
 
 export function LogisticLab({ initialStep }: { initialStep: StepId }) {
-  const content = parseModelContent(logisticContentJson);
 
   // Progress wiring is shared by all 9 labs: read-modify-write per
   // event, so two tabs cannot erase each other. See

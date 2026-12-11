@@ -83,10 +83,10 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows live formula values in the Samjho panel", () => {
+  it("shows live formula values in the Samjho panel", async () => {
     render(<DecisionTreeLab initialStep={"samjho" as StepId} />);
 
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
     expect(screen.getByText("H = -sum(p * log2(p))")).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -127,7 +127,7 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the 4 sentences and the two formula panels", () => {
+  it("keeps the 4 sentences and the two formula panels", async () => {
     render(<DecisionTreeLab initialStep={"samjho" as StepId} />);
 
     expect(
@@ -140,7 +140,7 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
         "Information gain is the biggest fall in entropy. A deeper tree can fit more of the points. A pure leaf needs no more splits.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
   });
 
   it("shows the animated Dekho player with the two splits", () => {

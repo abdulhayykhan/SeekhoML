@@ -37,10 +37,10 @@ describe("LinearLab wiring, Step 1.3", () => {
     expect(screen.getByText(/Current MSE: 0.02/)).toBeInTheDocument();
   });
 
-  it("shows live formula values in the Samjho panel", () => {
+  it("shows live formula values in the Samjho panel", async () => {
     render(<LinearLab initialStep={"samjho" as StepId} />);
 
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
     expect(screen.getByText("y = m * x + c")).toBeInTheDocument();
     expect(screen.getByText("MSE = (1 / n) * sum((y - prediction) ^ 2)")).toBeInTheDocument();
   });
@@ -243,7 +243,7 @@ describe("LinearLab Samjho live numbers, Step 2.4", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the 4 sentences and the two formula panels", () => {
+  it("keeps the 4 sentences and the two formula panels", async () => {
     render(<LinearLab initialStep={"samjho" as StepId} />);
 
     expect(
@@ -256,7 +256,7 @@ describe("LinearLab Samjho live numbers, Step 2.4", () => {
         "Training moves m and c a little at a time.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
   });
 });
 

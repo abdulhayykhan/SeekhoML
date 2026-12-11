@@ -70,10 +70,10 @@ describe("LogisticLab wiring, Phase 3", () => {
     expect(screen.getAllByTestId("scatter-error-line")).toHaveLength(8);
   });
 
-  it("shows live formula values in the Samjho panel", () => {
+  it("shows live formula values in the Samjho panel", async () => {
     render(<LogisticLab initialStep={"samjho" as StepId} />);
 
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
     expect(
       screen.getByText("p = 1 / (1 + exp(-(w * x + b)))"),
     ).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("LogisticLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the 4 sentences and the two formula panels", () => {
+  it("keeps the 4 sentences and the two formula panels", async () => {
     render(<LogisticLab initialStep={"samjho" as StepId} />);
 
     expect(
@@ -166,7 +166,7 @@ describe("LogisticLab wiring, Phase 3", () => {
         "Below it, the model predicts class 0. Log loss punishes confident wrong answers the most.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);
+    expect(await screen.findAllByTestId("formula-katex")).toHaveLength(2);
   });
 
   it("shows the animated Dekho player with the first stage and log loss", () => {

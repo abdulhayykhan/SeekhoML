@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import { FormulaPanel } from "./FormulaPanel";
 
 describe("FormulaPanel", () => {
-  it("renders the formula and its plain fallback text", () => {
+  it("renders the formula and its plain fallback text", async () => {
     render(
       <FormulaPanel latex="y = mx + c" plain="y = m * x + c" />,
     );
 
     expect(screen.getByText("y = m * x + c")).toBeInTheDocument();
-    expect(screen.getByTestId("formula-katex")).toBeInTheDocument();
+    expect(await screen.findByTestId("formula-katex")).toBeInTheDocument();
   });
 
   it("updates the rendered numbers when a live value changes", () => {
@@ -45,14 +45,14 @@ describe("FormulaPanel", () => {
     expect(screen.queryByText("2")).not.toBeInTheDocument();
   });
 
-  it("falls back to plain text when KaTeX cannot parse the latex", () => {
+  it("falls back to plain text when KaTeX cannot parse the latex", async () => {
     render(
       <FormulaPanel latex="\\frac{" plain="y = m * x + c" />,
     );
 
     expect(screen.getByText("y = m * x + c")).toBeInTheDocument();
     expect(screen.queryByTestId("formula-katex")).not.toBeInTheDocument();
-    expect(screen.getByTestId("formula-fallback")).toBeInTheDocument();
+    expect(await screen.findByTestId("formula-fallback")).toBeInTheDocument();
   });
 
   it("renders without live values", () => {

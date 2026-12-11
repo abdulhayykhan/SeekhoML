@@ -66,6 +66,10 @@ import { getModelProgress } from "@/lib/progress/progress";
 import { formatNumber, stepCountLabel } from "@/lib/lab/format-number";
 import kmeansContentJson from "../../../content/models/kmeans.json";
 
+// Parsed once at module scope, audit group 6: the content JSON is
+// static, so re-parsing it on every render was wasted work.
+const content = parseModelContent(kmeansContentJson);
+
 const INITIAL_POINTS: KmeansLabPoint[] = LAB_DATASET.map((point) => ({
   x: point.x[0],
   y: point.x[1],
@@ -88,7 +92,6 @@ function formatCentroids(centroids: number[][]): string {
 }
 
 export function KMeansLab({ initialStep }: { initialStep: StepId }) {
-  const content = parseModelContent(kmeansContentJson);
 
   // Progress wiring is shared by all 9 labs: read-modify-write per
   // event, so two tabs cannot erase each other. See

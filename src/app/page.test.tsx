@@ -265,11 +265,11 @@ describe("SeekhoML home page", () => {
     ).toHaveLength(3);
   });
 
-  it("links only the Linear Regression card to its lab, and the rest stay Coming soon", () => {
+  it("links the Linear and Logistic Regression cards to their labs, and the rest stay Coming soon", () => {
     render(<Home />);
 
-    expect(screen.getByText("Available")).toBeInTheDocument();
-    expect(screen.getAllByText("Coming soon")).toHaveLength(8);
+    expect(screen.getAllByText("Available")).toHaveLength(2);
+    expect(screen.getAllByText("Coming soon")).toHaveLength(6);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })
       .closest("article");
@@ -279,8 +279,19 @@ describe("SeekhoML home page", () => {
       name: "Open lab",
     });
     expect(openLab).toHaveAttribute("href", "/models/linear");
+    const logisticCard = screen
+      .getByRole("heading", { name: "Logistic Regression" })
+      .closest("article");
+    expect(logisticCard).not.toBeNull();
+    expect(
+      within(logisticCard as HTMLElement).queryByText("Coming soon"),
+    ).toBeNull();
+    const openLogisticLab = within(logisticCard as HTMLElement).getByRole(
+      "link",
+      { name: "Open lab" },
+    );
+    expect(openLogisticLab).toHaveAttribute("href", "/models/logistic");
     for (const title of [
-      "Logistic Regression",
       "Decision Tree",
       "K-Nearest Neighbours",
       "K-Means",
@@ -295,9 +306,11 @@ describe("SeekhoML home page", () => {
       .filter((link) =>
         (link.getAttribute("href") ?? "").startsWith("/models/"),
       );
-    expect(labLinks).toHaveLength(4);
-    for (const link of labLinks) {
-      expect(link).toHaveAttribute("href", "/models/linear");
+    const labHrefs = labLinks.map((link) => link.getAttribute("href"));
+    expect(labHrefs).toContain("/models/linear");
+    expect(labHrefs).toContain("/models/logistic");
+    for (const href of labHrefs) {
+      expect(["/models/linear", "/models/logistic"]).toContain(href);
     }
   });
 

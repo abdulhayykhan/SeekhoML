@@ -19,7 +19,7 @@ Progress is stored in the browser localStorage.
 | ----- | ---------- |
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
-| `/models/[slug]` | Lab for one model, step from the `?step=` search param. Only `linear` has a lab; other slugs show a Coming soon page |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear` and `logistic` have labs; other slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -87,6 +87,20 @@ through the shared linear model module, plus a plain English loss
 status and a divergence warning. Play stops by itself at 100 steps
 or when a step grows the loss.
 
+`src/components/lab/LogisticLab.tsx` is the Logistic Regression lab,
+built from the Linear Regression template in Phase 3. It owns the
+draggable points, the weight, bias, and threshold, and the training
+state, and passes one panel per step to `LabShell`. Its Dekho panel
+reuses `DekhoPlayer` with the logistic visual state from
+`src/lib/lab/dekho-logistic.ts`, a sigmoid curve, and a log loss
+label: the first boundary is w = 1, b = -2 at x = 2, and the fitted
+boundary is w = 1, b = -3.5 at x = 3.5. Its Khelo panel uses the
+shared ScatterPlot with the sigmoid curve as the line, and its Samjho
+numbers come from `src/lib/lab/samjho-logistic.ts`. Its Train panel
+reuses `TrainControls`, `LossChart`, and `TrainMechanics` with
+variant "logistic", with the mechanics from
+`src/lib/lab/train-logistic.ts`.
+
 ## Shared lab components
 
 In `src/components/`, each component covers one lab concern and is used
@@ -138,6 +152,12 @@ ids: `linear`, `logistic`, `decision-tree`, `knn`, `kmeans`.
 `y = mx + c`, full-batch gradient descent on MSE, starting at m = 0,
 c = 0, default learning rate 0.01.
 
+`src/lib/models/logistic.ts` is the second module, Phase 3: Logistic
+Regression, `p = 1 / (1 + exp(-(w * x + b)))`, class 1 when p is at or
+above 0.5, full-batch gradient descent on log loss, starting at w = 0,
+b = 0, default learning rate 0.5. Its lab dataset is eight points,
+class 0 for x below 4 and class 1 for x from 4 on.
+
 ## Content format
 
 `src/lib/content/model-content.ts` defines the content file shape for
@@ -184,6 +204,21 @@ because training does not change the hidden loss. The ChallengePanel
 seeds its passed state from the saved progress, so a passed challenge
 still shows Passed after the learner leaves the Test step and comes
 back, and a seeded pass is never reported twice.
+
+The Logistic Regression challenges follow the same pattern, Phase 3.
+The visible challenge `reach-log-loss-below-0-20` targets log loss
+below 0.20 in at most 100 steps at learning rate 0.5, first reached
+in 69 steps. The hidden dataset
+for `fit-hidden-dataset` is defined in `content/specs/logistic.md`
+and in code in `src/lib/challenges/hidden-dataset-logistic.ts`: the
+points (0, 0), (1, 0), (2, 1), (3, 1), separated between 1 and 2,
+which reach log loss below 0.20 in 27 steps at learning rate 1,
+inside the 50 step limit. The lab computes the hidden log loss from
+the Khelo weight and bias through the logistic model module, shows
+it live in the Test step, and `checkFitHiddenDataset` reads only
+that hidden loss, never the visible loss. The visible fit w = 1,
+b = -3.5 has hidden log loss 0.696 and fails, while w = 2, b = -3
+has hidden log loss 0.1809 and passes.
 
 ## Testing
 

@@ -31,7 +31,9 @@ import { STEP_ACCENTS } from "@/lib/design-tokens";
 import {
   SHRINK_STEPS,
   dekhoVisualState,
+  type DekhoLine,
   type DekhoPoint,
+  type DekhoVisualState,
 } from "@/lib/lab/dekho";
 
 export interface DekhoPlayerProps {
@@ -40,6 +42,27 @@ export interface DekhoPlayerProps {
   points: DekhoPoint[];
   xDomain?: [number, number];
   yDomain?: [number, number];
+  /**
+   * Label for the loss shown under the chart, "MSE" for Linear
+   * Regression and "Log loss" for Logistic Regression.
+   */
+  lossLabel?: string;
+  /**
+   * Visual state for one stage. Defaults to the linear Dekho maths;
+   * the logistic lab passes its own logistic visual state.
+   */
+  visualState?: (
+    points: DekhoPoint[],
+    stageId: string,
+    shrinkProgress: number,
+  ) => DekhoVisualState;
+  /**
+   * Curve for the line, when the line is not straight. The logistic
+   * lab passes the sigmoid curve for its boundary.
+   */
+  curve?: (line: DekhoLine) => (x: number) => number;
+  /** How to describe the line in the readout, when it is not y = mx + c. */
+  formatLine?: (line: DekhoLine) => string;
 }
 
 const PLOT_WIDTH = 560;
@@ -104,7 +127,8 @@ function progressAtEnd(
   return true;
 }
 
-function formatLine(slope: number, intercept: number): string {
+function formatLine(line: DekhoLine): string {
+  const { slope, intercept } = line;
   const slopeText = `${slope.toFixed(2)}x`;
   const interceptText =
     intercept < 0
@@ -119,6 +143,10 @@ export function DekhoPlayer({
   points,
   xDomain = [0, 6],
   yDomain = [0, 12],
+  lossLabel = "MSE",
+  visualState = dekhoVisualState,
+  curve,
+  formatLine: formatLineProp,
 }: DekhoPlayerProps) {
   const framerReducedMotion = useReducedMotion();
   const [mediaReducedMotion, setMediaReducedMotion] = useState(
@@ -168,7 +196,7 @@ export function DekhoPlayer({
     return null;
   }
   const isAtEnd = atEnd;
-  const visual = dekhoVisualState(
+  const visual = visualState(
     points,
     stage.id,
     shrinkStep / SHRINK_STEPS,
@@ -231,12 +259,37 @@ export function DekhoPlayer({
     );
   }
 
+  // A straight line runs from one end of the plot to the other. A
+  // curve, such as the logistic sigmoid, is sampled across the plot
+  // instead, so the player can draw it without knowing its shape.
   const linePath =
     visual.showLine && visual.line
-      ? `M ${xToPx(xDomain[0])} ${yToPx(visual.line.slope * xDomain[0] + visual.line.intercept)} ` +
-        `L ${xToPx(xDomain[1])} ${yToPx(visual.line.slope * xDomain[1] + visual.line.intercept)}`
+      ? curve
+        ? (() => {
+            const fn = curve(visual.line);
+            const samples: string[] = [];
+            const steps = 40;
+            for (let i = 0; i <= steps; i += 1) {
+              const x =
+                xDomain[0] + ((xDomain[1] - xDomain[0]) * i) / steps;
+              samples.push(
+                `${i === 0 ? "M" : "L"} ${xToPx(x)} ${yToPx(fn(x))}`,
+              );
+            }
+            return samples.join(" ");
+          })()
+        : `M ${xToPx(xDomain[0])} ${yToPx(visual.line.slope * xDomain[0] + visual.line.intercept)} ` +
+          `L ${xToPx(xDomain[1])} ${yToPx(visual.line.slope * xDomain[1] + visual.line.intercept)}`
       : null;
   const errorLine = visual.showErrors ? visual.line : null;
+  // Error lines join a point to the curve, so they use the curve
+  // when one is given and the straight line otherwise.
+  const errorValue = (point: DekhoPoint): number =>
+    errorLine === null
+      ? 0
+      : curve
+        ? curve(errorLine)(point.x)
+        : errorLine.slope * point.x + errorLine.intercept;
 
   return (
     <div>
@@ -263,9 +316,7 @@ export function DekhoPlayer({
                   x1={xToPx(point.x)}
                   y1={yToPx(point.y)}
                   x2={xToPx(point.x)}
-                  y2={yToPx(
-                    errorLine.slope * point.x + errorLine.intercept,
-                  )}
+                  y2={yToPx(errorValue(point))}
                   stroke="#fb7185"
                   strokeWidth={2}
                   strokeDasharray="4 3"
@@ -341,10 +392,10 @@ export function DekhoPlayer({
         className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
       >
         {visual.mse === null
-          ? "Current MSE: No line yet"
-          : `Current MSE: ${visual.mse.toFixed(2)}` +
+          ? `Current ${lossLabel}: No line yet`
+          : `Current ${lossLabel}: ${visual.mse.toFixed(2)}` +
             (visual.line
-              ? `, line ${formatLine(visual.line.slope, visual.line.intercept)}`
+              ? `, line ${(formatLineProp ?? formatLine)(visual.line)}`
               : "")}
       </p>
 

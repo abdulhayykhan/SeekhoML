@@ -69,8 +69,15 @@ Live site: https://seekhoml.vercel.app/
   lab dataset is eight points, class 0 for x below 4 and class 1 for
   x from 4 on, trained by gradient descent on log loss from w = 0,
   b = 0 at learning rate 0.5, reaching log loss below 0.20 in 69
-  steps, inside the 100 step limit. The lab itself is not built yet,
-  so `/models/logistic` still shows Coming soon.
+  steps, inside the 100 step limit. The lab is built from that spec:
+  the Dekho player shows the sigmoid curve moving its boundary from
+  x = 2 to x = 3.5, Khelo has weight, bias, and threshold sliders
+  with the sigmoid curve and a live log loss, Samjho shows a
+  per-point breakdown with score, probability, predicted class, and
+  log loss, Train Karo trains through the logistic model module with
+  a step-by-step mechanics view, and Test Karo has the 6 quiz
+  questions and 2 challenges, with the hidden challenge checked
+  against the hidden log loss of the Khelo boundary.
 
 ## The five steps
 
@@ -92,14 +99,14 @@ visited steps and a lab link can open directly on a later step.
 
 ## Models
 
-The MVP set is five models. Only Linear Regression has a lab so far. The
-other four show a Coming soon page at their lab URL until their labs are
-built.
+The MVP set is five models. Only Linear Regression and Logistic
+Regression have labs so far. The other three show a Coming soon page
+at their lab URL until their labs are built.
 
 | Model | Lab |
 | ----- | --- |
 | Linear Regression | Live at `/models/linear` |
-| Logistic Regression | Coming soon |
+| Logistic Regression | Live at `/models/logistic` |
 | Decision Tree | Coming soon |
 | K-Nearest Neighbours | Coming soon |
 | K-Means | Coming soon |
@@ -156,10 +163,12 @@ SeekhoML
 │   └── contributing.md
 ├── content/
 │   ├── models/linear.json      # Linear Regression content file
+│   ├── models/logistic.json    # Logistic Regression content file
 │   └── specs/
 │       ├── TEMPLATE.md         # Blank spec sheet form
 │       ├── README.md           # Spec sheet rules
-│       └── linear.md           # Completed Linear Regression spec
+│       ├── linear.md           # Completed Linear Regression spec
+│       └── logistic.md         # Completed Logistic Regression spec
 ├── public/
 │   ├── apple-icon.svg
 │   └── seekhoml-logo.svg
@@ -182,13 +191,15 @@ SeekhoML
     │   │   ├── LabShell.tsx     # Reusable five-step shell
     │   │   ├── StepNav.tsx
     │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
-    │   │   └── LinearLab.tsx    # Linear Regression lab panels
+    │   │   ├── LinearLab.tsx    # Linear Regression lab panels
+    │   │   └── LogisticLab.tsx  # Logistic Regression lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
         ├── design-tokens.ts     # Step accents, colours, glass, motion
         ├── models/
         │   ├── types.ts         # Shared ModelModule interface
-        │   └── linear.ts        # Linear Regression reference module
+        │   ├── linear.ts        # Linear Regression reference module
+        │   └── logistic.ts      # Logistic Regression module
         ├── content/model-content.ts   # Content format parser
         ├── specs/model-spec.ts        # Spec parser and cross-check
         ├── home/
@@ -196,6 +207,9 @@ SeekhoML
         │   └── landing.ts       # Home page sections, FAQ
         ├── lab/navigation.ts    # Step parsing and reachability
         ├── lab/dekho.ts         # Dekho stage maths and line fit
+        ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
+        ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
+        ├── lab/train-logistic.ts  # Logistic Train mechanics
         ├── progress/progress.ts # localStorage progress
         └── challenges/challenge-checks.ts
 ```
@@ -275,6 +289,63 @@ The reference lab, at `/models/linear`:
 - **Challenge target note:** the least squares fit of the six lab points
   has MSE 0.02184, so a target below that can never pass. The 0.05 target
   is reachable: with learning rate 0.01, MSE falls below 0.05 in 52 steps.
+
+## Logistic Regression lab
+
+The second lab, at `/models/logistic`, built from the Linear Regression
+template with logistic maths:
+
+- **Data:** eight points: (0, 0), (1, 0), (2, 0), (3, 0), (4, 1),
+  (5, 1), (6, 1), (7, 1). The model is `p = 1 / (1 + exp(-(w * x + b)))`,
+  with class 1 predicted when p is at or above the threshold 0.5,
+  trained by full-batch gradient descent on log loss, starting at
+  w = 0, b = 0, with default learning rate 0.5 and range 0.01 to 2.
+- **Dekho:** 4 stages in the shared animated player (`DekhoPlayer`,
+  with the stage maths in `src/lib/lab/dekho-logistic.ts`): the points
+  appear, a first sigmoid boundary at x = 2 (log loss 0.33) tries to
+  separate them, vertical error lines join each point to the curve,
+  then the boundary moves in ten small steps to x = 3.5 (log loss
+  0.20) as the error lines get shorter. Controls are Play, Pause,
+  Replay, Step forward, Step back, and a stage indicator. With
+  reduced motion on, autoplay is off and the learner steps through
+  manually. **Khelo:** 4 controls: weight slider, bias slider,
+  threshold slider, drag to add a point (a dragged point snaps to
+  class 0 or 1). The shared ScatterPlot draws the sigmoid curve with
+  vertical error lines, and the panel shows the live log loss, the
+  accuracy at the current threshold, and the decision boundary.
+- **Samjho:** the two live formulas (sigmoid and log loss) plus a
+  per-point breakdown table (x, class y, score z, probability p,
+  predicted class, log loss) with the log loss as the mean of the
+  log loss terms, live gradients for w and b, and a one-step preview
+  of w and b after one gradient descent step at the current learning
+  rate. All numbers come from the same shared state and the same
+  model module as Khelo and Train, so the panels can never disagree.
+- **Train Karo:** Step, Play, Pause, Reset, a speed control, and a
+  learning rate slider (0.01 to 2), a live log loss curve, a
+  step-by-step mechanics view (forward pass, loss, gradients,
+  parameter update) with live numbers from the model module, a plain
+  English loss status line, and a warning plus an automatic stop when
+  a too-high learning rate makes the loss grow. Play stops by itself
+  at 100 steps. A learning rate of 2 grows the loss from 0.69 to
+  1.61 in one step, because the step overshoots the best boundary.
+- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Challenges:** `reach-log-loss-below-0-20` (reach log loss below
+  0.20, max 100 steps, learning rate 0.5) and `fit-hidden-dataset`
+  (fit a hidden dataset to log loss below 0.20, max 50 steps). The
+  hidden challenge is checked against the hidden loss: the log loss
+  of the Khelo boundary on the hidden points (0, 0), (1, 0), (2, 1),
+  (3, 1), shown live in the Test step and computed through the
+  logistic model module in
+  `src/lib/challenges/hidden-dataset-logistic.ts`, never from the
+  visible loss. A boundary that fits the visible points (w = 1,
+  b = -3.5, visible log loss 0.20) has hidden log loss 0.70 and
+  fails, while w = 2, b = -3 has hidden log loss 0.18 and passes.
+  The hidden fit is made with the weight and bias sliders, so the
+  visible training step count does not gate it.
+- **Challenge target note:** the eight lab points are perfectly
+  separable, so the log loss has no floor above 0, it keeps falling
+  as the boundary steepens. The 0.20 target is reachable: with
+  learning rate 0.5, log loss falls below 0.20 in 69 steps.
 
 ## Progress
 

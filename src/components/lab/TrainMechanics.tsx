@@ -18,6 +18,15 @@ import type { TrainMechanics as TrainMechanicsData } from "@/lib/lab/train";
 export interface TrainMechanicsProps {
   mechanics: TrainMechanicsData;
   completed: boolean;
+  /**
+   * Which model the mechanics describe. "linear" is the default and
+   * keeps the m, c, and MSE wording. "logistic" renders the same
+   * stages with w, b, probabilities, and log loss, from the same
+   * mechanics fields: the slope field holds w, the intercept field
+   * holds b, each row prediction is a probability, and each row
+   * squared error is that point log loss term.
+   */
+  variant?: "linear" | "logistic";
 }
 
 function stageClass(highlighted: boolean): string {
@@ -26,7 +35,15 @@ function stageClass(highlighted: boolean): string {
     : "rounded-lg border border-border bg-surface px-4 py-3";
 }
 
-export function TrainMechanics({ mechanics, completed }: TrainMechanicsProps) {
+export function TrainMechanics({
+  mechanics,
+  completed,
+  variant = "linear",
+}: TrainMechanicsProps) {
+  const logistic = variant === "logistic";
+  const firstParam = logistic ? "w" : "m";
+  const secondParam = logistic ? "b" : "c";
+  const lossName = logistic ? "Log loss" : "MSE";
   return (
     <div>
       <h3 className="text-lg font-semibold">
@@ -45,7 +62,9 @@ export function TrainMechanics({ mechanics, completed }: TrainMechanicsProps) {
         <li data-testid="train-stage-forward" className={stageClass(false)}>
           <p className="font-medium text-foreground">1. Forward pass</p>
           <p className="mt-1 text-sm leading-6 text-muted">
-            {`Predictions from the line before the step, m = ${mechanics.beforeSlope.toFixed(2)}, c = ${mechanics.beforeIntercept.toFixed(2)}.`}
+            {logistic
+              ? `Probabilities from the boundary before the step, w = ${mechanics.beforeSlope.toFixed(2)}, b = ${mechanics.beforeIntercept.toFixed(2)}.`
+              : `Predictions from the line before the step, m = ${mechanics.beforeSlope.toFixed(2)}, c = ${mechanics.beforeIntercept.toFixed(2)}.`}
           </p>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -58,7 +77,7 @@ export function TrainMechanics({ mechanics, completed }: TrainMechanicsProps) {
                     y
                   </th>
                   <th scope="col" className="px-2 py-1 font-medium">
-                    Prediction
+                    {logistic ? "Probability" : "Prediction"}
                   </th>
                   <th scope="col" className="px-2 py-1 font-medium">
                     Error
@@ -86,20 +105,22 @@ export function TrainMechanics({ mechanics, completed }: TrainMechanicsProps) {
         <li data-testid="train-stage-loss" className={stageClass(false)}>
           <p className="font-medium text-foreground">2. Loss</p>
           <p className="mt-1 text-sm leading-6 text-muted">
-            {`Squared errors add up to ${mechanics.squaredErrorTotal.toFixed(2)}. The mean over ${mechanics.rows.length} points is the MSE before the step: ${mechanics.lossBefore.toFixed(2)}.`}
+            {logistic
+              ? `Log loss terms add up to ${mechanics.squaredErrorTotal.toFixed(2)}. The mean over ${mechanics.rows.length} points is the log loss before the step: ${mechanics.lossBefore.toFixed(2)}.`
+              : `Squared errors add up to ${mechanics.squaredErrorTotal.toFixed(2)}. The mean over ${mechanics.rows.length} points is the MSE before the step: ${mechanics.lossBefore.toFixed(2)}.`}
           </p>
         </li>
         <li data-testid="train-stage-gradients" className={stageClass(false)}>
           <p className="font-medium text-foreground">3. Gradients</p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`Gradient for m: ${mechanics.gradientSlope.toFixed(2)}`}
+            {`Gradient for ${firstParam}: ${mechanics.gradientSlope.toFixed(2)}`}
           </p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`Gradient for c: ${mechanics.gradientIntercept.toFixed(2)}`}
+            {`Gradient for ${secondParam}: ${mechanics.gradientIntercept.toFixed(2)}`}
           </p>
           <p className="mt-1 text-sm leading-6 text-muted">
-            The gradients point uphill, so the update moves m and c the
-            other way.
+            The gradients point uphill, so the update moves {firstParam} and{" "}
+            {secondParam} the other way.
           </p>
         </li>
         <li
@@ -115,13 +136,13 @@ export function TrainMechanics({ mechanics, completed }: TrainMechanicsProps) {
             ) : null}
           </p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`m = ${mechanics.beforeSlope.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientSlope.toFixed(2)}) = ${mechanics.nextSlope.toFixed(4)}`}
+            {`${firstParam} = ${mechanics.beforeSlope.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientSlope.toFixed(2)}) = ${mechanics.nextSlope.toFixed(4)}`}
           </p>
           <p className="mt-1 font-mono text-sm text-foreground">
-            {`c = ${mechanics.beforeIntercept.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientIntercept.toFixed(2)}) = ${mechanics.nextIntercept.toFixed(4)}`}
+            {`${secondParam} = ${mechanics.beforeIntercept.toFixed(4)} - ${mechanics.learningRate} x (${mechanics.gradientIntercept.toFixed(2)}) = ${mechanics.nextIntercept.toFixed(4)}`}
           </p>
           <p className="mt-1 text-sm leading-6 text-muted">
-            {`MSE after the step: ${mechanics.lossAfter.toFixed(2)}.`}
+            {`${lossName} after the step: ${mechanics.lossAfter.toFixed(2)}.`}
           </p>
         </li>
       </ol>

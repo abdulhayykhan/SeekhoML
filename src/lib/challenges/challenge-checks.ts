@@ -7,9 +7,11 @@
  *
  * checkLossBelowTarget runs on the visible loss the lab already shows.
  * checkFitHiddenDataset runs on the hidden loss, Phase 2 Step 2.6:
- * the lab passes the MSE of the Khelo line on the hidden dataset in
- * `labState.hiddenLoss`, computed through the linear model module in
- * `hidden-dataset.ts`, and this checker never reads the visible loss.
+ * the lab passes the hidden loss of the Khelo line or boundary in
+ * `labState.hiddenLoss`, computed through the model module in
+ * `hidden-dataset.ts` for Linear Regression (MSE) or in
+ * `hidden-dataset-logistic.ts` for Logistic Regression (log loss),
+ * and this checker never reads the visible loss.
  * The hidden fit is made with the slope and intercept sliders, not by
  * training on the visible points, so the visible training step count
  * does not gate it. The 50 step limit in the challenge rule is the

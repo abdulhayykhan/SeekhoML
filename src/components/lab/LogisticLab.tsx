@@ -1,0 +1,604 @@
+"use client";
+
+/**
+ * Logistic Regression lab panels, Phase 3.
+ *
+ * Client component that owns the shared local state for the lab: the
+ * draggable points, the weight and bias, the threshold, and the
+ * training state. It follows the Linear Regression lab template:
+ * Dekho uses the shared DekhoPlayer with the logistic visual state,
+ * a sigmoid curve, and a log loss label, Khelo uses the shared
+ * ScatterPlot with the sigmoid curve as the line and vertical error
+ * lines from each point to its probability, Samjho uses FormulaPanel
+ * with live values plus a per-point breakdown table, live gradients,
+ * and a one-step preview, and Train uses TrainControls plus
+ * LossChart driven by the logistic model module, with a step-by-step
+ * mechanics view, a plain English loss status, and a divergence
+ * warning. QuizEngine and ChallengePanel are the Test Karo step: the
+ * first challenge reads only the trained loss, which is null before
+ * any training step, and the hidden challenge reads the hidden log
+ * loss of the Khelo boundary, computed in
+ * src/lib/challenges/hidden-dataset-logistic.ts, never the visible
+ * loss.
+ *
+ * Progress saving: the lab owns the saved progress for the Logistic
+ * Regression model. Leaving a step through Next, finishing the quiz,
+ * and passing a challenge all write to localStorage through the
+ * progress module, so the home page model map and Continue where you
+ * left off reflect the real progress after a refresh.
+ */
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+
+import { LabShell } from "./LabShell";
+import { DekhoPlayer } from "./DekhoPlayer";
+import { TrainMechanics } from "./TrainMechanics";
+import { ChallengePanel } from "@/components/ChallengePanel";
+import { FormulaPanel } from "@/components/FormulaPanel";
+import { LossChart } from "@/components/LossChart";
+import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
+import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
+import { Button } from "@/components/ui/Button";
+import { Slider } from "@/components/ui/Slider";
+import { parseModelContent } from "@/lib/content/model-content";
+import { computeHiddenLogLoss } from "@/lib/challenges/hidden-dataset-logistic";
+import type { StepId } from "@/lib/design-tokens";
+import {
+  formatBoundary,
+  logisticDekhoVisualState,
+  sigmoidCurve,
+} from "@/lib/lab/dekho-logistic";
+import { computeLogisticSamjhoNumbers } from "@/lib/lab/samjho-logistic";
+import {
+  TRAIN_STEP_CAP,
+  describeLossStatus,
+  type TrainMechanics as TrainMechanicsData,
+} from "@/lib/lab/train";
+import { computeLogisticTrainMechanics } from "@/lib/lab/train-logistic";
+import {
+  completeStep,
+  getModelProgress,
+  readProgress,
+  recordChallengePassed,
+  recordQuizScore,
+  writeProgress,
+  type ProgressStore,
+} from "@/lib/progress/progress";
+import {
+  createLogisticRegressionState,
+  decisionBoundary,
+  logisticRegression,
+  sigmoid,
+} from "@/lib/models/logistic";
+import type { Dataset } from "@/lib/models/types";
+import type { ModelId } from "@/lib/models/types";
+
+import logisticContentJson from "../../../content/models/logistic.json";
+
+const INITIAL_POINTS: ScatterPoint[] = [
+  { x: 0, y: 0 },
+  { x: 1, y: 0 },
+  { x: 2, y: 0 },
+  { x: 3, y: 0 },
+  { x: 4, y: 1 },
+  { x: 5, y: 1 },
+  { x: 6, y: 1 },
+  { x: 7, y: 1 },
+];
+
+function logLossForPoints(
+  points: ScatterPoint[],
+  weight: number,
+  bias: number,
+): number {
+  if (points.length === 0) {
+    return 0;
+  }
+  // The same log loss maths as the shared logistic model module, so
+  // the Khelo readout can never disagree with Samjho, Train, or Test.
+  const dataset: Dataset = points.map((point) => ({
+    x: [point.x],
+    y: point.y,
+  }));
+  return logisticRegression.loss(
+    createLogisticRegressionState({ weight, bias }),
+    dataset,
+  );
+}
+
+/** Snap a dragged point to a class: below 0.5 is class 0, else class 1. */
+function snapPoint(point: ScatterPoint): ScatterPoint {
+  return {
+    x: Math.round(point.x * 100) / 100,
+    y: point.y < 0.5 ? 0 : 1,
+  };
+}
+
+export function LogisticLab({ initialStep }: { initialStep: StepId }) {
+  const content = parseModelContent(logisticContentJson);
+
+  // Saved progress is loaded after mount, like the home page does, so
+  // the first render matches the server render.
+  const [progress, setProgress] = useState<ProgressStore>({});
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setProgress(readProgress());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Write the next store to localStorage and keep it in state. Writes
+  // are safe when localStorage is unavailable: writeProgress returns
+  // false instead of throwing, and the lab keeps working.
+  function persist(next: ProgressStore): void {
+    writeProgress(next);
+    setProgress(next);
+  }
+
+  function handleStepComplete(step: StepId): void {
+    persist(completeStep(progress, "logistic", step));
+  }
+
+  function handleQuizComplete(result: QuizResult): void {
+    persist(recordQuizScore(progress, "logistic", result.percentage));
+  }
+
+  function handleChallengeComplete(challengeId: string, passed: boolean): void {
+    if (!passed) {
+      return;
+    }
+    persist(recordChallengePassed(progress, "logistic", challengeId));
+  }
+
+  const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
+  const [weight, setWeight] = useState(0);
+  const [bias, setBias] = useState(0);
+  const [threshold, setThreshold] = useState(0.5);
+
+  const [trainState, setTrainState] = useState(() =>
+    createLogisticRegressionState({ weight: 0, bias: 0 }),
+  );
+  // A ref mirror of the training state, kept current on every step and
+  // reset. Play calls trainOneStep from a timer, so the step must read
+  // the latest state even if React has not re-rendered between ticks.
+  const trainStateRef = useRef(trainState);
+  useEffect(() => {
+    trainStateRef.current = trainState;
+  }, [trainState]);
+  // Set when a step grows the loss. trainOneStep refuses to run another
+  // step while it is set, so Play stops by itself even if the timer
+  // fires again before React re-renders. Lowering the learning rate or
+  // resetting clears it, so the learner can try again.
+  const divergedRef = useRef(false);
+  const [lastMechanics, setLastMechanics] =
+    useState<TrainMechanicsData | null>(null);
+  const [learningRate, setLearningRate] = useState(
+    content.train.defaultLearningRate,
+  );
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<TrainSpeed>(1);
+
+  const logLoss = logLossForPoints(points, weight, bias);
+  const samjho = computeLogisticSamjhoNumbers(
+    points,
+    weight,
+    bias,
+    learningRate,
+    threshold,
+  );
+  const dataset: Dataset = useMemo(
+    () => points.map((point) => ({ x: [point.x], y: point.y })),
+    [points],
+  );
+  const boundary = decisionBoundary({ weight, bias });
+
+  function movePoint(index: number, point: ScatterPoint) {
+    setPoints((previous) =>
+      previous.map((item, i) => (i === index ? snapPoint(point) : item)),
+    );
+  }
+
+  function addPoint(point: ScatterPoint) {
+    setPoints((previous) => [...previous, snapPoint(point)]);
+  }
+
+  function resetPoints() {
+    setPoints(INITIAL_POINTS);
+  }
+
+  function trainOneStep() {
+    const previous = trainStateRef.current;
+    if (previous.step >= TRAIN_STEP_CAP || divergedRef.current) {
+      setPlaying(false);
+      return;
+    }
+    const result = logisticRegression.trainStep(previous, dataset, {
+      learningRate,
+    });
+    trainStateRef.current = result.state;
+    setTrainState(result.state);
+    setLastMechanics(
+      computeLogisticTrainMechanics(previous, result, points, learningRate),
+    );
+    // A step that grows the loss has overshot the best boundary, so
+    // Play stops by itself instead of running away.
+    if (result.loss > result.previousLoss) {
+      divergedRef.current = true;
+      setPlaying(false);
+    }
+  }
+
+  function resetTraining() {
+    setPlaying(false);
+    divergedRef.current = false;
+    const initial = createLogisticRegressionState({ weight: 0, bias: 0 });
+    trainStateRef.current = initial;
+    setTrainState(initial);
+    setLastMechanics(null);
+  }
+
+  function handleLearningRateChange(value: number) {
+    // A new learning rate is a new attempt, so a past divergence no
+    // longer blocks training.
+    divergedRef.current = false;
+    setLearningRate(value);
+  }
+
+  // Hidden log loss, Phase 3: the log loss of the Khelo boundary on
+  // the hidden dataset, computed through the logistic model module in
+  // hidden-dataset-logistic.ts. It is always computed from the weight
+  // and bias sliders, never from the visible loss or the trained
+  // boundary, so training on the visible points cannot pass the hidden
+  // challenge by accident.
+  const hiddenLoss = computeHiddenLogLoss(weight, bias);
+
+  const trainedLoss =
+    trainState.lossHistory.length > 0
+      ? trainState.lossHistory[trainState.lossHistory.length - 1]
+      : null;
+  const trainStatus =
+    trainState.step === 0
+      ? "Step 0. Press Step or Play to run the first training step."
+      : `Step ${trainState.step}, log loss ${trainedLoss?.toFixed(4)}. ` +
+        `Weight ${trainState.parameters.weight.toFixed(2)}, ` +
+        `bias ${trainState.parameters.bias.toFixed(2)}.`;
+
+  // The loss status reads the loss before training plus the loss after
+  // every step, so it can say whether the loss is falling, has stopped
+  // improving, or is growing.
+  const initialLoss =
+    dataset.length === 0
+      ? 0
+      : logisticRegression.loss(
+          createLogisticRegressionState({ weight: 0, bias: 0 }),
+          dataset,
+        );
+  const lossStatus = describeLossStatus([
+    initialLoss,
+    ...trainState.lossHistory,
+  ]);
+  const diverged = lossStatus.kind === "diverging";
+  const reachedCap = trainState.step >= TRAIN_STEP_CAP;
+
+  // Before any step, the mechanics view previews what the next step
+  // will do, computed as a dry run through the model module without
+  // changing the training state. After a step, it shows the mechanics
+  // of the step that just ran.
+  const previewMechanics =
+    trainState.step === 0 && dataset.length > 0
+      ? computeLogisticTrainMechanics(
+          trainState,
+          logisticRegression.trainStep(trainState, dataset, {
+            learningRate,
+          }),
+          points,
+          learningRate,
+        )
+      : null;
+  const shownMechanics = lastMechanics ?? previewMechanics;
+
+  const steps: Record<StepId, ReactNode> = {
+    dekho: (
+      <DekhoPlayer
+        title={content.dekho.title}
+        stages={content.dekho.stages}
+        points={INITIAL_POINTS}
+        xDomain={[0, 8]}
+        yDomain={[0, 1]}
+        lossLabel="Log loss"
+        visualState={logisticDekhoVisualState}
+        curve={sigmoidCurve}
+        formatLine={formatBoundary}
+      />
+    ),
+    khelo: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          Drag a point to move it, or drag it across the middle to flip
+          its class, and tap empty space to add a point. Move the
+          boundary with the sliders and watch the log loss change as
+          the curve fits the two classes better or worse.
+        </p>
+        <div className="mt-4">
+          <ScatterPlot
+            points={points}
+            xDomain={[0, 8]}
+            yDomain={[0, 1]}
+            line={(x) => sigmoid(weight * x + bias)}
+            showErrors
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Slider
+            label="Weight w"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={weight}
+            accent="khelo"
+            onChange={setWeight}
+          />
+          <Slider
+            label="Bias b"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={bias}
+            accent="khelo"
+            onChange={setBias}
+          />
+        </div>
+        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+          <Slider
+            label="Threshold"
+            min={0.1}
+            max={0.9}
+            step={0.05}
+            value={threshold}
+            accent="khelo"
+            onChange={setThreshold}
+          />
+        </div>
+        <div className="mt-5">
+          <Button
+            variant="secondary"
+            accent="khelo"
+            onClick={resetPoints}
+          >
+            Reset points
+          </Button>
+        </div>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Current log loss: ${logLoss.toFixed(2)}`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Accuracy at threshold ${threshold.toFixed(2)}: ${Math.round(samjho.accuracy * 100)}% (${samjho.rows.filter((row) => row.predictedClass === row.y).length} of ${samjho.rows.length} correct)`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {boundary === null
+            ? "Decision boundary: none yet, because w is 0 and every probability is 0.5."
+            : `Decision boundary: x = ${boundary.toFixed(2)}`}
+        </p>
+      </div>
+    ),
+    samjho: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.samjho.sentences.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+        <div className="mt-5 space-y-4">
+          <FormulaPanel
+            latex={content.samjho.formula.latex}
+            plain={content.samjho.formula.plain}
+            liveValues={[
+              { key: "w", label: "Weight", value: weight },
+              { key: "b", label: "Bias", value: bias },
+            ]}
+          />
+          <FormulaPanel
+            latex={content.samjho.lossFormula.latex}
+            plain={content.samjho.lossFormula.plain}
+            liveValues={[
+              { key: "logloss", label: "Log loss", value: logLoss },
+            ]}
+          />
+        </div>
+        <h3 className="mt-6 text-lg font-semibold">
+          Your boundary, point by point
+        </h3>
+        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-muted">
+                <th scope="col" className="px-3 py-2 font-medium">
+                  x
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Class y
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Score z
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Probability p
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Predicted class
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Log loss
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {samjho.rows.map((row, index) => (
+                <tr
+                  key={index}
+                  className="border-b border-border font-mono text-foreground"
+                >
+                  <td className="px-3 py-2">{row.x.toFixed(2)}</td>
+                  <td className="px-3 py-2">{row.y}</td>
+                  <td className="px-3 py-2">{row.score.toFixed(2)}</td>
+                  <td className="px-3 py-2">
+                    {row.probability.toFixed(2)}
+                  </td>
+                  <td className="px-3 py-2">{row.predictedClass}</td>
+                  <td className="px-3 py-2">{row.logLoss.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="font-mono font-semibold text-foreground">
+                <td colSpan={5} className="px-3 py-2">
+                  Total
+                </td>
+                <td className="px-3 py-2">
+                  {samjho.logLossTotal.toFixed(2)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p className="mt-3 text-base leading-7 text-muted">
+          {`Log loss is the mean of the log loss terms: ${samjho.logLossTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.logLoss.toFixed(2)}.`}
+        </p>
+        <h3 className="mt-6 text-lg font-semibold">
+          How the boundary moves next
+        </h3>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Gradient for w: ${samjho.gradientWeight.toFixed(2)}`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Gradient for b: ${samjho.gradientBias.toFixed(2)}`}
+        </p>
+        <p className="mt-3 text-base leading-7 text-muted">
+          {`After one step at learning rate ${learningRate}: w = ${samjho.nextWeight.toFixed(4)}, b = ${samjho.nextBias.toFixed(4)}.`}
+        </p>
+      </div>
+    ),
+    train: (
+      <div>
+        <h2 className="text-xl font-semibold">Train the boundary</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {`Training uses ${content.train.method} on ${content.train.lossName}, starting with a learning rate of ${content.train.defaultLearningRate}.`}
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.train.updateRules.map((rule) => (
+            <li key={rule.parameter}>
+              <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
+                {rule.plain}
+              </code>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">
+          <TrainControls
+            playing={playing}
+            speed={speed}
+            learningRate={learningRate}
+            learningRateMin={content.train.learningRateMin}
+            learningRateMax={content.train.learningRateMax}
+            learningRateStep={0.01}
+            onStep={trainOneStep}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onReset={resetTraining}
+            onSpeedChange={setSpeed}
+            onLearningRateChange={handleLearningRateChange}
+          />
+        </div>
+        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+          {lossStatus.text}
+        </p>
+        {diverged ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border-2 border-[#f87171] bg-[#f87171]/10 px-4 py-3 text-base leading-7 text-foreground"
+          >
+            The loss grew instead of shrinking. The learning rate is too
+            high, so the step overshot the best boundary. Training
+            stopped. Lower the learning rate and press Reset to try
+            again.
+          </p>
+        ) : null}
+        {reachedCap ? (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
+            {`Reached the ${TRAIN_STEP_CAP} step limit. Press Reset to train again.`}
+          </p>
+        ) : null}
+        {shownMechanics ? (
+          <div className="mt-5">
+            <TrainMechanics
+              mechanics={shownMechanics}
+              completed={lastMechanics !== null}
+              variant="logistic"
+            />
+          </div>
+        ) : null}
+        <div className="mt-5">
+          <LossChart
+            lossHistory={trainState.lossHistory}
+            currentStep={trainState.step}
+            status={trainStatus}
+          />
+        </div>
+      </div>
+    ),
+    test: (
+      <div>
+        <h2 className="text-xl font-semibold">Test what you learned</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses your trained loss, and the hidden challenge uses the hidden loss of your Khelo boundary. Train first if you have no loss yet.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {trainedLoss === null
+            ? "No trained loss yet. Train in the Train step to get one."
+            : `Current loss (log loss): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Hidden dataset loss (log loss): ${hiddenLoss.toFixed(4)} from the Khelo boundary. Move the weight and bias sliders in Khelo to fit it.`}
+        </p>
+        <div className="mt-5">
+          <QuizEngine
+            questions={content.quiz}
+            onComplete={handleQuizComplete}
+          />
+        </div>
+        <div className="mt-5">
+          <ChallengePanel
+            challenges={content.challenges}
+            labState={{
+              loss: trainedLoss,
+              hiddenLoss,
+              stepCount: trainState.step,
+            }}
+            passedChallengeIds={
+              getModelProgress(progress, "logistic").challengesPassed
+            }
+            onChallengeComplete={handleChallengeComplete}
+          />
+        </div>
+      </div>
+    ),
+  };
+
+  return (
+    <LabShell
+      modelId={content.id as ModelId}
+      title={content.title}
+      tagline={content.tagline}
+      steps={steps}
+      initialStep={initialStep}
+      completedSteps={getModelProgress(progress, "logistic").completedSteps}
+      onStepComplete={handleStepComplete}
+    />
+  );
+}

@@ -2,8 +2,9 @@
  * Home page model map data, Phase 1 Step 1.1.
  *
  * The five MVP models in map order, plus the four foundations mini-labs.
- * Only Linear Regression is marked available, and only it links to a lab
- * page, at /models/linear. The other models stay Coming soon until their
+ * Linear Regression and Logistic Regression are marked available, and
+ * only they link to a lab page, at /models/linear and
+ * /models/logistic. The other models stay Coming soon until their
  * labs are built.
  */
 
@@ -32,7 +33,7 @@ export const MODEL_MAP: readonly ModelMapEntry[] = [
     title: "Logistic Regression",
     tagline: "Draw a boundary that separates two classes.",
     type: "Classification",
-    available: false,
+    available: true,
   },
   {
     id: "decision-tree",

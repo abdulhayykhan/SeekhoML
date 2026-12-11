@@ -31,11 +31,14 @@ describe("home model map", () => {
     ]);
   });
 
-  it("marks only Linear Regression as available", () => {
+  it("marks Linear Regression and Logistic Regression as available", () => {
     expect(MODEL_MAP.filter((model) => model.available)).toEqual([
       expect.objectContaining({ id: "linear" }),
+      expect.objectContaining({ id: "logistic" }),
     ]);
-    for (const model of MODEL_MAP.filter((item) => item.id !== "linear")) {
+    for (const model of MODEL_MAP.filter(
+      (item) => item.id !== "linear" && item.id !== "logistic",
+    )) {
       expect(model.available).toBe(false);
     }
   });

@@ -64,13 +64,27 @@ describe("lab route", () => {
     expect(screen.getByText("y = m * x + c")).toBeInTheDocument();
   });
 
-  it("shows a Coming soon page for another model slug, not a crash", async () => {
+  it("renders the Logistic Regression lab with its real title and tagline", async () => {
     await renderLab("logistic");
+
+    expect(
+      screen.getByRole("heading", { name: "Logistic Regression" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Draw a boundary that separates two classes."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a Coming soon page for another model slug, not a crash", async () => {
+    await renderLab("decision-tree");
 
     expect(
       screen.getByRole("heading", { name: /Coming soon/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Logistic Regression/)).toBeInTheDocument();
+    expect(screen.getByText(/Decision Tree/)).toBeInTheDocument();
     expect(
       screen.queryByRole("navigation", { name: "Lab steps" }),
     ).not.toBeInTheDocument();

@@ -76,6 +76,7 @@ import {
   completeStep,
   getModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -131,6 +132,10 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, "decision-tree", challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, "decision-tree", challengeId));
   }
 
   const [points, setPoints] = useState<DecisionTreeLabPoint[]>(INITIAL_POINTS);
@@ -653,6 +658,10 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "decision-tree").challengesPassed
             }
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getModelProgress(progress, "decision-tree").challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

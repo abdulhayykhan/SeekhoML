@@ -78,6 +78,7 @@ import {
   completeStep,
   getModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -169,6 +170,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, "logistic", challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, "logistic", challengeId));
   }
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
@@ -763,6 +768,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "logistic").challengesPassed
             }
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getModelProgress(progress, "logistic").challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

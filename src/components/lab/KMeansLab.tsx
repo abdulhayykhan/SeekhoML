@@ -65,6 +65,7 @@ import {
   completeStep,
   getModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -128,6 +129,10 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, "kmeans", challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, "kmeans", challengeId));
   }
 
   const [points, setPoints] = useState<KmeansLabPoint[]>(INITIAL_POINTS);
@@ -565,6 +570,10 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "kmeans").challengesPassed
             }
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getModelProgress(progress, "kmeans").challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

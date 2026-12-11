@@ -627,6 +627,32 @@ with interactive challenges.
   in the Vercel dashboard before page view data is claimed.
   Load timing was measured from the build environment, not on
   mobile data or a real phone browser.
+- **Audit fix pass, group 1: done.** Lab navigation and state fixes
+  from the post-launch audit. Browser back to the entry URL with no
+  step param, or an invalid one, now returns to Dekho. Completed
+  steps saved in progress stay reachable when a lab is re-entered
+  at Dekho, together with the step after the furthest completed
+  one, and locked steps say "Finish earlier steps to unlock".
+  Clicking the current step adds no duplicate history entry. A
+  step change moves focus to the step heading, scrolls to the top
+  of the shell (instantly under reduced motion), and announces the
+  step politely, without stealing focus on first mount, and labs
+  start with a skip link to the lab content. The home page has no
+  skip link yet, because the shared layout has no single main
+  target across home, About, and labs. In-progress quiz state,
+  finished results, challenge attempts, and challenge give-ups
+  survive leaving the Test step and coming back, through the lab
+  session in `src/components/lab/lab-session.tsx`. Quiz review
+  links switch step in page instead of reloading, so results are
+  kept. Giving up on a challenge is saved in the same
+  `seekhoml-progress-v1` store as an optional `challengesGivenUp`
+  list per lab, so the solution view survives a reload, and data
+  saved before this fix reads exactly as before. Training Play
+  pauses when the learner leaves the Train step and never resumes
+  by itself on return, and a polite live region announces training
+  paused or complete once, not every step. 913 tests in 93 files
+  passing with typecheck, lint, and build. The SonarCloud quality
+  gate is checked after the push, as for every push to `main`.
 
 ## The five steps
 
@@ -641,10 +667,12 @@ accent colour:
 | Train Karo | Train step by step and watch the loss fall | amber `#fbbf24` |
 | Test Karo | Answer exam-style questions and finish interactive challenges | green `#4ade80` |
 
-Navigation is free backwards and to any step already visited, and forward
-only one step at a time through the Next Step button. The current step lives
-in the `?step=` search param, so the browser back button moves between
-visited steps and a lab link can open directly on a later step.
+Navigation is free backwards and to any step already visited or already
+completed in saved progress, plus the step after the furthest completed
+one, and forward only one step at a time through the Next Step button.
+The current step lives in the `?step=` search param, so the browser back
+button moves between visited steps, back to the entry URL with no param
+returns to Dekho, and a lab link can open directly on a later step.
 
 ## Models
 

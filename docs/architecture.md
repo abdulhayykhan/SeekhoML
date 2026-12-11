@@ -75,9 +75,32 @@ per step, and renders the five steps in the locked order with their
 accent colours.
 
 - The current step lives in the `?step=` search param and defaults to
-  Dekho.
+  Dekho. Browser back to the entry URL with no step param, or an
+  invalid param, returns to Dekho. Clicking the current step adds
+  no duplicate history entry.
 - Navigation is free backwards and to any step already visited, and
   forward only one step at a time through the Next Step button.
+  Completed steps from saved progress, plus the step after the
+  furthest completed one, are always reachable, so re-entering a
+  lab at Dekho never locks completed steps. Locked steps carry the
+  hint "Finish earlier steps to unlock" as a title and screen
+  reader text.
+- A step change moves focus to the step heading (tabIndex -1),
+  scrolls to the top of the shell, instant under reduced motion,
+  and announces "Step N of 5" plus the step label in a polite live
+  region. First mount never steals focus. Labs start with a skip
+  link to `#lab-content`. The home page has no skip link yet,
+  because the shared layout has no single main target across home,
+  About, and labs.
+- `src/components/lab/lab-session.tsx` is the in-session store
+  LabShell provides for one lab visit. QuizEngine and
+  ChallengePanel save snapshots there on every change and restore
+  them on remount, so in-progress quiz state, finished results,
+  challenge attempts, and give-ups survive step changes in every
+  lab. The session also carries shell step selection, so quiz
+  review links switch step in page instead of reloading and
+  destroying results. It is memory only: a reload starts a fresh
+  quiz, while saved progress still applies.
 - Leaving a step through Next, or finishing from the last step, reports
   that step through `onStepComplete` so the caller can save it to
   progress. Going back never completes a step.
@@ -325,7 +348,10 @@ by the lab panels:
   Decision Tree and K-Means, the final vote for KNN, and the final
   counter for each Foundations mini-lab. No final parameters are
   hardcoded, so the trained loss and challenge checks read exactly
-  what stepping there would have produced.
+  what stepping there would have produced. Unmounting while playing
+  pauses training, so leaving the Train step and coming back never
+  resumes Play by itself. A polite live region announces training
+  paused or training complete once per transition, not every step.
 - `src/components/lab/TrainMechanics.tsx`: the step-by-step view of one
   gradient descent step, in order, with the parameter update
   highlighted when the step just ran.
@@ -342,7 +368,10 @@ by the lab panels:
   id in and no question content carries a review step. A
   data-driven test proves all 56 questions map to exactly one step
   with no stale entries, and a perfect score shows no missed topics
-  and no review links.
+  and no review links. Inside a LabShell, review links are buttons
+  that switch step in page through the lab session, and the quiz
+  snapshot in the session keeps in-progress and finished state
+  across step changes. Standalone, review links stay plain anchors.
 - `ChallengePanel.tsx`: interactive challenges with a named check
   function, run against the live lab state. The header summarises
   the passed count. The hint appears only after two failed
@@ -359,7 +388,12 @@ by the lab panels:
 
 `src/lib/progress/progress.ts` reads and writes the progress store in
 localStorage under the key `seekhoml-progress-v1`. Per lab it stores
-completed steps, the best quiz score, and passed challenge ids. The
+completed steps, the best quiz score, passed challenge ids, and an
+optional `challengesGivenUp` list added by the audit fix pass. The
+list is absent in data saved before it existed and absent when
+empty, so old data reads exactly as before, corrupt ids are
+dropped on read, giving up does not complete the test step, and a
+later pass removes the id from the given-up list. The
 store is keyed by lab id (`LabId`): a model id or a foundations
 mini-lab id from `src/lib/foundations/foundations.ts`, in the one
 store object. Beside the lab entries, an optional `activityDates`
@@ -379,7 +413,8 @@ shared challenge ids in `src/lib/challenges/challenge-ids.ts`, which
 a test cross-checks against the model content files and the
 foundations challenge constants. Functions: `readProgress`,
 `writeProgress`, `completeStep`, `recordQuizScore`,
-`recordChallengePassed`, `updateProgress`, `getLabProgress`,
+`recordChallengePassed`, `recordChallengeGivenUp`, `updateProgress`,
+`getLabProgress`,
 `completedStepCount`, `nextIncompleteStep`, `findContinueTarget`,
 `localDateKey`, `normalizeActivityDates`, `currentStreak`. Every
 function tolerates missing or corrupt data and never throws for a
@@ -818,6 +853,15 @@ with 19 static pages, banned checks 0, and 53 of 53 live URLs
 returning HTTP 200. A week of stable real use, portfolio
 publishing, posting, analytics data collection, and mobile
 data timing are not claimed, for the reasons in the README
-Phase 7 gate note. Run them with `npm test`. Typecheck with
+Phase 7 gate note. The audit fix pass group 1 closed with 913
+tests in 93 files: back to a no-param URL, completed steps
+reachable on re-entry, quiz and challenge state across step
+changes, saved give-ups with old data reading as before, in-page
+review links keeping results, step change focus, scroll, and
+announcement, no duplicate history entry for the current step,
+the lab skip link and locked step hint, and training pausing on
+leaving the Train step with pause and completion announcements,
+in `src/components/lab/audit-fixes-group1.test.tsx` and
+`src/lib/progress/progress.test.ts`. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

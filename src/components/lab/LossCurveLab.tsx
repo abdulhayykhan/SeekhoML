@@ -64,6 +64,7 @@ import {
   completeStep,
   getLabProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -347,6 +348,10 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, LAB_ID, challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, LAB_ID, challengeId));
   }
 
   const [dekhoCurve, setDekhoCurve] = useState<CurveId>("falling");
@@ -706,6 +711,10 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             stateSummary={`Curve set in Khelo: ${info.title} at epoch ${epoch}, validation loss ${fmt(point.validationLoss)}.`}
             passedChallengeIds={getLabProgress(progress, LAB_ID).challengesPassed}
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

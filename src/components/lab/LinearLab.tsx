@@ -79,6 +79,7 @@ import {
   completeStep,
   getModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -162,6 +163,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, "linear", challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, "linear", challengeId));
   }
 
   const [points, setPoints] = useState<ScatterPoint[]>(INITIAL_POINTS);
@@ -753,6 +758,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "linear").challengesPassed
             }
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getModelProgress(progress, "linear").challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

@@ -15,9 +15,14 @@
  * step, Play is off while already playing, and Pause is only on
  * while playing. Speed stays changeable so the learner can set it
  * before pressing Play.
+ *
+ * Audit fix pass group 1: unmounting while playing pauses training,
+ * so leaving the Train step and coming back never resumes Play by
+ * itself. A polite live region announces training paused or
+ * training complete, once per transition, never every step.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./ui/Button";
 import { Slider } from "./ui/Slider";
@@ -71,6 +76,38 @@ export function TrainControls({
     onStepRef.current = onStep;
   });
 
+  const playingRef = useRef(playing);
+  const onPauseRef = useRef(onPause);
+  useEffect(() => {
+    playingRef.current = playing;
+    onPauseRef.current = onPause;
+  });
+  // Leaving the Train step unmounts these controls. Pause then, so
+  // the playing flag in the lab does not restart the timer alone
+  // when the learner comes back.
+  useEffect(
+    () => () => {
+      if (playingRef.current) {
+        onPauseRef.current();
+      }
+    },
+    [],
+  );
+
+  const [announcement, setAnnouncement] = useState("");
+  const previousRef = useRef({ playing, atEnd });
+  useEffect(() => {
+    const previous = previousRef.current;
+    previousRef.current = { playing, atEnd };
+    if (atEnd && !previous.atEnd) {
+      setAnnouncement("Training complete");
+    } else if (previous.playing && !playing) {
+      setAnnouncement("Training paused");
+    } else if (!atEnd && previous.atEnd) {
+      setAnnouncement("");
+    }
+  }, [playing, atEnd]);
+
   useEffect(() => {
     if (!playing || disabled) {
       return undefined;
@@ -88,6 +125,13 @@ export function TrainControls({
 
   return (
     <div className="space-y-4">
+      <div
+        data-testid="train-announcement"
+        aria-live="polite"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
       <div className="flex flex-wrap gap-3">
         <Button
           variant="primary"

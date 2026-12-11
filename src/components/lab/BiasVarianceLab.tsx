@@ -53,6 +53,7 @@ import {
   completeStep,
   getLabProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -228,6 +229,10 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, LAB_ID, challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, LAB_ID, challengeId));
   }
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -571,6 +576,10 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             stateSummary={`Flexibility set in Khelo: ${result.flexibility} (${result.zone}), total ${fmt(result.total)}.`}
             passedChallengeIds={getLabProgress(progress, LAB_ID).challengesPassed}
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

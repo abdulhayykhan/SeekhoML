@@ -7,7 +7,9 @@
  * colour, label, and step number. The current step is highlighted, steps
  * already completed are marked Done, and steps beyond the furthest visited
  * step are disabled, so the user cannot jump forward by clicking. Going
- * back to any earlier or already visited step is always allowed.
+ * back to any earlier or already visited step is always allowed. A
+ * disabled step carries the reason as a title hint and screen reader
+ * text: finish earlier steps to unlock.
  */
 
 import type { CSSProperties } from "react";
@@ -41,6 +43,9 @@ export function StepNav({
               <button
                 type="button"
                 disabled={!reachable}
+                title={
+                  reachable ? undefined : "Finish earlier steps to unlock"
+                }
                 aria-current={isCurrent ? "step" : undefined}
                 onClick={() => onSelect(step)}
                 className="lab-step-nav flex min-h-11 w-full flex-col items-start gap-1 rounded-lg border-2 px-3 py-3 text-left disabled:cursor-not-allowed disabled:opacity-50"
@@ -78,6 +83,11 @@ export function StepNav({
                 <span className="text-sm font-semibold leading-5">
                   {accent.label}
                 </span>
+                {reachable ? null : (
+                  <span className="sr-only">
+                    Finish earlier steps to unlock
+                  </span>
+                )}
                 <span
                   aria-hidden="true"
                   className="h-1 w-full rounded-full"

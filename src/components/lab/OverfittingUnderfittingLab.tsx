@@ -50,6 +50,7 @@ import {
   completeStep,
   getLabProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -114,6 +115,10 @@ export function OverfittingUnderfittingLab({
       return;
     }
     persist(recordChallengePassed(progress, LAB_ID, challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, LAB_ID, challengeId));
   }
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -434,6 +439,10 @@ export function OverfittingUnderfittingLab({
             stateSummary={`Degree set in Khelo: ${fit.degree} (${fit.zone}), test MSE ${mse(fit.testMse)}.`}
             passedChallengeIds={getLabProgress(progress, LAB_ID).challengesPassed}
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

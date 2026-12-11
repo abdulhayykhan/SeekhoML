@@ -21,6 +21,14 @@
  * question text, and finishing focuses the results heading. The
  * feedback itself is a status region, so it is announced as well.
  *
+ * In-session state, audit fix pass group 1: inside a LabShell the
+ * quiz saves a snapshot to the lab session on every change and
+ * restores it on remount, so leaving the Test step and coming back
+ * keeps the current question, the picked answer, and finished
+ * results. Review links then switch step in page through the
+ * session instead of reloading the page and destroying the results.
+ * Standalone, with no session, review links stay plain anchors.
+ *
  * Results are reported through onAnswer and onComplete callbacks only.
  * This component never writes to storage: the lab saves the reported
  * results to progress.
@@ -37,6 +45,7 @@ import {
   topicBreakdown,
 } from "@/lib/content/quiz-review";
 import { STEP_ACCENTS } from "@/lib/design-tokens";
+import { useLabSession } from "./lab/lab-session";
 
 export interface QuizAnswer {
   questionId: string;
@@ -83,6 +92,7 @@ function TopicBreakdown({
   questions: QuizQuestion[];
   result: QuizResult;
 }) {
+  const session = useLabSession();
   const breakdown = topicBreakdown(questions, result.answers);
   const pathname =
     typeof window === "undefined" ? "" : window.location.pathname;
@@ -139,13 +149,24 @@ function TopicBreakdown({
                     if (href === null || step === null) {
                       return null;
                     }
-                    return (
-                      <a
+                    const label = `Review question ${index + 1} in ${STEP_ACCENTS[step].label}`;
+                    const className =
+                      "rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-sm font-semibold text-foreground transition hover:border-[#a78bfa]";
+                    // Inside a lab, switch step in page through the
+                    // shell so the results survive the trip. A plain
+                    // anchor would reload the page and destroy them.
+                    return session ? (
+                      <button
                         key={question.id}
-                        href={href}
-                        className="rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-sm font-semibold text-foreground transition hover:border-[#a78bfa]"
+                        type="button"
+                        onClick={() => session.selectStep(step)}
+                        className={className}
                       >
-                        {`Review question ${index + 1} in ${STEP_ACCENTS[step].label}`}
+                        {label}
+                      </button>
+                    ) : (
+                      <a key={question.id} href={href} className={className}>
+                        {label}
                       </a>
                     );
                   })}
@@ -159,28 +180,73 @@ function TopicBreakdown({
   );
 }
 
+interface QuizSnapshot {
+  currentIndex: number;
+  selectedOption: number | null;
+  answers: QuizAnswer[];
+  finished: boolean;
+  result: QuizResult | null;
+  showReview: boolean;
+  startedAt: number;
+}
+
 export function QuizEngine({
   questions,
   onAnswer,
   onComplete,
 }: QuizEngineProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [answers, setAnswers] = useState<QuizAnswer[]>([]);
-  const [finished, setFinished] = useState(false);
-  const [result, setResult] = useState<QuizResult | null>(null);
-  const [showReview, setShowReview] = useState(false);
-  const startedAtRef = useRef<number>(0);
+  const session = useLabSession();
+  const sessionKey = `quiz:${questions.map((q) => q.id).join(",")}`;
+  const [snapshot] = useState<QuizSnapshot | undefined>(() =>
+    session?.getState<QuizSnapshot>(sessionKey),
+  );
+  const [currentIndex, setCurrentIndex] = useState(snapshot?.currentIndex ?? 0);
+  const [selectedOption, setSelectedOption] = useState<number | null>(
+    snapshot?.selectedOption ?? null,
+  );
+  const [answers, setAnswers] = useState<QuizAnswer[]>(snapshot?.answers ?? []);
+  const [finished, setFinished] = useState(snapshot?.finished ?? false);
+  const [result, setResult] = useState<QuizResult | null>(
+    snapshot?.result ?? null,
+  );
+  const [showReview, setShowReview] = useState(snapshot?.showReview ?? false);
+  const startedAtRef = useRef<number>(snapshot?.startedAt ?? 0);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousIndexRef = useRef(0);
   const focusQuestionRef = useRef(false);
 
-  // The quiz clock starts after mount, so render stays pure.
+  // The quiz clock starts after mount, so render stays pure. A
+  // restored quiz keeps its original start time.
   useEffect(() => {
-    startedAtRef.current = Date.now();
+    if (startedAtRef.current === 0) {
+      startedAtRef.current = Date.now();
+    }
   }, []);
+
+  // Save every change to the lab session, so unmounting on a step
+  // change does not lose in-progress or finished quiz state.
+  useEffect(() => {
+    session?.setState(sessionKey, {
+      currentIndex,
+      selectedOption,
+      answers,
+      finished,
+      result,
+      showReview,
+      startedAt: startedAtRef.current,
+    } satisfies QuizSnapshot);
+  }, [
+    session,
+    sessionKey,
+    currentIndex,
+    selectedOption,
+    answers,
+    finished,
+    result,
+    showReview,
+  ]);
 
   const question = questions[currentIndex];
   const isLastQuestion = currentIndex === questions.length - 1;

@@ -38,6 +38,7 @@ import {
   completeStep,
   getLabProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -95,6 +96,10 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, LAB_ID, challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, LAB_ID, challengeId));
   }
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -338,6 +343,10 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             stateSummary={`Current test share: ${(split.testPercent / 100).toFixed(2)} (${split.testCount} of ${split.total} points held out).`}
             passedChallengeIds={getLabProgress(progress, LAB_ID).challengesPassed}
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

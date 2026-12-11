@@ -30,6 +30,12 @@ export interface ModelProgress {
   completedSteps: StepId[];
   bestQuizScore: number | null;
   challengesPassed: string[];
+  /**
+   * Challenge ids the learner gave up on, added by the audit fix pass.
+   * Optional and absent in data saved before it existed, so old data
+   * reads exactly as before. Absent means none given up.
+   */
+  challengesGivenUp?: string[];
 }
 
 /** Any lab that saves progress: a model lab or a foundations mini-lab. */
@@ -157,6 +163,27 @@ function stampActivity(store: ProgressStore, today: Date): ProgressStore {
 }
 
 /**
+ * Keep only non-empty string challenge ids, deduplicated, in saved
+ * order. Anything else, including a non-array value, gives an empty
+ * list.
+ */
+function normalizeChallengeIds(value: unknown): string[] {
+  const ids: string[] = [];
+  if (Array.isArray(value)) {
+    for (const challenge of value) {
+      if (
+        typeof challenge === "string" &&
+        challenge.trim().length > 0 &&
+        !ids.includes(challenge)
+      ) {
+        ids.push(challenge);
+      }
+    }
+  }
+  return ids;
+}
+
+/**
  * Normalize one saved model entry. Unknown step ids are dropped, duplicate
  * steps are removed, and a best quiz score outside 0 to 100 becomes null.
  */
@@ -179,19 +206,18 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
     value.bestQuizScore <= 100
       ? value.bestQuizScore
       : null;
-  const challengesPassed: string[] = [];
-  if (Array.isArray(value.challengesPassed)) {
-    for (const challenge of value.challengesPassed) {
-      if (
-        typeof challenge === "string" &&
-        challenge.trim().length > 0 &&
-        !challengesPassed.includes(challenge)
-      ) {
-        challengesPassed.push(challenge);
-      }
-    }
-  }
-  return { completedSteps, bestQuizScore, challengesPassed };
+  const challengesPassed = normalizeChallengeIds(value.challengesPassed);
+  const challengesGivenUp = normalizeChallengeIds(
+    value.challengesGivenUp,
+  ).filter((challenge) => !challengesPassed.includes(challenge));
+  return {
+    completedSteps,
+    bestQuizScore,
+    challengesPassed,
+    // Only present when non-empty, so data saved before given-up
+    // challenges existed reads back in exactly its old shape.
+    ...(challengesGivenUp.length > 0 ? { challengesGivenUp } : {}),
+  };
 }
 
 /**
@@ -344,13 +370,56 @@ export function recordChallengePassed(
     return stampActivity(store, today);
   }
   const withTest = completeStep(store, modelId, "test", today);
+  const challengesGivenUp = (model.challengesGivenUp ?? []).filter(
+    (challenge) => challenge !== trimmed,
+  );
   return {
     ...withTest,
     [modelId]: {
       ...withTest[modelId]!,
       challengesPassed: [...model.challengesPassed, trimmed],
+      ...(challengesGivenUp.length > 0
+        ? { challengesGivenUp }
+        : { challengesGivenUp: undefined }),
     },
   };
+}
+
+/**
+ * Return a new store with a given-up challenge recorded for a model,
+ * so the solution view survives a reload instead of resetting.
+ * Giving up does not complete the test step and never removes a
+ * pass: a passed challenge, or an empty id, leaves the store
+ * unchanged apart from the activity stamp for a repeat give-up.
+ * The input store is not changed.
+ */
+export function recordChallengeGivenUp(
+  store: ProgressStore,
+  modelId: LabId,
+  challengeId: string,
+  today: Date = new Date(),
+): ProgressStore {
+  const trimmed = challengeId.trim();
+  if (trimmed.length === 0) {
+    return store;
+  }
+  const model = getModelProgress(store, modelId);
+  if (
+    model.challengesPassed.includes(trimmed) ||
+    (model.challengesGivenUp ?? []).includes(trimmed)
+  ) {
+    return stampActivity(store, today);
+  }
+  return stampActivity(
+    {
+      ...store,
+      [modelId]: {
+        ...model,
+        challengesGivenUp: [...(model.challengesGivenUp ?? []), trimmed],
+      },
+    },
+    today,
+  );
 }
 
 /**

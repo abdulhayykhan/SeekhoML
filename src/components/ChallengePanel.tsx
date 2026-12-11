@@ -28,6 +28,14 @@
  * still shows Passed after the panel remounts, for example when the
  * learner leaves the Test step and comes back. A seeded pass is never
  * reported again.
+ *
+ * Audit fix pass group 1: attempts, hint progress, and give-up state
+ * are saved to the lab session on every change and restored on
+ * remount, so leaving the Test step does not reset them. Giving up
+ * is also reported through onChallengeGivenUp so the lab can save it
+ * in progress, and givenUpChallengeIds seeds it after a reload, so
+ * the solution view survives instead of resetting. A pass always
+ * wins over a saved give-up.
  */
 
 import { motion } from "framer-motion";
@@ -40,6 +48,7 @@ import {
   type ChallengeLabState,
 } from "@/lib/challenges/challenge-checks";
 import type { Challenge } from "@/lib/content/model-content";
+import { useLabSession } from "./lab/lab-session";
 
 export type { ChallengeLabState };
 
@@ -50,7 +59,11 @@ export interface ChallengePanelProps {
   stateSummary?: string;
   /** Challenge ids already passed and saved by the caller. */
   passedChallengeIds?: string[];
+  /** Challenge ids already given up on and saved by the caller. */
+  givenUpChallengeIds?: string[];
   onChallengeComplete?: (challengeId: string, passed: boolean) => void;
+  /** Called once when the learner gives up, so the lab can save it. */
+  onChallengeGivenUp?: (challengeId: string) => void;
   onAttempt?: (challengeId: string, passed: boolean, message: string) => void;
 }
 
@@ -75,10 +88,23 @@ export function ChallengePanel({
   labState,
   stateSummary,
   passedChallengeIds = [],
+  givenUpChallengeIds = [],
   onChallengeComplete,
+  onChallengeGivenUp,
   onAttempt,
 }: ChallengePanelProps) {
-  const [states, setStates] = useState<Record<string, ChallengeState>>({});
+  const session = useLabSession();
+  const sessionKey = `challenges:${challenges.map((c) => c.id).join(",")}`;
+  const [states, setStates] = useState<Record<string, ChallengeState>>(
+    () =>
+      session?.getState<Record<string, ChallengeState>>(sessionKey) ?? {},
+  );
+
+  // Save every change to the lab session, so unmounting on a step
+  // change does not reset attempts or a give-up.
+  useEffect(() => {
+    session?.setState(sessionKey, states);
+  }, [session, sessionKey, states]);
   const statusRefs = useRef<Record<string, HTMLParagraphElement | null>>({});
   const solutionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pendingFocusRef = useRef<{
@@ -109,6 +135,9 @@ export function ChallengePanel({
     const local = states[challengeId] ?? EMPTY_STATE;
     if (passedChallengeIds.includes(challengeId)) {
       return { ...local, passed: true, givenUp: false };
+    }
+    if (givenUpChallengeIds.includes(challengeId)) {
+      return { ...local, givenUp: true };
     }
     return local;
   }
@@ -146,6 +175,7 @@ export function ChallengePanel({
       [challenge.id]: { ...previous, givenUp: true },
     }));
     pendingFocusRef.current = { id: challenge.id, kind: "solution" };
+    onChallengeGivenUp?.(challenge.id);
   }
 
   function toggleSolution(challenge: Challenge) {

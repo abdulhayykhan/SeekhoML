@@ -20,6 +20,19 @@
  * the lab from the last step, reports that step through onStepComplete,
  * so the caller can save it to progress. Going back never completes a
  * step.
+ *
+ * Audit fix pass group 1: browser back to the entry URL, which has no
+ * step param, returns to Dekho instead of staying put, and an invalid
+ * param does the same. Completed steps saved in progress stay
+ * reachable when a lab is re-entered at Dekho, together with the step
+ * after the furthest completed one. Clicking the current step adds no
+ * duplicate history entry. A step change moves focus to the step
+ * heading, scrolls to the top of the shell, and announces the new
+ * step politely, without stealing focus on first mount and with
+ * instant scrolling under reduced motion. The shell provides the lab
+ * session context (lab-session.tsx) so quiz and challenge state
+ * survives step changes and quiz review links switch step in page,
+ * and it starts with a skip link to the lab content.
  */
 
 import { motion, MotionConfig } from "framer-motion";
@@ -27,6 +40,8 @@ import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -50,6 +65,7 @@ import {
   type LabId,
 } from "@/lib/progress/progress";
 
+import { LabSessionContext, type LabSession } from "./lab-session";
 import { StepNav } from "./StepNav";
 import { Logo } from "@/components/Logo";
 
@@ -79,6 +95,13 @@ export function LabShell({
   const [savedCompletedSteps, setSavedCompletedSteps] = useState<StepId[]>(
     [],
   );
+  const [announcement, setAnnouncement] = useState("");
+  const shellRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRenderRef = useRef(true);
+  // In-session snapshots for panels that unmount on a step change,
+  // such as the quiz and the challenges. See lab-session.tsx.
+  const sessionStateRef = useRef(new Map<string, unknown>());
 
   // Saved progress is read after mount, like the home page does, so the
   // first render matches the server render and the Done marks appear once
@@ -101,6 +124,23 @@ export function LabShell({
       completedStepsProp.includes(step) || savedCompletedSteps.includes(step),
   );
 
+  // The furthest reachable step is the furthest visited this visit, or
+  // the step after the furthest completed step, whichever is later.
+  // Seeding from completed steps keeps them reachable when a lab is
+  // re-entered at Dekho with saved progress, instead of locking every
+  // completed step behind Next clicks.
+  const furthestCompletedIndex = completedSteps.reduce(
+    (furthest, step) => Math.max(furthest, STEP_ORDER.indexOf(step)),
+    -1,
+  );
+  const effectiveFurthestStep =
+    STEP_ORDER[
+      Math.max(
+        STEP_ORDER.indexOf(furthestStep),
+        Math.min(furthestCompletedIndex + 1, STEP_ORDER.length - 1),
+      )
+    ];
+
   /**
    * Move to a step and record it in the URL. The caller decides what is
    * allowed: selectStep only allows steps already reached, while goNext
@@ -108,6 +148,11 @@ export function LabShell({
    */
   const applyStep = useCallback(
     (step: StepId, newFurthest: StepId) => {
+      if (step === currentStep) {
+        // Already on this step: no state change and no duplicate
+        // history entry from clicking the current step.
+        return;
+      }
       setCurrentStep(step);
       setFurthestStep(newFurthest);
       if (typeof window !== "undefined") {
@@ -116,7 +161,7 @@ export function LabShell({
       }
       onStepChange?.(step);
     },
-    [onStepChange],
+    [currentStep, onStepChange],
   );
 
   const selectStep = useCallback(
@@ -136,24 +181,24 @@ export function LabShell({
     }
     // Leaving a step through Next marks it complete.
     onStepComplete?.(currentStep);
-    applyStep(next, furthestVisitedAfter(next, furthestStep));
-  }, [applyStep, currentStep, furthestStep, onStepComplete]);
+    applyStep(next, furthestVisitedAfter(next, effectiveFurthestStep));
+  }, [applyStep, currentStep, effectiveFurthestStep, onStepComplete]);
 
   const goBack = useCallback(() => {
     const previous = previousStep(currentStep);
     if (previous === null) {
       return;
     }
-    applyStep(previous, furthestStep);
-  }, [applyStep, currentStep, furthestStep]);
+    applyStep(previous, effectiveFurthestStep);
+  }, [applyStep, currentStep, effectiveFurthestStep]);
 
   useEffect(() => {
     const onPopState = () => {
       const params = new URLSearchParams(window.location.search);
-      const step = parseStepParam(params.get("step") ?? undefined);
-      if (step === null) {
-        return;
-      }
+      // The entry URL has no step param, and an invalid param names
+      // no step either. Both mean Dekho, so browser back to the
+      // entry URL leaves the later step instead of staying on it.
+      const step = parseStepParam(params.get("step") ?? undefined) ?? "dekho";
       setCurrentStep((previous) => {
         if (previous === step) {
           return previous;
@@ -166,6 +211,40 @@ export function LabShell({
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  const session = useMemo<LabSession>(
+    () => ({
+      selectStep: (step) => selectStep(step, effectiveFurthestStep),
+      getState: <T,>(key: string) =>
+        sessionStateRef.current.get(key) as T | undefined,
+      setState: (key, value) => {
+        sessionStateRef.current.set(key, value);
+      },
+    }),
+    [effectiveFurthestStep, selectStep],
+  );
+
+  // A step change moves focus to the step heading, scrolls back to
+  // the top of the shell, and announces the step politely. The first
+  // mount is left alone, so opening a lab never steals focus, and
+  // scrolling is instant under reduced motion.
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+    setAnnouncement(
+      `Step ${STEP_ORDER.indexOf(currentStep) + 1} of 5: ${STEP_ACCENTS[currentStep].label}`,
+    );
+    headingRef.current?.focus({ preventScroll: true });
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    shellRef.current?.scrollIntoView?.({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [currentStep]);
+
   const currentIndex = STEP_ORDER.indexOf(currentStep);
   const accent = STEP_ACCENTS[currentStep];
   const next = nextStep(currentStep);
@@ -173,7 +252,24 @@ export function LabShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
+      <LabSessionContext.Provider value={session}>
+      <main
+        ref={shellRef}
+        className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground"
+      >
+      <a
+        href="#lab-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border-2 focus:border-border focus:bg-surface-raised focus:px-4 focus:py-2 focus:font-semibold focus:text-foreground"
+      >
+        Skip to lab content
+      </a>
+      <div
+        data-testid="step-announcement"
+        aria-live="polite"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" aria-label="SeekhoML">
           <Logo size={28} />
@@ -202,13 +298,14 @@ export function LabShell({
       <div className="mt-8">
         <StepNav
           currentStep={currentStep}
-          furthestStep={furthestStep}
+          furthestStep={effectiveFurthestStep}
           completedSteps={completedSteps}
-          onSelect={(step) => selectStep(step, furthestStep)}
+          onSelect={(step) => selectStep(step, effectiveFurthestStep)}
         />
       </div>
 
       <motion.section
+        id="lab-content"
         aria-label={`${accent.label} step`}
         className="lab-glass mt-6"
         style={{ borderColor: accent.color, borderWidth: "2px" }}
@@ -222,6 +319,14 @@ export function LabShell({
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
         >
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="mb-4 text-2xl font-bold tracking-tight"
+            style={{ color: accent.color }}
+          >
+            {accent.label}
+          </h2>
           {steps[currentStep]}
         </motion.div>
       </motion.section>
@@ -256,6 +361,7 @@ export function LabShell({
         )}
       </div>
       </main>
+      </LabSessionContext.Provider>
     </MotionConfig>
   );
 }

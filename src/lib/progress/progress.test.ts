@@ -14,6 +14,7 @@ import {
   nextIncompleteStep,
   normalizeModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   updateProgress,
@@ -525,5 +526,71 @@ describe("activity dates and streak, Phase 5 Step 5.5", () => {
     const store = completeStep({}, "linear", "dekho", day(11));
     expect(writeProgress(store, storage)).toBe(true);
     expect(readProgress(storage)).toEqual(store);
+  });
+});
+
+describe("given-up challenges, audit fix pass group 1", () => {
+  it("old data with no given-up list reads exactly as before", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: 80,
+          challengesPassed: ["reach-mse-below-0-05"],
+        },
+      }),
+    });
+    expect(readProgress(storage).linear).toEqual({
+      completedSteps: ["dekho"],
+      bestQuizScore: 80,
+      challengesPassed: ["reach-mse-below-0-05"],
+    });
+  });
+
+  it("records a give-up once without completing the test step", () => {
+    const once = recordChallengeGivenUp({}, "linear", "fit-hidden-dataset");
+    const twice = recordChallengeGivenUp(once, "linear", "fit-hidden-dataset");
+    expect(twice.linear?.challengesGivenUp).toEqual(["fit-hidden-dataset"]);
+    expect(twice.linear?.completedSteps).toEqual([]);
+    expect(twice.linear?.challengesPassed).toEqual([]);
+    expect(recordChallengeGivenUp({}, "linear", "  ")).toEqual({});
+  });
+
+  it("survives a write and read round trip, and a later pass clears it", () => {
+    const storage = memoryStorage();
+    const givenUp = recordChallengeGivenUp({}, "linear", "fit-hidden-dataset");
+    expect(writeProgress(givenUp, storage)).toBe(true);
+    expect(readProgress(storage).linear?.challengesGivenUp).toEqual([
+      "fit-hidden-dataset",
+    ]);
+    const passed = recordChallengePassed(
+      givenUp,
+      "linear",
+      "fit-hidden-dataset",
+    );
+    expect(passed.linear?.challengesPassed).toEqual(["fit-hidden-dataset"]);
+    expect(passed.linear?.challengesGivenUp ?? []).toEqual([]);
+    // Giving up on an already passed challenge changes nothing.
+    const again = recordChallengeGivenUp(passed, "linear", "fit-hidden-dataset");
+    expect(again.linear?.challengesGivenUp ?? []).toEqual([]);
+  });
+
+  it("drops corrupt given-up ids and ids that are also passed", () => {
+    expect(
+      normalizeModelProgress({
+        completedSteps: [],
+        bestQuizScore: null,
+        challengesPassed: ["a"],
+        challengesGivenUp: ["a", "b", "b", "", 7],
+      }).challengesGivenUp,
+    ).toEqual(["b"]);
+    expect(
+      normalizeModelProgress({
+        completedSteps: [],
+        bestQuizScore: null,
+        challengesPassed: [],
+        challengesGivenUp: "nope",
+      }).challengesGivenUp,
+    ).toBeUndefined();
   });
 });

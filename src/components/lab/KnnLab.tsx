@@ -65,6 +65,7 @@ import {
   completeStep,
   getModelProgress,
   readProgress,
+  recordChallengeGivenUp,
   recordChallengePassed,
   recordQuizScore,
   writeProgress,
@@ -120,6 +121,10 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
       return;
     }
     persist(recordChallengePassed(progress, "knn", challengeId));
+  }
+
+  function handleChallengeGivenUp(challengeId: string): void {
+    persist(recordChallengeGivenUp(progress, "knn", challengeId));
   }
 
   const [points, setPoints] = useState<KnnLabPoint[]>(INITIAL_POINTS);
@@ -561,6 +566,10 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "knn").challengesPassed
             }
             onChallengeComplete={handleChallengeComplete}
+            givenUpChallengeIds={
+              getModelProgress(progress, "knn").challengesGivenUp ?? []
+            }
+            onChallengeGivenUp={handleChallengeGivenUp}
           />
         </div>
       </div>

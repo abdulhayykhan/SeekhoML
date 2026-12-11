@@ -303,3 +303,103 @@ describe("ScatterPlot test point, Phase 3 KNN", () => {
     expect(onTestPointMove).not.toHaveBeenCalled();
   });
 });
+
+describe("ScatterPlot sizing, audit B1", () => {
+  class ControllableResizeObserver {
+    static callback: ResizeObserverCallback | null = null;
+    static observed: Element[] = [];
+    constructor(callback: ResizeObserverCallback) {
+      ControllableResizeObserver.callback = callback;
+    }
+    observe(target: Element) {
+      ControllableResizeObserver.observed.push(target);
+    }
+    unobserve() {}
+    disconnect() {}
+    static report(width: number) {
+      ControllableResizeObserver.callback?.(
+        [{ contentRect: { width } } as unknown as ResizeObserverEntry],
+        {} as ResizeObserver,
+      );
+    }
+  }
+
+  function renderWithObserver() {
+    ControllableResizeObserver.observed = [];
+    const previous = globalThis.ResizeObserver;
+    globalThis.ResizeObserver =
+      ControllableResizeObserver as unknown as typeof ResizeObserver;
+    try {
+      renderPlot();
+    } finally {
+      if (previous === undefined) {
+        delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+      } else {
+        globalThis.ResizeObserver = previous;
+      }
+    }
+    return screen.getByTestId("scatter-plot");
+  }
+
+  it("observes the aspect ratio frame, not the bordered plot it sizes", () => {
+    const plot = renderWithObserver();
+    const frame = screen.getByTestId("scatter-plot-frame");
+    expect(frame.style.aspectRatio).toBe("560 / 360");
+    expect(frame.style.width).toBe("100%");
+    expect(ControllableResizeObserver.observed).toEqual([frame]);
+    expect(ControllableResizeObserver.observed).not.toContain(plot);
+  });
+
+  it("ignores zero and tiny measured widths and recovers to a normal width", async () => {
+    const { act } = await import("@testing-library/react");
+    const plot = renderWithObserver();
+    const svg = plot.querySelector("svg");
+    act(() => ControllableResizeObserver.report(0));
+    expect(svg?.getAttribute("width")).toBe("560");
+    act(() => ControllableResizeObserver.report(2));
+    expect(svg?.getAttribute("width")).toBe("560");
+    act(() => ControllableResizeObserver.report(480));
+    expect(svg?.getAttribute("width")).toBe("480");
+    // A later collapsed report must not shrink a good size away.
+    act(() => ControllableResizeObserver.report(4));
+    expect(svg?.getAttribute("width")).toBe("480");
+    act(() => ControllableResizeObserver.report(320));
+    expect(svg?.getAttribute("width")).toBe("320");
+  });
+
+  it("scales the canvas backing store by devicePixelRatio", () => {
+    const previous = window.devicePixelRatio;
+    Object.defineProperty(window, "devicePixelRatio", {
+      value: 2,
+      configurable: true,
+    });
+    try {
+      const plot = renderWithObserver();
+      const canvas = plot.querySelector("canvas");
+      expect(canvas?.getAttribute("width")).toBe("1120");
+      expect(canvas?.getAttribute("height")).toBe("720");
+      expect(canvas?.style.width).toBe("100%");
+      expect(canvas?.style.height).toBe("100%");
+    } finally {
+      Object.defineProperty(window, "devicePixelRatio", {
+        value: previous,
+        configurable: true,
+      });
+    }
+  });
+
+  it("allows vertical page scroll until a point drag starts", () => {
+    renderPlot();
+    const plot = screen.getByTestId("scatter-plot");
+    expect(plot.style.touchAction).toBe("pan-y");
+    const start = pointPixel(5, 5);
+    fireEvent.pointerDown(plot, start);
+    expect(plot.style.touchAction).toBe("none");
+    fireEvent.pointerUp(plot, start);
+    expect(plot.style.touchAction).toBe("pan-y");
+    const empty = pointPixel(1, 9);
+    fireEvent.pointerDown(plot, empty);
+    expect(plot.style.touchAction).toBe("pan-y");
+    fireEvent.pointerUp(plot, empty);
+  });
+});

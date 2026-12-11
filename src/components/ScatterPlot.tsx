@@ -22,6 +22,18 @@
  * adding a point on release, and the pointer is captured on press so a
  * touch drag keeps tracking when the finger moves fast.
  *
+ * Sizing fix, audit B1: the ResizeObserver watches an outer frame
+ * whose CSS aspect ratio reserves the plot space, never the bordered
+ * plot element the measurement sizes. Watching the plot itself fed
+ * back on itself, because the reported content width excludes the
+ * border, so each report shrank the plot by the border width again
+ * until it collapsed to a tiny circle. Zero or tiny reports are
+ * ignored, keeping the last sensible size, and a later normal report
+ * restores the true size. The canvas backing store scales by
+ * devicePixelRatio while drag maths stays in CSS pixels. Touch
+ * scrolling stays available (pan-y) until a press grabs a point,
+ * when touchAction becomes none for that drag only.
+ *
  * Keyboard access, Phase 6 Step 6.4: a draggable plot is one tab stop.
  * The bracket keys choose a point, T chooses the test point, arrow
  * keys move the selected point by one fiftieth of the domain, and
@@ -78,6 +90,10 @@ export interface ScatterPlotProps {
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
 const HIT_RADIUS_PX = 16;
 const POINT_RADIUS_PX = 7;
+// Below this a measured width cannot be a real plot area (a collapsed
+// or not yet laid out container), so the report is ignored instead of
+// shrinking the plot to nothing.
+const MIN_MEASURED_WIDTH = 160;
 
 /** Colours for point classes and clusters, class 0 sky, 1 rose, 2 violet, 3 green. */
 export const CLUSTER_COLORS = ["#38bdf8", "#fb7185", "#a78bfa", "#4ade80"] as const;
@@ -122,6 +138,7 @@ export function ScatterPlot({
   // before the first measurement, and in environments without a
   // ResizeObserver, so the plot falls back to its full width there.
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   const keyboardEnabled =
     (draggable && Boolean(onPointMove) && points.length > 0) ||
     Boolean(testPoint && onTestPointMove);
@@ -135,7 +152,7 @@ export function ScatterPlot({
     if (!container) {
       return undefined;
     }
-    if (container.clientWidth > 0) {
+    if (container.clientWidth >= MIN_MEASURED_WIDTH) {
       setMeasuredWidth(container.clientWidth);
     }
     if (typeof ResizeObserver === "undefined") {
@@ -143,8 +160,12 @@ export function ScatterPlot({
     }
     const observer = new ResizeObserver((entries) => {
       const entryWidth = entries[0]?.contentRect.width;
-      if (typeof entryWidth === "number" && entryWidth > 0) {
-        setMeasuredWidth(entryWidth);
+      if (
+        typeof entryWidth === "number" &&
+        Number.isFinite(entryWidth) &&
+        entryWidth >= MIN_MEASURED_WIDTH
+      ) {
+        setMeasuredWidth(Math.round(entryWidth));
       }
     });
     observer.observe(container);
@@ -196,6 +217,11 @@ export function ScatterPlot({
     if (!context) {
       return;
     }
+    const pixelRatio = Math.min(
+      3,
+      Math.max(1, globalThis.devicePixelRatio || 1),
+    );
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.clearRect(0, 0, effectiveWidth, effectiveHeight);
     for (const [index, point] of points.entries()) {
       const px = xScale(point.x);
@@ -384,6 +410,7 @@ export function ScatterPlot({
         pendingAdd: point,
       };
     }
+    setDragging(dragRef.current.index !== null || dragRef.current.testPoint);
     // Keep the drag tracking on touch when the finger moves fast or
     // leaves the plot area for a moment.
     try {
@@ -412,6 +439,7 @@ export function ScatterPlot({
   }
 
   function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    setDragging(false);
     const drag = dragRef.current;
     dragRef.current = {
       index: null,
@@ -429,6 +457,7 @@ export function ScatterPlot({
   }
 
   function handlePointerCancel() {
+    setDragging(false);
     // A cancelled touch, for example when the browser takes over the
     // gesture, must not add a point or leave a drag behind.
     dragRef.current = {
@@ -501,6 +530,10 @@ export function ScatterPlot({
           points.length - 1,
         );
   const selectedPoint = points[selectedPointIndex];
+  const pixelRatio = Math.min(
+    3,
+    Math.max(1, globalThis.devicePixelRatio || 1),
+  );
 
 
   return (
@@ -511,6 +544,15 @@ export function ScatterPlot({
     >
       <div
         ref={containerRef}
+        data-testid="scatter-plot-frame"
+        style={{
+          position: "relative",
+          width: "100%",
+          maxWidth: width,
+          aspectRatio: `${width} / ${height}`,
+        }}
+      >
+      <div
         role={keyboardEnabled ? "group" : "img"}
         tabIndex={keyboardEnabled ? 0 : undefined}
         onKeyDown={handleKeyDown}
@@ -521,18 +563,19 @@ export function ScatterPlot({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         style={{
-          touchAction: "none",
-          position: "relative",
-          width: effectiveWidth,
-          height: effectiveHeight,
+          touchAction: dragging ? "none" : "pan-y",
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
         }}
-        className="max-w-full overflow-hidden rounded-lg border border-border bg-surface"
+        className="overflow-hidden rounded-lg border border-border bg-surface"
       >
         <svg
           width={effectiveWidth}
           height={effectiveHeight}
-          className="block max-w-full"
-          style={{ color: CHART_COLORS.axis }}
+          className="block"
+          style={{ color: CHART_COLORS.axis, width: "100%", height: "100%" }}
           aria-hidden="true"
         >
           <g
@@ -586,10 +629,11 @@ export function ScatterPlot({
         </svg>
         <canvas
           ref={canvasRef}
-          width={effectiveWidth}
-          height={effectiveHeight}
-          style={{ position: "absolute", inset: 0 }}
+          width={Math.round(effectiveWidth * pixelRatio)}
+          height={Math.round(effectiveHeight * pixelRatio)}
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
         />
+      </div>
       </div>
       <p className="mt-2 text-sm text-muted">
         <span className="font-medium text-foreground">{`${points.length} points`}</span>

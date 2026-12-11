@@ -685,6 +685,19 @@ with interactive challenges.
   and build. The SonarCloud quality gate is checked after the push,
   as for every push to `main`.
 
+- **Audit fix pass, group 3 (part 1, B1): done.** The Khelo scatter
+  chart no longer collapses to a tiny circle. The plot was observing
+  its own bordered box, and the reported content width excludes the
+  border, so every measurement shrank the plot by the border width
+  again until it vanished. It now observes an outer frame whose CSS
+  aspect ratio reserves the space, ignores zero or tiny measured
+  widths and recovers when a normal width returns, scales the canvas
+  backing store by devicePixelRatio with drag maths unchanged, and
+  allows vertical page scroll over the plot until a press grabs a
+  point. 954 tests in 94 files passing with typecheck, lint, and
+  build. The SonarCloud quality gate is checked after the push, as
+  for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

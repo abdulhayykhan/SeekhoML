@@ -213,7 +213,13 @@ by the lab panels:
 
 - `ScatterPlot.tsx`: draggable points, touch aware (pointer events with
   pointer capture, 16 rendered pixel touch hit radius, cancelled touch
-  resets the drag), sized by `ResizeObserver`. With `showErrors` it
+  resets the drag), sized by a `ResizeObserver` on an outer aspect
+  ratio frame, never on the bordered plot it sizes, so the measurement
+  cannot feed back and collapse the chart (audit B1). Zero or tiny
+  measured widths are ignored and a later normal width restores the
+  size. The canvas backing store scales by devicePixelRatio, and
+  touchAction is pan-y until a press grabs a point, then none for
+  that drag. With `showErrors` it
   draws one vertical dashed line per point from the point to the
   fitted line, so the learner sees each point error. With
   `pointClasses` it draws the points in cluster colours (up to four

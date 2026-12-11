@@ -105,7 +105,7 @@ export function normalizeActivityDates(value: unknown): string[] {
     (item): item is string =>
       typeof item === "string" && dateKeyToDayNumber(item) !== null,
   );
-  return [...new Set(valid)].sort();
+  return [...new Set(valid)].sort((a, b) => a.localeCompare(b));
 }
 
 /**

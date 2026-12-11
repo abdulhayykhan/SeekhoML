@@ -37,6 +37,12 @@
  * checkValueEqualsTarget arrives with the Foundations mini-labs: it
  * reads a plain live value in `labState.value`, such as the test
  * share of a split, and passes only when it equals the target.
+ * Phase 5 Step 5.1 adds a third challenge per model, reusing the
+ * same checkers and the same lab state: stricter loss targets for
+ * Linear and Logistic Regression, perfect held-out accuracy for
+ * KNN and Decision Tree, and WCSS below 12 in at most 1 step for
+ * K-Means. Only the messages and solutions name the new ids, so
+ * the proved route to each target is the one shown to the learner.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -133,6 +139,14 @@ function checkHiddenLoss(
   };
 }
 
+/** True for the Decision Tree accuracy challenges, old and new. */
+function isTreeAccuracyChallenge(challenge: Challenge): boolean {
+  return (
+    challenge.id === "reach-tree-accuracy-above-0-90" ||
+    challenge.id === "reach-tree-held-out-accuracy-1-0"
+  );
+}
+
 /**
  * The held-out accuracy check, Phase 3 KNN. It reads only the
  * held-out accuracy, never the visible loss, and it does not gate on
@@ -147,7 +161,7 @@ function checkAccuracy(
     return {
       passed: false,
       message:
-        challenge.id === "reach-tree-accuracy-above-0-90"
+        isTreeAccuracyChallenge(challenge)
           ? "No accuracy yet. Train two steps at max depth 2 in the Train step, then try again."
           : "No accuracy yet. Choose K in the Khelo step, then try again.",
     };
@@ -161,7 +175,7 @@ function checkAccuracy(
   return {
     passed: false,
     message:
-      challenge.id === "reach-tree-accuracy-above-0-90"
+      isTreeAccuracyChallenge(challenge)
         ? `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Train another step at max depth 2.`
         : `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Try another K.`,
   };
@@ -272,6 +286,15 @@ export function runChallengeCheck(
 export function challengeSolution(challenge: Challenge): string {
   switch (challenge.check) {
     case "checkLossBelowTarget":
+      if (challenge.id === "reach-wcss-below-12-in-1-step") {
+        return `To reach ${challenge.targetLabel}, reset training, set K = 2, and train exactly one step in the Train step. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11, and a second step breaks the 1 step limit.`;
+      }
+      if (challenge.id === "reach-mse-below-0-03") {
+        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.05 in the Train step. The MSE first falls below ${challenge.target} at step 31, inside the 100 step limit, while the default rate of 0.01 only reaches about 0.0377 in 100 steps.`;
+      }
+      if (challenge.id === "reach-log-loss-below-0-15") {
+        return `To reach ${challenge.targetLabel}, train with a learning rate of 1 in the Train step. The log loss first falls below ${challenge.target} at step 64, inside the 100 step limit, while the default rate of 0.5 only reaches about 0.1684 in 100 steps.`;
+      }
       if (challenge.id === "reach-wcss-below-12") {
         return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step until the WCSS in the Test step falls below ${challenge.target}. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11.`;
       }
@@ -279,6 +302,12 @@ export function challengeSolution(challenge: Challenge): string {
     case "checkFitHiddenDataset":
       return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
     case "checkAccuracyAboveTarget":
+      if (challenge.id === "reach-tree-held-out-accuracy-1-0") {
+        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0, so every held-out point is right.`;
+      }
+      if (challenge.id === "reach-held-out-accuracy-1-0") {
+        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 1 the accuracy is 0.875, and at K = 3 every held-out point is right.`;
+      }
       if (challenge.id === "reach-tree-accuracy-above-0-90") {
         return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0.`;
       }

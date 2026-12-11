@@ -16,6 +16,8 @@ const CORRECT_ANSWERS = [
   "0.44",
   "0.17",
   "1.0",
+  "0.92",
+  "Right, because the root tests x1 and 4 is above 3",
 ];
 
 describe("DecisionTreeLab wiring, Phase 3", () => {
@@ -216,7 +218,7 @@ describe("DecisionTreeLab progress saving, Phase 3", () => {
 
     answerQuizCorrectly(CORRECT_ANSWERS);
 
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
     expect(savedProgress()["decision-tree"]).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,

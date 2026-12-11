@@ -56,7 +56,7 @@ describe("LogisticLab Test Karo, Phase 3", () => {
     render(<LogisticLab initialStep={"test" as StepId} />);
 
     expect(screen.getByText("Test what you learned")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 8")).toBeInTheDocument();
     expect(
       screen.getByText("What does logistic regression learn from the data?"),
     ).toBeInTheDocument();

@@ -68,15 +68,20 @@ because the step overshoots the best boundary.
 - **Gradient descent update**: In the update w := w - learningRate * gradientW, the gradient for w is negative. What happens to w? Correct answer: "w increases".
 - **Learning rate**: What happens when the learning rate is far too high? Correct answer: "The loss grows and the boundary swings".
 
+- **Numerical: decision boundary**: With w = 2 and b = -7, at what x does the decision boundary sit, where p = 0.5? Correct answer: "3.5".
+- **Common mistake: log loss is capped at 1**: A learner says log loss can never pass 1. A point has true class 1 and predicted probability 0.1. What is its log loss? Correct answer: "2.30, because log loss is not capped at 1".
+
 Worked checks: the sigmoid of 0 is 1 / (1 + 1) = 0.5. With w = 1
 and b = -3.5, x = 4 gives z = 0.5 and the sigmoid of 0.5 is 0.62,
 which is above the threshold 0.5, so the predicted class is 1. For
 a true class 1 with p = 0.5, the log loss is -log(0.5) = 0.69.
+ Phase 5 Step 5.1 adds two questions. With w = 2 and b = -7, the decision boundary is where 2x - 7 = 0, so x = 7 / 2 = 3.5. A true class 1 point with p = 0.1 has log loss -log(0.1) = 2.3026, which rounds to 2.30, so log loss is not capped at 1.
 
 ## Challenges
 
 - `reach-log-loss-below-0-20`: **Reach log loss below 0.20**, target 0.2, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.5 and use Step to watch the loss fall.
 - `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.2, max 50 steps, check checkFitHiddenDataset. Move the weight and bias sliders in Khelo until the hidden loss falls below 0.20. Training does not change the hidden loss.
+- `reach-log-loss-below-0-15`: **Reach log loss below 0.15**, target 0.15, max 100 steps, check checkLossBelowTarget. Use a learning rate of 1 and train in the Train step. The default rate of 0.5 is too slow to reach 0.15 within 100 steps.
 
 Hidden dataset: the points (0, 0), (1, 0), (2, 1), (3, 1), which are
 separated by a boundary between 1 and 2, so a good fit has a boundary
@@ -93,3 +98,5 @@ hidden dataset reaches log loss below 0.20 in 27 steps, inside the
 log loss 0.696 and fails, and the visible line trained for 100 steps
 at learning rate 0.5 has hidden log loss 0.6413 and fails. Wired
 into the lab in the Test Karo step.
+
+Phase 5 Step 5.1 third challenge: from w = 0, b = 0 on the eight lab points at learning rate 1, the log loss first falls below 0.15 at step 64, with step 63 at 0.1506 and step 64 at 0.1495, inside the 100 step limit. At the default rate of 0.5 the log loss is still 0.1684 after 100 steps, so that rate fails, which is why the hint names 1. The challenge reads the same trained loss and step count the lab already supplies, so no lab wiring changed.

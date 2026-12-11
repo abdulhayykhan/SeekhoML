@@ -19,6 +19,16 @@
             "target": 0.2,
             "targetLabel": "Log loss below 0.20 on the hidden dataset",
             "title": "Fit the hidden dataset"
+        },
+        {
+            "check": "checkLossBelowTarget",
+            "description": "Train the boundary until its log loss falls below 0.15 within 100 steps.",
+            "hint": "Use a learning rate of 1 and train in the Train step. The default rate of 0.5 is too slow to reach 0.15 within 100 steps.",
+            "id": "reach-log-loss-below-0-15",
+            "maxSteps": 100,
+            "target": 0.15,
+            "targetLabel": "Log loss below 0.15",
+            "title": "Reach log loss below 0.15"
         }
     ],
     "dekho": {
@@ -166,6 +176,32 @@
             ],
             "question": "What happens when the learning rate is far too high?",
             "topic": "Learning rate"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "The boundary is where z = w * x + b = 0, so x = -b / w = 7 / 2 = 3.5. At that x the sigmoid is 0.5.",
+            "id": "numerical-decision-boundary",
+            "options": [
+                "2",
+                "3.5",
+                "7",
+                "-3.5"
+            ],
+            "question": "With w = 2 and b = -7, at what x does the decision boundary sit, where p = 0.5?",
+            "topic": "Numerical: decision boundary"
+        },
+        {
+            "correctOptionIndex": 2,
+            "explanation": "For a true class 1 with p = 0.1, the log loss is -log(0.1) = 2.30. A confident wrong prediction costs far more than an unsure one, and the loss keeps growing as p moves toward 0.",
+            "id": "common-mistake-confident-wrong",
+            "options": [
+                "0.90",
+                "1.00",
+                "2.30, because log loss is not capped at 1",
+                "0.10"
+            ],
+            "question": "A learner says log loss can never pass 1. A point has true class 1 and predicted probability 0.1. What is its log loss?",
+            "topic": "Common mistake: log loss is capped at 1"
         }
     ],
     "samjho": {

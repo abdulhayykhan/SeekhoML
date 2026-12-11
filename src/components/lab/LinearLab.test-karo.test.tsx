@@ -17,6 +17,8 @@ const CORRECT_ANSWERS = [
   "0",
   "m increases",
   "The loss grows and the line diverges",
+  "1",
+  "It grows to 16, four times as large",
 ];
 
 function goBackToKhelo() {
@@ -91,7 +93,7 @@ describe("LinearLab Test Karo, Step 2.6", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
     answerQuizCorrectly(CORRECT_ANSWERS);
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
 
     checkChallenge("Reach MSE below 0.05");
     expect(screen.getAllByText("Passed")).toHaveLength(1);

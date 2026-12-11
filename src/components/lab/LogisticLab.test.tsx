@@ -16,6 +16,8 @@ const CORRECT_ANSWERS = [
   "0.69",
   "w increases",
   "The loss grows and the boundary swings",
+  "3.5",
+  "2.30, because log loss is not capped at 1",
 ];
 
 describe("LogisticLab wiring, Phase 3", () => {
@@ -216,7 +218,7 @@ describe("LogisticLab progress saving, Phase 3", () => {
 
     answerQuizCorrectly(CORRECT_ANSWERS);
 
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
     expect(savedProgress().logistic).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,

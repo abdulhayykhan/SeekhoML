@@ -66,14 +66,19 @@ the best line.
 - **Gradient descent update**: In the update m := m - learningRate * gradientM, the gradient for m is negative. What happens to m? Correct answer: "m increases".
 - **Learning rate**: What happens when the learning rate is far too high? Correct answer: "The loss grows and the line diverges".
 
+- **Numerical: MSE from three points**: With m = 2 and c = 0, what is the MSE on the points (1, 3), (2, 5), and (3, 7)? Correct answer: "1".
+- **Common mistake: doubling the error**: A learner says doubling one error from 2 to 4 doubles its contribution to the squared error sum, from 4 to 8. What really happens? Correct answer: "It grows to 16, four times as large".
+
 Worked checks: m = 2, c = 1, x = 3 gives y = 7. With m = 1 and c = 0,
 the point (2, 5) has prediction 2, error 3, and squared error is 9.
 For points that lie exactly on y = 2x + 1, the MSE is 0.
+ Phase 5 Step 5.1 adds two questions. With m = 2 and c = 0 on (1, 3), (2, 5), and (3, 7), the predictions are 2, 4, and 6, every error is 1, and the MSE is (1 + 1 + 1) / 3 = 1. Doubling an error from 2 to 4 grows its squared contribution from 4 to 16, four times as large, not twice.
 
 ## Challenges
 
 - `reach-mse-below-0-05`: **Reach MSE below 0.05**, target 0.05, max 100 steps, check checkLossBelowTarget. Start with a learning rate of 0.01 and use Step to watch the loss fall.
 - `fit-hidden-dataset`: **Fit the hidden dataset**, target 0.05, max 50 steps, check checkFitHiddenDataset. Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.
+- `reach-mse-below-0-03`: **Reach MSE below 0.03**, target 0.03, max 100 steps, check checkLossBelowTarget. Use a learning rate of 0.05 and train in the Train step. The default rate of 0.01 is too slow to reach 0.03 within 100 steps.
 
 Hidden dataset: the points (0, 1), (1, 2), (2, 3), (3, 4), which lie on
 y = x + 1, so a perfect fit has MSE 0. The learner never sees these
@@ -85,3 +90,5 @@ training step count does not gate it, because the fit is made with
 the sliders. From m = 0, c = 0 at learning rate 0.01, training on the
 hidden dataset reaches MSE below 0.05 in 40 steps, inside the 50 step
 limit. Wired into the lab in Step 2.6, Test Karo.
+
+Phase 5 Step 5.1 third challenge: from m = 0, c = 0 on the six lab points at learning rate 0.05, the MSE first falls below 0.03 at step 31, with step 30 at 0.0304 and step 31 at 0.0299, inside the 100 step limit. At the default rate of 0.01 the MSE is still 0.0377 after 100 steps, so that rate fails, which is why the hint names 0.05. The challenge reads the same trained loss and step count the lab already supplies, so no lab wiring changed.

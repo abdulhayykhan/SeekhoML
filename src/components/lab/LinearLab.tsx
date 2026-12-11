@@ -698,7 +698,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Test what you learned</h2>
         <p className="mt-2 text-base leading-7 text-muted">
-          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses your trained loss, and the hidden challenge uses the hidden loss of your Khelo line. Train first if you have no loss yet.`}
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first and third challenges use your trained loss, and the hidden challenge uses the hidden loss of your Khelo line. Train first if you have no loss yet.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {trainedLoss === null

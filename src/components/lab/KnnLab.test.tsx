@@ -16,6 +16,8 @@ const CORRECT_ANSWERS = [
   "Nothing is learned, the points are stored and the vote happens at prediction time",
   "0.10",
   "0.875",
+  "5",
+  "Class 1, because the nearest neighbour breaks the tie",
 ];
 
 describe("KnnLab wiring, Phase 3", () => {
@@ -209,7 +211,7 @@ describe("KnnLab progress saving, Phase 3", () => {
 
     answerQuizCorrectly(CORRECT_ANSWERS);
 
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
     expect(savedProgress().knn).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,

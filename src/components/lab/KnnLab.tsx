@@ -513,7 +513,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Test what you learned</h2>
         <p className="mt-2 text-base leading-7 text-muted">
-          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses the test point prediction at the current K, and the second uses the held-out accuracy at the current K. Choose K in the Khelo step to pass them.`}
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses the test point prediction at the current K, and the other two use the held-out accuracy at the current K. Choose K in the Khelo step to pass them.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Classification error on the ten lab points: ${classificationError.toFixed(4)} at K = ${k}.`}

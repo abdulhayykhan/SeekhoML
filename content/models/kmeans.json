@@ -19,6 +19,16 @@
             "target": 1,
             "targetLabel": "Test point assigned to cluster 1",
             "title": "Assign the test point to cluster 1"
+        },
+        {
+            "check": "checkLossBelowTarget",
+            "description": "Train at K = 2 so the WCSS falls below 12 in at most 1 training step.",
+            "hint": "Reset training, set K = 2, and train exactly one step in the Train step. The WCSS falls from 26 to 11 in that first step, and a second step breaks the limit.",
+            "id": "reach-wcss-below-12-in-1-step",
+            "maxSteps": 1,
+            "target": 12,
+            "targetLabel": "WCSS below 12 in at most 1 step",
+            "title": "Reach WCSS below 12 in one step"
         }
     ],
     "dekho": {
@@ -166,6 +176,32 @@
             ],
             "question": "Which K is the elbow for the lab data?",
             "topic": "Elbow"
+        },
+        {
+            "correctOptionIndex": 2,
+            "explanation": "WCSS adds squared distances. The squared distance is (2 - 1.5) ^ 2 + (3 - 2) ^ 2 = 0.25 + 1 = 1.25. The distance itself is about 1.12, but WCSS uses its square.",
+            "id": "numerical-wcss-contribution",
+            "options": [
+                "0.25",
+                "1.12",
+                "1.25",
+                "2.5"
+            ],
+            "question": "What does the point (2, 3) add to the WCSS when its centroid is (1.5, 2)?",
+            "topic": "Numerical: one point in the WCSS"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "In K-Means, K is the number of clusters. At K = 2 there are 2 centroids, and every point joins its nearest centroid. The voting neighbours belong to KNN, a different model.",
+            "id": "common-mistake-k-meaning",
+            "options": [
+                "The 2 nearest neighbours vote on the class",
+                "K is the number of clusters, so there are 2 centroids",
+                "The model trains for 2 steps",
+                "Each cluster holds exactly 2 points"
+            ],
+            "question": "A learner says K = 2 in K-Means means the 2 nearest neighbours vote, like KNN. What does K = 2 really mean here?",
+            "topic": "Common mistake: what K means in K-Means"
         }
     ],
     "samjho": {

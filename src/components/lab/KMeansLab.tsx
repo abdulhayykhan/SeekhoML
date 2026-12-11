@@ -17,7 +17,7 @@
  * gradient step: trainStep in the model module assigns every
  * point to its nearest centroid, then moves each centroid to the
  * mean of its points. QuizEngine and ChallengePanel are the Test
- * Karo step: both challenges read the trained centroids only,
+ * Karo step: all three challenges read the trained centroids only,
  * which is null before any training step, and the WCSS challenge
  * reads the trained WCSS.
  *
@@ -509,7 +509,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Test what you learned</h2>
         <p className="mt-2 text-base leading-7 text-muted">
-          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. Both challenges use the trained centroids, so train at least one step at K = 2 in the Train step first if you have no trained model yet.`}
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. All three challenges use the trained centroids, so train at least one step at K = 2 in the Train step first if you have no trained model yet.`}
         </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {trainedLoss === null

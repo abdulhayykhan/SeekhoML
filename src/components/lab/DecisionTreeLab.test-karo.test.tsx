@@ -60,7 +60,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
     render(<DecisionTreeLab initialStep={"test" as StepId} />);
 
     expect(screen.getByText("Test what you learned")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 8")).toBeInTheDocument();
     expect(
       screen.getByText("What does a decision tree use to predict a new point?"),
     ).toBeInTheDocument();

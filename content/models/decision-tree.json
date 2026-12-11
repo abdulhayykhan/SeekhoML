@@ -19,6 +19,16 @@
             "target": 0.9,
             "targetLabel": "Held-out accuracy at least 0.90",
             "title": "Reach accuracy above 0.90 on the held-out set"
+        },
+        {
+            "check": "checkAccuracyAboveTarget",
+            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 1.0, so every held-out point is right.",
+            "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.",
+            "id": "reach-tree-held-out-accuracy-1-0",
+            "maxSteps": 10,
+            "target": 1,
+            "targetLabel": "Held-out accuracy at least 1.0",
+            "title": "Reach perfect held-out accuracy"
         }
     ],
     "dekho": {
@@ -190,6 +200,32 @@
             ],
             "question": "What is the held-out accuracy of the depth 2 tree?",
             "topic": "Held-out accuracy"
+        },
+        {
+            "correctOptionIndex": 2,
+            "explanation": "The left node entropy is -(2/3) log2(2/3) - (1/3) log2(1/3) = 0.9183. Both children are pure, so their entropy is 0, and the information gain is 0.9183 - 0 = 0.92.",
+            "id": "numerical-information-gain",
+            "options": [
+                "0",
+                "0.46",
+                "0.92",
+                "1.84"
+            ],
+            "question": "The left node after the root split holds 4 points of class 0 and 2 of class 1. The next split makes both children pure. What is the information gain of that split?",
+            "topic": "Numerical: information gain of the second split"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "The root tests the first feature, x1. For the point (4, 1), x1 is 4, which is above 3, so the point goes right to the class 1 leaf. The value of x2 is only tested lower down, on the left side.",
+            "id": "common-mistake-wrong-feature",
+            "options": [
+                "Left, because 1 is below 3",
+                "Right, because the root tests x1 and 4 is above 3",
+                "Left, because the point is class 0",
+                "Nowhere, because the point is on the split"
+            ],
+            "question": "The root split is x1 <= 3. A learner sends the point (4, 1) to the left because its second value, 1, is below 3. Where does the tree really send it?",
+            "topic": "Common mistake: testing the wrong feature"
         }
     ],
     "samjho": {

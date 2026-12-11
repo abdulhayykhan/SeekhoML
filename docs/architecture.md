@@ -500,7 +500,17 @@ away from the content the lab actually uses. The spec template is
 
 `src/lib/challenges/challenge-checks.ts` holds the named check functions
 referenced by challenge rules, for example `checkLossBelowTarget` and
-`checkFitHiddenDataset`. The Linear Regression challenge
+`checkFitHiddenDataset`. Phase 5 Step 5.1 expanded the question bank:
+every model lab has 8 quiz questions and 3 challenges, with one
+numerical question and one common-mistake question per model, named
+as such in their topics. The third challenge of each model reuses an
+existing checker and the lab state the lab already supplies, so no
+lab wiring changed; only the check messages and solutions name the
+new challenge ids, so the proved route to each target is the one
+shown. Every new answer and every pass and fail boundary is proved
+in `src/lib/content/question-bank.test.ts` by independent arithmetic
+or by running the shared model modules. The Foundations mini-labs
+keep 4 questions and 1 challenge in this step. The Linear Regression challenge
 `reach-mse-below-0-05` targets MSE below 0.05 in at most 100 steps; the
 least squares fit of the six lab points has MSE 0.02184, so the target is
 reachable and a target below 0.02184 would not be. The hidden dataset
@@ -515,7 +525,11 @@ loss. The visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, while
 m = 1, c = 1 has hidden MSE 0 and passes. The hidden fit is made with
 the sliders, so the visible training step count does not gate it. The
 hidden points are not in the learner facing content file, and the lab
-never renders them. The first challenge reads only the trained loss,
+never renders them. Phase 5 Step 5.1 adds `reach-mse-below-0-03`, MSE below 0.03 in at
+most 100 steps: at learning rate 0.05 it is first reached at step
+31 (step 30 is 0.0304, step 31 is 0.0299), while the default rate
+0.01 only reaches 0.0377 in 100 steps. The first and third
+challenges read only the trained loss,
 which is null before any training step, so fitting the Khelo line by
 hand cannot pass it: the lab passes the trained loss, never the Khelo
 line loss, and the Test step says there is no trained loss yet until
@@ -538,7 +552,11 @@ the Khelo weight and bias through the logistic model module, shows
 it live in the Test step, and `checkFitHiddenDataset` reads only
 that hidden loss, never the visible loss. The visible fit w = 1,
 b = -3.5 has hidden log loss 0.696 and fails, while w = 2, b = -3
-has hidden log loss 0.1809 and passes.
+has hidden log loss 0.1809 and passes. Phase 5 Step 5.1 adds
+`reach-log-loss-below-0-15`, log loss below 0.15 in at most 100
+steps: at learning rate 1 it is first reached at step 64 (step 63
+is 0.1506, step 64 is 0.1495), while the default rate 0.5 only
+reaches 0.1684 in 100 steps.
 
 The K-Nearest Neighbours challenges follow a different pattern,
 Phase 3, because there is no loss to train down. The prediction
@@ -551,11 +569,15 @@ against the accuracy on the eight held-out points in
 `src/lib/challenges/held-out-knn.ts`, computed through the KNN
 model module from the current K and shown live in the Test step.
 The accuracy is 0.875 at K = 1 and 1.0 at K = 3, so the challenge
-fails at K = 1 and passes at K = 3. Neither challenge gates on the
-step count, because choosing K is not training.
+fails at K = 1 and passes at K = 3. Phase 5 Step 5.1 adds
+`reach-held-out-accuracy-1-0`, perfect held-out accuracy with
+target 1, on the same checker and the same held-out accuracy: it
+fails at K = 1 with 0.875 and passes at K = 3 with 1.0. None of
+the challenges gates on the step count, because choosing K is not
+training.
 
 The Decision Tree challenges follow a different pattern, Phase 3,
-because both read the trained tree, not a slider. The prediction
+because all read the trained tree, not a slider. The prediction
 challenge `classify-test-point-at-depth-2` targets class 1 for
 the test point (1.5, 4.5), checked by `checkPredictionCorrect`
 against the prediction of the trained tree: it is null before any
@@ -567,12 +589,15 @@ accuracy of the trained tree on the eight held-out points in
 `src/lib/challenges/held-out-decision-tree.ts`, computed through
 the Decision Tree model module and shown live in the Test step.
 The accuracy is 0.75 after one step and 1.0 after two steps, so
-both challenges fail after one step and pass after two. The
-check messages for the tree challenge ids talk about training
-the tree to depth 2 instead of choosing K.
+the challenges fail after one step and pass after two. Phase 5
+Step 5.1 adds `reach-tree-held-out-accuracy-1-0`, perfect held-out
+accuracy with target 1, on the same checker and the same held-out
+accuracy: it fails at depth 1 with 0.75 and passes at depth 2
+with 1.0. The check messages for the tree challenge ids talk
+about training the tree to depth 2 instead of choosing K.
 
 The K-Means challenges follow a different pattern, Phase 3,
-because both read the trained centroids, not a slider. The WCSS
+because all read the trained centroids, not a slider. The WCSS
 challenge `reach-wcss-below-12` targets WCSS below 12, checked
 by `checkLossBelowTarget` against the trained WCSS: it is null
 before any training step, 26 before the first step, and 11 after
@@ -581,9 +606,14 @@ challenge `assign-test-point-to-cluster-1` targets cluster 1 for
 the test point (5.5, 6.5), checked by `checkPredictionCorrect`
 against the assignment of the trained centroids: it is null
 before any training step, cluster 0 at K = 1, and cluster 1
-after one step at K = 2. The check messages for the K-Means
-challenge ids talk about training one step at K = 2, and about
-clusters instead of classes.
+after one step at K = 2. Phase 5 Step 5.1 adds
+`reach-wcss-below-12-in-1-step`, WCSS below 12 with a 1 step
+limit, on the same checker and the same trained WCSS and step
+count: it passes at step 1 with WCSS 11, fails before training
+at 26, fails after a second step that keeps the WCSS at 11 but
+breaks the limit, and fails at K = 1 with WCSS 107. The check
+messages for the K-Means challenge ids talk about training one
+step at K = 2, and about clusters instead of classes.
 
 ## Testing
 
@@ -594,7 +624,8 @@ closed with 665 tests in 69 files, Phase 4 Step 4.2 closed
 with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
 tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
 77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
-files, all passing. The Phase 4 gate passed with the same 742
+files, all passing. Phase 5 Step 5.1 closed with 760 tests in
+81 files. The Phase 4 gate passed with the same 742
 tests in 80 files, and set `testTimeout: 20000` in
 `vitest.config.mts`: the heaviest jsdom lab tests click through
 dozens of training steps and take over 4 seconds when workers

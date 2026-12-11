@@ -23,8 +23,8 @@ describe("model content format", () => {
     expect(content.samjho.formula.liveValues.map((value) => value.key)).toEqual(
       ["m", "c"],
     );
-    expect(content.quiz.length).toBe(6);
-    expect(content.challenges.length).toBe(2);
+    expect(content.quiz.length).toBe(8);
+    expect(content.challenges.length).toBe(3);
   });
 
   it("keeps quiz answers inside the options and ids unique", () => {
@@ -138,10 +138,11 @@ describe("model content format", () => {
     );
     expect(content.train.method).toBe("lloyds-iterations");
     expect(content.train.lossName).toBe("WCSS");
-    expect(content.quiz.length).toBe(6);
+    expect(content.quiz.length).toBe(8);
     expect(content.challenges.map((item) => item.id)).toEqual([
       "reach-wcss-below-12",
       "assign-test-point-to-cluster-1",
+      "reach-wcss-below-12-in-1-step",
     ]);
     expect(validateModelContent(kmeansContent)).toEqual([]);
   });

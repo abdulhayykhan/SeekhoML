@@ -350,3 +350,76 @@ describe("challengeSolution", () => {
     expect(challengeSolution(unknown)).toMatch(/later model/);
   });
 });
+
+describe("phase 5 third challenges", () => {
+  // One row per new challenge: the solution must name the proved
+  // route to the target, not a generic route for another model.
+  const cases: { challenge: Challenge; solution: RegExp }[] = [
+    {
+      challenge: {
+        ...LOSS_CHALLENGE,
+        id: "reach-mse-below-0-03",
+        target: 0.03,
+        targetLabel: "MSE below 0.03",
+      },
+      solution: /learning rate of 0.05.*step 31/,
+    },
+    {
+      challenge: {
+        ...LOSS_CHALLENGE,
+        id: "reach-log-loss-below-0-15",
+        target: 0.15,
+        targetLabel: "Log loss below 0.15",
+      },
+      solution: /learning rate of 1.*step 64/,
+    },
+    {
+      challenge: {
+        ...ACCURACY_CHALLENGE,
+        id: "reach-held-out-accuracy-1-0",
+        target: 1,
+        targetLabel: "Held-out accuracy at least 1.0",
+      },
+      solution: /K = 3.*0.875/,
+    },
+    {
+      challenge: {
+        ...ACCURACY_CHALLENGE,
+        id: "reach-tree-held-out-accuracy-1-0",
+        target: 1,
+        targetLabel: "Held-out accuracy at least 1.0",
+      },
+      solution: /depth 2.*0.75/,
+    },
+    {
+      challenge: {
+        ...LOSS_CHALLENGE,
+        id: "reach-wcss-below-12-in-1-step",
+        target: 12,
+        targetLabel: "WCSS below 12 in at most 1 step",
+        maxSteps: 1,
+      },
+      solution: /exactly one step.*26 to 11/,
+    },
+  ];
+
+  it("explains each new challenge with its proved route", () => {
+    for (const { challenge, solution } of cases) {
+      expect(challengeSolution(challenge), challenge.id).toMatch(solution);
+    }
+  });
+
+  it("talks about training, not choosing K, for the perfect tree accuracy challenge", () => {
+    const treePerfect = cases[3].challenge;
+    expect(
+      runChallengeCheck(treePerfect, { loss: null, stepCount: 0 }).message,
+    ).toMatch(/Train two steps/);
+    expect(
+      runChallengeCheck(treePerfect, {
+        loss: null,
+        accuracy: 0.75,
+        stepCount: 1,
+      }).message,
+    ).toMatch(/Train another step/);
+  });
+});

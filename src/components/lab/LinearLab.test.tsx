@@ -16,6 +16,8 @@ const CORRECT_ANSWERS = [
   "0",
   "m increases",
   "The loss grows and the line diverges",
+  "1",
+  "It grows to 16, four times as large",
 ];
 
 describe("LinearLab wiring, Step 1.3", () => {
@@ -58,7 +60,7 @@ describe("LinearLab wiring, Step 1.3", () => {
     render(<LinearLab initialStep={"test" as StepId} />);
 
     expect(screen.getByText("Test what you learned")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 8")).toBeInTheDocument();
     expect(
       screen.getByText("What does linear regression learn from the data?"),
     ).toBeInTheDocument();
@@ -266,7 +268,7 @@ describe("LinearLab progress saving, Step 1.5", () => {
 
     answerQuizCorrectly(CORRECT_ANSWERS);
 
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
     expect(savedProgress().linear).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,

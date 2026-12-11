@@ -373,13 +373,15 @@ describe("knn spec", () => {
     expect(spec.trainMethod).toBe("distance-voting");
     expect(spec.trainLossName).toBe("Classification error");
     expect(spec.defaultLearningRate).toBe(1);
-    expect(spec.quiz).toHaveLength(6);
+    expect(spec.quiz).toHaveLength(8);
     expect(spec.challenges.map((item) => item.id)).toEqual([
       "classify-test-point-at-k3",
       "reach-accuracy-above-0-90",
+      "reach-held-out-accuracy-1-0",
     ]);
     expect(spec.challenges.map((item) => item.check)).toEqual([
       "checkPredictionCorrect",
+      "checkAccuracyAboveTarget",
       "checkAccuracyAboveTarget",
     ]);
   });
@@ -454,13 +456,15 @@ describe("decision tree spec", () => {
     expect(spec.trainMethod).toBe("greedy-splitting");
     expect(spec.trainLossName).toBe("Classification error");
     expect(spec.defaultLearningRate).toBe(1);
-    expect(spec.quiz).toHaveLength(6);
+    expect(spec.quiz).toHaveLength(8);
     expect(spec.challenges.map((item) => item.id)).toEqual([
       "classify-test-point-at-depth-2",
       "reach-tree-accuracy-above-0-90",
+      "reach-tree-held-out-accuracy-1-0",
     ]);
     expect(spec.challenges.map((item) => item.check)).toEqual([
       "checkPredictionCorrect",
+      "checkAccuracyAboveTarget",
       "checkAccuracyAboveTarget",
     ]);
   });
@@ -547,14 +551,16 @@ describe("kmeans spec", () => {
     expect(spec.trainMethod).toBe("lloyds-iterations");
     expect(spec.trainLossName).toBe("WCSS");
     expect(spec.defaultLearningRate).toBe(1);
-    expect(spec.quiz).toHaveLength(6);
+    expect(spec.quiz).toHaveLength(8);
     expect(spec.challenges.map((item) => item.id)).toEqual([
       "reach-wcss-below-12",
       "assign-test-point-to-cluster-1",
+      "reach-wcss-below-12-in-1-step",
     ]);
     expect(spec.challenges.map((item) => item.check)).toEqual([
       "checkLossBelowTarget",
       "checkPredictionCorrect",
+      "checkLossBelowTarget",
     ]);
   });
 

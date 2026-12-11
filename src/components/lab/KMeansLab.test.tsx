@@ -16,6 +16,8 @@ const CORRECT_ANSWERS = [
   "11",
   "It falls, with smaller gains each time",
   "K = 2",
+  "1.25",
+  "K is the number of clusters, so there are 2 centroids",
 ];
 
 describe("KMeansLab wiring, Phase 3", () => {
@@ -184,7 +186,7 @@ describe("KMeansLab progress saving, Phase 3", () => {
 
     answerQuizCorrectly(CORRECT_ANSWERS);
 
-    expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
+    expect(screen.getByText("8 out of 8 correct")).toBeInTheDocument();
     expect(savedProgress().kmeans).toEqual({
       completedSteps: ["test"],
       bestQuizScore: 100,

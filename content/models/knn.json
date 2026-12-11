@@ -19,6 +19,16 @@
             "target": 0.9,
             "targetLabel": "Held-out accuracy at least 0.90",
             "title": "Reach accuracy above 0.90 on the held-out set"
+        },
+        {
+            "check": "checkAccuracyAboveTarget",
+            "description": "Choose a K that raises the held-out accuracy to at least 1.0, so every held-out point is right.",
+            "hint": "Try K = 3 in the Khelo step. At K = 1 one held-out point is wrong, so the accuracy is only 0.875. Choosing K is not training, so the step count does not gate this challenge.",
+            "id": "reach-held-out-accuracy-1-0",
+            "maxSteps": 10,
+            "target": 1,
+            "targetLabel": "Held-out accuracy at least 1.0",
+            "title": "Reach perfect held-out accuracy"
         }
     ],
     "dekho": {
@@ -172,6 +182,32 @@
             ],
             "question": "At K = 1, what is the accuracy on the eight held-out points?",
             "topic": "Held-out accuracy"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The gaps are 3 in x and 4 in y, so the distance is sqrt(3 ^ 2 + 4 ^ 2) = sqrt(25) = 5.",
+            "id": "numerical-distance",
+            "options": [
+                "5",
+                "7",
+                "25",
+                "2.65"
+            ],
+            "question": "What is the distance between (1, 1) and (4, 5)?",
+            "topic": "Numerical: distance between two points"
+        },
+        {
+            "correctOptionIndex": 2,
+            "explanation": "The vote is tied 1 to 1, so the nearest neighbour breaks the tie. The class 1 neighbour is at distance 1 and the class 0 neighbour is at distance 2, so the prediction is class 1. An odd K avoids ties like this.",
+            "id": "common-mistake-even-k-tie",
+            "options": [
+                "No prediction, because the vote is tied",
+                "Class 0, because class 0 wins ties",
+                "Class 1, because the nearest neighbour breaks the tie",
+                "Class 1, because both neighbours are class 1"
+            ],
+            "question": "At K = 2 the two nearest neighbours of a point are (1, 0) of class 1 and (2, 0) of class 0, and the point is at (0, 0). A learner says the tied vote means no prediction. What does this lab predict?",
+            "topic": "Common mistake: an even K tie"
         }
     ],
     "samjho": {

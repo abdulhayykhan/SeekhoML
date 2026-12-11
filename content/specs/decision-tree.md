@@ -89,6 +89,9 @@ held-out accuracy 0.75, because it cannot separate the two class
 - **Depth**: A stump at depth 1 has what classification error on the twelve lab points? Correct answer: "0.17".
 - **Held-out accuracy**: What is the held-out accuracy of the depth 2 tree? Correct answer: "1.0".
 
+- **Numerical: information gain of the second split**: The left node after the root split holds 4 points of class 0 and 2 of class 1. The next split makes both children pure. What is the information gain of that split? Correct answer: "0.92".
+- **Common mistake: testing the wrong feature**: The root split is x1 <= 3. A learner sends the point (4, 1) to the left because its second value, 1, is below 3. Where does the tree really send it? Correct answer: "Right, because the root tests x1 and 4 is above 3".
+
 Worked checks: the root has 4 points of class 0 and 8 of class
 1, so its entropy is -(1/3) log2(1/3) - (2/3) log2(2/3) =
 0.5283 + 0.3900 = 0.9183, which rounds to 0.92, and its Gini is
@@ -102,11 +105,13 @@ gain 0.2516. The stump predicts class 0 on the left, so the two
 class 1 points at (1, 4) and (2, 5) are wrong, and the error is
 2 / 12 = 0.1667, which rounds to 0.17. The depth 2 tree gets all
 8 held-out points right, so its held-out accuracy is 8 / 8 = 1.0.
+ Phase 5 Step 5.1 adds two questions. The left node with 4 of class 0 and 2 of class 1 has entropy 0.9183, both children of the next split are pure with entropy 0, so the information gain is 0.9183, which rounds to 0.92. The root split tests x1, so the point (4, 1) goes right because x1 = 4 is above 3, even though x2 = 1 is below 3.
 
 ## Challenges
 
 - `classify-test-point-at-depth-2`: **Classify the test point at depth 2**, target 1, max 5 steps, check checkPredictionCorrect. Train two steps at max depth 2, then check the prediction of the test point (1.5, 4.5).
 - `reach-tree-accuracy-above-0-90`: **Reach accuracy above 0.90 on the held-out set**, target 0.9, max 10 steps, check checkAccuracyAboveTarget. Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.
+- `reach-tree-held-out-accuracy-1-0`: **Reach perfect held-out accuracy**, target 1, max 10 steps, check checkAccuracyAboveTarget. Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.
 
 Held-out dataset: the points (1.5, 1.5, 0), (2.5, 1.5, 0),
 (1.5, 4.5, 1), (2.5, 4.5, 1), (3.5, 1.5, 1), (4.5, 1.5, 1),
@@ -122,3 +127,5 @@ prediction challenge passes only after the second training step
 at max depth 2. Wired into the lab in the Test Karo step, where
 the held-out accuracy and the test point prediction of the
 trained tree are shown live.
+
+Phase 5 Step 5.1 third challenge: the held-out accuracy is 0.75 for the stump at depth 1, so the perfect accuracy challenge fails there, and 1.0 for the depth 2 tree, so it passes there. It reads the same held-out accuracy the lab already supplies from the trained tree, and the training step count does not gate it. No lab wiring changed.

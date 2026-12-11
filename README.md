@@ -318,6 +318,32 @@ Live site: https://seekhoml.vercel.app/
   test timeout, because the heaviest jsdom lab tests take over 4
   seconds when workers share a small CPU and the 5 second default
   flaked under parallel load.
+- **Phase 5 Step 5.1: done.** The full question bank: every model
+  lab now has 8 quiz questions and 3 challenges in Test Karo, up
+  from 6 and 2. Each model gained one numerical question and one
+  common-mistake question, named as such in their topics, and a
+  third challenge that reuses an existing checker and the lab
+  state the lab already supplies, so no lab wiring changed. Linear
+  Regression: MSE below 0.03 within 100 steps, first reached at
+  step 31 at learning rate 0.05, while the default 0.01 only
+  reaches 0.0377 in 100 steps. Logistic Regression: log loss
+  below 0.15 within 100 steps, first reached at step 64 at
+  learning rate 1, while the default 0.5 only reaches 0.1684.
+  KNN: held-out accuracy at least 1.0, failing at K = 1 with
+  0.875 and passing at K = 3. Decision Tree: held-out accuracy
+  at least 1.0, failing at depth 1 with 0.75 and passing at
+  depth 2. K-Means: WCSS below 12 in at most 1 training step,
+  passing at step 1 with WCSS 11 and failing before training at
+  26, after a second step over the limit, and at K = 1 with 107.
+  Every new answer and every pass and fail boundary is proved in
+  `src/lib/content/question-bank.test.ts` by independent
+  arithmetic or by running the shared model modules, and each
+  spec sheet in `content/specs/` carries the new questions,
+  worked checks, and challenge. The Foundations mini-labs keep
+  their 4 questions and 1 challenge in this step. 760 tests in
+  81 files passing with typecheck, lint, and build. The
+  SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
 
 ## The five steps
 
@@ -590,10 +616,13 @@ The reference lab, at `/models/linear`:
   a too-high learning rate makes the loss grow. Play stops by itself
   at 100 steps. A learning rate of 1 grows the loss from 47.16 to
   16539.23 in one step, because the step overshoots the best line.
-- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Quiz:** 8 questions with four options each, in `QuizEngine`,
+  including one numerical question and one common-mistake question.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
-  steps, learning rate 0.01) and `fit-hidden-dataset` (fit a hidden
-  dataset to MSE below 0.05, max 50 steps). The hidden challenge is
+  steps, learning rate 0.01), `fit-hidden-dataset` (fit a hidden
+  dataset to MSE below 0.05, max 50 steps), and
+  `reach-mse-below-0-03` (reach MSE below 0.03, max 100 steps,
+  learning rate 0.05). The hidden challenge is
   checked against the hidden loss: the MSE of the Khelo line on the
   hidden points (0, 1), (1, 2), (2, 3), (3, 4), shown live in the Test
   step and computed through the linear model module in
@@ -605,6 +634,8 @@ The reference lab, at `/models/linear`:
 - **Challenge target note:** the least squares fit of the six lab points
   has MSE 0.02184, so a target below that can never pass. The 0.05 target
   is reachable: with learning rate 0.01, MSE falls below 0.05 in 52 steps.
+  The stricter 0.03 target is first reached at step 31 with learning
+  rate 0.05, while rate 0.01 only reaches 0.0377 in 100 steps.
 
 ## Logistic Regression lab
 
@@ -644,10 +675,13 @@ template with logistic maths:
   a too-high learning rate makes the loss grow. Play stops by itself
   at 100 steps. A learning rate of 2 grows the loss from 0.69 to
   1.61 in one step, because the step overshoots the best boundary.
-- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Quiz:** 8 questions with four options each, in `QuizEngine`,
+  including one numerical question and one common-mistake question.
 - **Challenges:** `reach-log-loss-below-0-20` (reach log loss below
-  0.20, max 100 steps, learning rate 0.5) and `fit-hidden-dataset`
-  (fit a hidden dataset to log loss below 0.20, max 50 steps). The
+  0.20, max 100 steps, learning rate 0.5), `fit-hidden-dataset`
+  (fit a hidden dataset to log loss below 0.20, max 50 steps), and
+  `reach-log-loss-below-0-15` (reach log loss below 0.15, max 100
+  steps, learning rate 1). The
   hidden challenge is checked against the hidden loss: the log loss
   of the Khelo boundary on the hidden points (0, 0), (1, 0), (2, 1),
   (3, 1), shown live in the Test step and computed through the
@@ -661,7 +695,9 @@ template with logistic maths:
 - **Challenge target note:** the eight lab points are perfectly
   separable, so the log loss has no floor above 0, it keeps falling
   as the boundary steepens. The 0.20 target is reachable: with
-  learning rate 0.5, log loss falls below 0.20 in 69 steps.
+  learning rate 0.5, log loss falls below 0.20 in 69 steps. The
+  stricter 0.15 target is first reached at step 64 with learning
+  rate 1, while rate 0.5 only reaches 0.1684 in 100 steps.
 
 ## K-Nearest Neighbours lab
 
@@ -703,13 +739,16 @@ template with KNN maths:
   distance order, with the vote tally live after each step, until
   all K are revealed. At K = 3 the prediction flips from class 1
   after step 1 to class 0 after step 3.
-- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Quiz:** 8 questions with four options each, in `QuizEngine`,
+  including one numerical question and one common-mistake question.
 - **Challenges:** `classify-test-point-at-k3` (predict the test
-  point (3, 2.5) correctly at K = 3, target class 0, max 5 steps)
-  and `reach-accuracy-above-0-90` (reach held-out accuracy at
-  least 0.90, target 0.9, max 10 steps). The prediction challenge
+  point (3, 2.5) correctly at K = 3, target class 0, max 5 steps),
+  `reach-accuracy-above-0-90` (reach held-out accuracy at
+  least 0.90, target 0.9, max 10 steps), and
+  `reach-held-out-accuracy-1-0` (reach perfect held-out accuracy,
+  target 1, max 10 steps). The prediction challenge
   is checked against the test point prediction at the current K,
-  and the accuracy challenge against the held-out accuracy at the
+  and the accuracy challenges against the held-out accuracy at the
   current K, both computed through the KNN model module in
   `src/lib/challenges/held-out-knn.ts`. The held-out set is eight
   points, shown live in the Test step but never rendered: accuracy
@@ -717,9 +756,9 @@ template with KNN maths:
   accuracy challenge fails at K = 1 and passes at K = 3, and the
   prediction challenge does the same.
 - **Challenge target note:** the test point is class 0, predicted
-  class 1 at K = 1 and class 0 at K = 3 and K = 5, so both
+  class 1 at K = 1 and class 0 at K = 3 and K = 5, so all three
   challenges are provably passable at K = 3 and provably fail at
-  K = 1. A larger K is not always better: at K = 5 the lone class
+  K = 1, where the held-out accuracy is 0.875. A larger K is not always better: at K = 5 the lone class
   1 point (3, 3) is outvoted and the training error rises to 0.10.
 
 ## Decision Tree lab
@@ -766,20 +805,23 @@ Regression template with Decision Tree maths:
   2 the first split is x1 <= 3 with information gain 0.46 and the
   second is x2 <= 3 with information gain 0.92, and the error
   falls from 0.67 to 0.17 to 0.00.
-- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Quiz:** 8 questions with four options each, in `QuizEngine`,
+  including one numerical question and one common-mistake question.
 - **Challenges:** `classify-test-point-at-depth-2` (predict the
   test point (1.5, 4.5) correctly at depth 2, target class 1, max
-  5 steps) and `reach-tree-accuracy-above-0-90` (reach held-out
-  accuracy at least 0.90, target 0.9, max 10 steps). Both are
+  5 steps), `reach-tree-accuracy-above-0-90` (reach held-out
+  accuracy at least 0.90, target 0.9, max 10 steps), and
+  `reach-tree-held-out-accuracy-1-0` (reach perfect held-out
+  accuracy, target 1, max 10 steps). All three are
   checked against the trained tree, computed through the Decision
   Tree model module in
   `src/lib/challenges/held-out-decision-tree.ts`. The held-out set
   is eight points, shown live in the Test step but never rendered:
   accuracy is 0.75 (6 of 8) at depth 1 and 1.0 (8 of 8) at depth
-  2, so both challenges fail after one training step and pass
+  2, so all three challenges fail after one training step and pass
   after two, and fail with no trained tree at all.
 - **Challenge target note:** the test point is class 1, predicted
-  class 0 at depth 1 and class 1 at depth 2, so both challenges
+  class 0 at depth 1 and class 1 at depth 2, so all three challenges
   are provably passable after two training steps at max depth 2
   and provably fail after one step. A deeper tree is not always
   better: at max depth 3 no new split is added, because every leaf
@@ -828,11 +870,14 @@ Regression template with K-Means maths:
   the first step moves the centroids from (1, 1) and (6, 7) to
   (1.5, 2) and (5.5, 6), the WCSS falls from 26 to 11, and the
   second step changes nothing, so the model has converged.
-- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Quiz:** 8 questions with four options each, in `QuizEngine`,
+  including one numerical question and one common-mistake question.
 - **Challenges:** `reach-wcss-below-12` (reach WCSS below 12,
-  target 12, max 10 steps) and `assign-test-point-to-cluster-1`
+  target 12, max 10 steps), `assign-test-point-to-cluster-1`
   (assign the test point (5.5, 6.5) to cluster 1, target 1, max
-  5 steps). Both are checked against the trained centroids,
+  5 steps), and `reach-wcss-below-12-in-1-step` (reach WCSS below
+  12 in at most 1 training step, target 12, max 1 step). All
+  three are checked against the trained centroids,
   computed through the K-Means model module in
   `src/lib/lab/train-kmeans.ts`, and fail with no trained model
   at all. The WCSS challenge passes after one training step at
@@ -841,7 +886,10 @@ Regression template with K-Means maths:
   takes every point.
 - **Challenge target note:** the WCSS challenge target 12 sits
   between the starting WCSS 26 and the trained WCSS 11, so one
-  training step at K = 2 passes it and no training fails it. A
+  training step at K = 2 passes it and no training fails it. The
+  one-step challenge also fails after a second step, which keeps
+  the WCSS at 11 but breaks its 1 step limit, and at K = 1, where
+  one step lands at WCSS 107. A
   larger K is not always better: at K = 4 the WCSS falls to
   5.33, but each cluster is only half a real group, so the WCSS
   alone cannot pick K. The elbow is K = 2, where the WCSS is 11,

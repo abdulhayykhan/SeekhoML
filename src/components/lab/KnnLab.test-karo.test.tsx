@@ -70,7 +70,7 @@ describe("KnnLab Test Karo, Phase 3", () => {
     render(<KnnLab initialStep={"test" as StepId} />);
 
     expect(screen.getByText("Test what you learned")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 8")).toBeInTheDocument();
     expect(
       screen.getByText("What does KNN use to predict a new point?"),
     ).toBeInTheDocument();

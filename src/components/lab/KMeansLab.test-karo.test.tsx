@@ -67,7 +67,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
     render(<KMeansLab initialStep={"test" as StepId} />);
 
     expect(screen.getByText("Test what you learned")).toBeInTheDocument();
-    expect(screen.getByText("Question 1 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Question 1 of 8")).toBeInTheDocument();
     expect(
       screen.getByText("What does K-Means use to group points?"),
     ).toBeInTheDocument();

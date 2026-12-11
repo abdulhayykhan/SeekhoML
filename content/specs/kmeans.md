@@ -88,6 +88,9 @@ from K = 2 to K = 3 is only 2.83.
 - **More clusters**: What happens to the WCSS when K grows? Correct answer: "It falls, with smaller gains each time".
 - **Elbow**: Which K is the elbow for the lab data? Correct answer: "K = 2".
 
+- **Numerical: one point in the WCSS**: What does the point (2, 3) add to the WCSS when its centroid is (1.5, 2)? Correct answer: "1.25".
+- **Common mistake: what K means in K-Means**: A learner says K = 2 in K-Means means the 2 nearest neighbours vote, like KNN. What does K = 2 really mean here? Correct answer: "K is the number of clusters, so there are 2 centroids".
+
 Worked checks: the distance from (2, 2) to (1.5, 2) is
 sqrt((2 - 1.5) ^ 2 + (2 - 2) ^ 2) = sqrt(0.25) = 0.5. The left
 cluster holds (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3),
@@ -97,11 +100,13 @@ cluster. The WCSS by K is 107 at K = 1, 11 at K = 2, 8.17 at
 K = 3, and 5.33 at K = 4, so the fall from K = 1 to K = 2 is
 96, the fall from K = 2 to K = 3 is 11 - 8.17 = 2.83, and the
 elbow is K = 2.
+ Phase 5 Step 5.1 adds two questions. The point (2, 3) adds (2 - 1.5) ^ 2 + (3 - 2) ^ 2 = 0.25 + 1 = 1.25 to the WCSS of centroid (1.5, 2). K is the number of clusters, so K = 2 means 2 centroids, and the twelve lab points split six and six between them after one step.
 
 ## Challenges
 
 - `reach-wcss-below-12`: **Reach WCSS below 12**, target 12, max 10 steps, check checkLossBelowTarget. Train one step at K = 2, then check the trained WCSS.
 - `assign-test-point-to-cluster-1`: **Assign the test point to cluster 1**, target 1, max 5 steps, check checkPredictionCorrect. Train one step at K = 2, then check the assignment of the test point (5.5, 6.5).
+- `reach-wcss-below-12-in-1-step`: **Reach WCSS below 12 in one step**, target 12, max 1 steps, check checkLossBelowTarget. Reset training, set K = 2, and train exactly one step in the Train step. The WCSS falls from 26 to 11 in that first step, and a second step breaks the limit.
 
 The test point (5.5, 6.5) belongs to cluster 1: after one
 training step at K = 2 the centroids are (1.5, 2) and (5.5, 6),
@@ -114,3 +119,5 @@ before any training step, so it fails with no trained model at
 all. Wired into the lab in the Test Karo step, where the trained
 WCSS and the test point assignment of the trained centroids are
 shown live.
+
+Phase 5 Step 5.1 third challenge: one training step at K = 2 moves the WCSS from 26 to 11, below 12 at step 1, so it passes. Before training the WCSS is 26 and it fails, a second step keeps the WCSS at 11 but breaks the 1 step limit and fails, and one step at K = 1 lands at WCSS 107 and fails. It reads the same trained WCSS and step count the lab already supplies, so no lab wiring changed.

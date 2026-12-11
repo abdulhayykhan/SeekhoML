@@ -612,6 +612,21 @@ with interactive challenges.
   progress format changed. 898 tests in 92 files passing with
   typecheck, lint, and build. The SonarCloud quality gate is
   checked after the push, as for every push to `main`.
+- **Phase 7 gate: PASS.** Vercel launch is complete: production
+  metadata, sitemap, and robots live, About page and feedback
+  links live, analytics wired, and the share pack prepared in
+  `docs/share-pack.md` with nothing posted. Gate verification:
+  898 tests in 92 files, typecheck, lint, and build passing with
+  19 static pages, banned checks 0, and 53 of 53 live URLs
+  returning HTTP 200, home, About, sitemap, robots, share image,
+  icons, and all 9 labs at all 5 steps. Honest limits: the plan
+  done line about a week of stable real use is not claimed yet,
+  that week starts at launch. Portfolio publishing and posting
+  stay with ABDI, the drafts are ready in the share pack.
+  Analytics collection needs analytics enabled for the project
+  in the Vercel dashboard before page view data is claimed.
+  Load timing was measured from the build environment, not on
+  mobile data or a real phone browser.
 
 ## The five steps
 

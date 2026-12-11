@@ -88,7 +88,18 @@ Live site: https://seekhoml.vercel.app/
   K = 1 and class 0 at K = 3, when its three nearest neighbours
   vote 2 to 1 for class 0. KNN has no training phase: trainStep
   returns the same parameters with the current classification
-  error, which is 0.00 at K = 3 and 0.10 at K = 5.
+  error, which is 0.00 at K = 3 and 0.10 at K = 5. The lab is built
+  from that spec: the Dekho player shows the test point (3, 2.5)
+  and its nearest neighbours, with the vote flipping from class 1
+  at K = 1 to class 0 at K = 3, Khelo has a K slider, test point
+  sliders, and a draggable amber test point with the K nearest
+  neighbours ringed, Samjho shows a distance table sorted nearest
+  first and the error at K = 1, 3, 5, 7, 9, Train Karo reveals the
+  neighbours one by one with a live vote tally and no learning
+  rate, and Test Karo has the 6 quiz questions and 2 challenges,
+  with the prediction challenge checked against the test point
+  prediction and the accuracy challenge checked against the
+  held-out accuracy at the current K.
 
 ## The five steps
 
@@ -110,16 +121,16 @@ visited steps and a lab link can open directly on a later step.
 
 ## Models
 
-The MVP set is five models. Only Linear Regression and Logistic
-Regression have labs so far. The other three show a Coming soon page
-at their lab URL until their labs are built.
+The MVP set is five models. Linear Regression, Logistic Regression,
+and K-Nearest Neighbours have labs so far. The other two show a
+Coming soon page at their lab URL until their labs are built.
 
 | Model | Lab |
 | ----- | --- |
 | Linear Regression | Live at `/models/linear` |
 | Logistic Regression | Live at `/models/logistic` |
 | Decision Tree | Coming soon |
-| K-Nearest Neighbours | Coming soon |
+| K-Nearest Neighbours | Live at `/models/knn` |
 | K-Means | Coming soon |
 
 The home page also lists four foundations mini-labs: Train / Test Split,
@@ -175,11 +186,13 @@ SeekhoML
 ├── content/
 │   ├── models/linear.json      # Linear Regression content file
 │   ├── models/logistic.json    # Logistic Regression content file
+│   ├── models/knn.json         # K-Nearest Neighbours content file
 │   └── specs/
 │       ├── TEMPLATE.md         # Blank spec sheet form
 │       ├── README.md           # Spec sheet rules
 │       ├── linear.md           # Completed Linear Regression spec
-│       └── logistic.md         # Completed Logistic Regression spec
+│       ├── logistic.md         # Completed Logistic Regression spec
+│       └── knn.md              # Completed K-Nearest Neighbours spec
 ├── public/
 │   ├── apple-icon.svg
 │   └── seekhoml-logo.svg
@@ -203,14 +216,16 @@ SeekhoML
     │   │   ├── StepNav.tsx
     │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
     │   │   ├── LinearLab.tsx    # Linear Regression lab panels
-    │   │   └── LogisticLab.tsx  # Logistic Regression lab panels
+    │   │   ├── LogisticLab.tsx  # Logistic Regression lab panels
+    │   │   └── KnnLab.tsx       # K-Nearest Neighbours lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
         ├── design-tokens.ts     # Step accents, colours, glass, motion
         ├── models/
         │   ├── types.ts         # Shared ModelModule interface
         │   ├── linear.ts        # Linear Regression reference module
-        │   └── logistic.ts      # Logistic Regression module
+        │   ├── logistic.ts      # Logistic Regression module
+        │   └── knn.ts           # K-Nearest Neighbours module
         ├── content/model-content.ts   # Content format parser
         ├── specs/model-spec.ts        # Spec parser and cross-check
         ├── home/
@@ -219,8 +234,11 @@ SeekhoML
         ├── lab/navigation.ts    # Step parsing and reachability
         ├── lab/dekho.ts         # Dekho stage maths and line fit
         ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
+        ├── lab/dekho-knn.ts       # Dekho stage maths and neighbour links
         ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
+        ├── lab/samjho-knn.ts      # KNN Samjho live numbers
         ├── lab/train-logistic.ts  # Logistic Train mechanics
+        ├── lab/train-knn.ts       # KNN voting steps
         ├── progress/progress.ts # localStorage progress
         └── challenges/challenge-checks.ts
 ```
@@ -357,6 +375,65 @@ template with logistic maths:
   separable, so the log loss has no floor above 0, it keeps falling
   as the boundary steepens. The 0.20 target is reachable: with
   learning rate 0.5, log loss falls below 0.20 in 69 steps.
+
+## K-Nearest Neighbours lab
+
+The third lab, at `/models/knn`, built from the Linear Regression
+template with KNN maths:
+
+- **Data:** ten points in two features: (1, 1), (1, 2), (2, 1),
+  (2, 2), (3, 1) of class 0, and (3, 3), (4, 4), (4, 5), (5, 4),
+  (5, 5) of class 1. The model stores the points and predicts by
+  majority vote of the K nearest neighbours by Euclidean distance,
+  with K default 3, range 1 to 9 in odd steps. There is no training
+  phase: trainStep returns the same parameters with the current
+  classification error, which is 0.00 at K = 1 and K = 3 and 0.10
+  at K = 5, K = 7, and K = 9.
+- **Dekho:** 4 stages in the shared animated player (`DekhoPlayer`,
+  with the stage maths in `src/lib/lab/dekho-knn.ts`): the two
+  groups of points appear, the test point (3, 2.5) appears with no
+  class yet, a line joins it to its nearest neighbour (3, 3) class
+  1 at distance 0.50, so K = 1 predicts class 1, then lines join
+  it to its three nearest neighbours, which vote 2 to 1 for class
+  0, so K = 3 predicts class 0. The player draws the two classes
+  in different colours, the test point as an amber diamond, and
+  the neighbour links in amber.
+- **Khelo:** 5 controls: K slider, test point x and y sliders, a
+  toggle for the class of a new point, drag to add a point. The
+  shared ScatterPlot draws the points in class colours, the test
+  point as a draggable amber diamond, and the K nearest neighbours
+  ringed in amber. The panel shows the live prediction, the vote
+  tally, and the classification error.
+- **Samjho:** the two live formulas (Euclidean distance and
+  classification error) plus a distance table sorted nearest first
+  (rank, x, y, class, distance, votes), the vote at the current K,
+  and the classification error at K = 1, 3, 5, 7, 9. All numbers
+  come from the same shared state and the same model module as
+  Khelo and Train, so the panels can never disagree.
+- **Train Karo:** Step, Play, Pause, Reset, and a speed control,
+  with no learning rate slider, because there is no learning rate
+  in KNN. Step reveals the nearest neighbours one by one, in
+  distance order, with the vote tally live after each step, until
+  all K are revealed. At K = 3 the prediction flips from class 1
+  after step 1 to class 0 after step 3.
+- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Challenges:** `classify-test-point-at-k3` (predict the test
+  point (3, 2.5) correctly at K = 3, target class 0, max 5 steps)
+  and `reach-accuracy-above-0-90` (reach held-out accuracy at
+  least 0.90, target 0.9, max 10 steps). The prediction challenge
+  is checked against the test point prediction at the current K,
+  and the accuracy challenge against the held-out accuracy at the
+  current K, both computed through the KNN model module in
+  `src/lib/challenges/held-out-knn.ts`. The held-out set is eight
+  points, shown live in the Test step but never rendered: accuracy
+  is 0.875 (7 of 8) at K = 1 and 1.0 (8 of 8) at K = 3, so the
+  accuracy challenge fails at K = 1 and passes at K = 3, and the
+  prediction challenge does the same.
+- **Challenge target note:** the test point is class 0, predicted
+  class 1 at K = 1 and class 0 at K = 3 and K = 5, so both
+  challenges are provably passable at K = 3 and provably fail at
+  K = 1. A larger K is not always better: at K = 5 the lone class
+  1 point (3, 3) is outvoted and the training error rises to 0.10.
 
 ## Progress
 

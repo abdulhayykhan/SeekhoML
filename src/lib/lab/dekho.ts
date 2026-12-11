@@ -43,6 +43,13 @@ export interface DekhoVisualState {
   showErrors: boolean;
   line: DekhoLine | null;
   mse: number | null;
+  /**
+   * A query point with no class yet, for KNN: drawn as a diamond
+   * and linked to its nearest neighbours. Absent for other models.
+   */
+  testPoint?: DekhoPoint | null;
+  /** Indices of the training points linked to the test point. */
+  linkIndices?: number[];
 }
 
 function toDataset(points: DekhoPoint[]): Dataset {

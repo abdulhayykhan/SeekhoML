@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import linearContent from "../../../content/models/linear.json";
 import logisticContent from "../../../content/models/logistic.json";
+import knnContent from "../../../content/models/knn.json";
 import { HIDDEN_DATASET } from "../challenges/hidden-dataset";
 import {
   HIDDEN_DATASET as LOGISTIC_HIDDEN_DATASET,
@@ -364,6 +365,40 @@ describe("knn spec", () => {
       "checkPredictionCorrect",
       "checkAccuracyAboveTarget",
     ]);
+  });
+
+  it("matches the knn content file on every section", () => {
+    const content = parseModelContent(knnContent);
+    const spec = parseModelSpec(readSpec("knn.md"));
+    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
+    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
+      content.dekho.stages.map((stage) => stage.title),
+    );
+    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
+      content.dekho.stages.map((stage) => stage.durationSeconds),
+    );
+    expect(spec.kheloControls.map((control) => control.id)).toEqual(
+      content.khelo.controls.map((control) => control.id),
+    );
+    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
+    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
+    expect(spec.defaultLearningRate).toBe(
+      content.train.defaultLearningRate,
+    );
+    expect(spec.quiz.map((item) => item.topic)).toEqual(
+      content.quiz.map((item) => item.topic),
+    );
+    expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
+      content.quiz.map(
+        (item) => item.options[item.correctOptionIndex],
+      ),
+    );
+    expect(spec.challenges.map((item) => item.id)).toEqual(
+      content.challenges.map((item) => item.id),
+    );
+    expect(spec.challenges.map((item) => item.target)).toEqual(
+      content.challenges.map((item) => item.target),
+    );
   });
 
   it("states the worked numbers the model module itself computes", () => {

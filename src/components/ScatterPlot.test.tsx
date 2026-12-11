@@ -255,3 +255,51 @@ describe("ScatterPlot", () => {
     expect(onPointMove).not.toHaveBeenCalled();
   });
 });
+
+describe("ScatterPlot test point, Phase 3 KNN", () => {
+  it("calls onTestPointMove when the test point diamond is dragged", () => {
+    const onTestPointMove = vi.fn();
+    const onPointMove = vi.fn();
+    render(
+      <ScatterPlot
+        points={POINTS}
+        xDomain={[0, 10]}
+        yDomain={[0, 10]}
+        testPoint={{ x: 3, y: 3 }}
+        onTestPointMove={onTestPointMove}
+        onPointMove={onPointMove}
+      />,
+    );
+    const plot = screen.getByRole("img", { name: /plus a test point/ });
+    expect(screen.getByText(/Test point at \(3.0, 3.0\)/)).toBeInTheDocument();
+
+    fireEvent.pointerDown(plot, pointPixel(3, 3));
+    fireEvent.pointerMove(plot, pointPixel(4, 4));
+    fireEvent.pointerUp(plot, pointPixel(4, 4));
+
+    expect(onTestPointMove).toHaveBeenCalled();
+    const point = onTestPointMove.mock.calls.at(-1)?.[0] as {
+      x: number;
+      y: number;
+    };
+    expect(point.x).toBeCloseTo(4, 5);
+    expect(point.y).toBeCloseTo(4, 5);
+    expect(onPointMove).not.toHaveBeenCalled();
+  });
+
+  it("keeps dragging a training point when the test point is far away", () => {
+    const onTestPointMove = vi.fn();
+    const { onPointMove } = renderPlot({
+      testPoint: { x: 9, y: 9 },
+      onTestPointMove,
+    });
+    const plot = screen.getByRole("img", { name: /Scatter plot/ });
+
+    fireEvent.pointerDown(plot, pointPixel(5, 5));
+    fireEvent.pointerMove(plot, pointPixel(6, 7));
+    fireEvent.pointerUp(plot, pointPixel(6, 7));
+
+    expect(onPointMove).toHaveBeenCalled();
+    expect(onTestPointMove).not.toHaveBeenCalled();
+  });
+});

@@ -264,3 +264,49 @@ describe("DekhoPlayer reduced motion", () => {
     }
   });
 });
+
+describe("DekhoPlayer test point and links, Phase 3 KNN", () => {
+  it("draws a test point and one link in the nearest neighbour stage", () => {
+    const stages = [
+      { id: "points", title: "The points", description: "Two groups appear.", durationSeconds: 8 },
+      { id: "test-point", title: "A new point", description: "A new point appears.", durationSeconds: 10 },
+      { id: "nearest-neighbour", title: "The nearest neighbour votes", description: "One neighbour votes.", durationSeconds: 12 },
+    ];
+    const points: DekhoPoint[] = [
+      { x: 1, y: 1 },
+      { x: 3, y: 3 },
+    ];
+    render(
+      <DekhoPlayer
+        title="Watch the nearest points vote"
+        stages={stages}
+        points={points}
+        xDomain={[0, 6]}
+        yDomain={[0, 6]}
+        lossLabel="Classification error"
+        lossEmptyText="No vote yet"
+        pointClasses={[0, 1]}
+        visualState={(_pts, stageId) => {
+          if (stageId === "test-point") {
+            return { showPoints: true, showLine: false, showErrors: false, line: null, mse: null, testPoint: { x: 3, y: 2.5 } };
+          }
+          if (stageId === "nearest-neighbour") {
+            return { showPoints: true, showLine: false, showErrors: false, line: null, mse: 0, testPoint: { x: 3, y: 2.5 }, linkIndices: [1] };
+          }
+          return { showPoints: true, showLine: false, showErrors: false, line: null, mse: null };
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/Current Classification error: No vote yet/)).toBeInTheDocument();
+    expect(screen.queryByTestId("dekho-test-point")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Step forward" }));
+    expect(screen.getByTestId("dekho-test-point")).toBeInTheDocument();
+    expect(screen.queryByTestId("dekho-link")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Step forward" }));
+    expect(screen.getAllByTestId("dekho-link")).toHaveLength(1);
+    expect(screen.getByText(/Current Classification error: 0.00/)).toBeInTheDocument();
+  });
+});

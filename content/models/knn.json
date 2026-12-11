@@ -1,0 +1,232 @@
+{
+    "challenges": [
+        {
+            "check": "checkPredictionCorrect",
+            "description": "Predict the test point (3, 2.5) correctly at K = 3.",
+            "hint": "Set K to 3 with the test point at (3, 2.5) and check the prediction.",
+            "id": "classify-test-point-at-k3",
+            "maxSteps": 5,
+            "target": 0,
+            "targetLabel": "Test point predicted class 0",
+            "title": "Classify the test point at K = 3"
+        },
+        {
+            "check": "checkAccuracyAboveTarget",
+            "description": "Choose a K that raises the held-out accuracy to at least 0.90.",
+            "hint": "Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.",
+            "id": "reach-accuracy-above-0-90",
+            "maxSteps": 10,
+            "target": 0.9,
+            "targetLabel": "Held-out accuracy at least 0.90",
+            "title": "Reach accuracy above 0.90 on the held-out set"
+        }
+    ],
+    "dekho": {
+        "stages": [
+            {
+                "description": "Two groups of points appear, five of class 0 low on the left and five of class 1 high on the right, with one class 1 point at (3, 3) on its own.",
+                "durationSeconds": 8,
+                "id": "points",
+                "title": "The points"
+            },
+            {
+                "description": "A new point at (3, 2.5) appears with no class yet, between the two groups.",
+                "durationSeconds": 10,
+                "id": "test-point",
+                "title": "A new point with no class yet"
+            },
+            {
+                "description": "A line joins the test point to its nearest neighbour, (3, 3) class 1 at distance 0.50, so K = 1 predicts class 1.",
+                "durationSeconds": 12,
+                "id": "nearest-neighbour",
+                "title": "The nearest neighbour votes"
+            },
+            {
+                "description": "Lines join the test point to its three nearest neighbours, the vote is 2 to 1 for class 0, so K = 3 predicts class 0, and the classification error stays 0.00.",
+                "durationSeconds": 10,
+                "id": "vote-flips",
+                "title": "A larger K flips the vote"
+            }
+        ],
+        "title": "Watch the nearest points vote"
+    },
+    "id": "knn",
+    "khelo": {
+        "controls": [
+            {
+                "defaultValue": 3,
+                "id": "k",
+                "label": "K",
+                "max": 9,
+                "min": 1,
+                "step": 2,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 3,
+                "id": "test-x",
+                "label": "Test point x",
+                "max": 6,
+                "min": 0,
+                "step": 0.5,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 2.5,
+                "id": "test-y",
+                "label": "Test point y",
+                "max": 6,
+                "min": 0,
+                "step": 0.5,
+                "type": "slider"
+            },
+            {
+                "defaultValue": false,
+                "id": "new-point-class",
+                "label": "New point class is 1",
+                "type": "toggle"
+            },
+            {
+                "id": "add-point",
+                "label": "Add a point by dragging",
+                "type": "drag"
+            }
+        ],
+        "title": "Move K and the test point yourself"
+    },
+    "quiz": [
+        {
+            "correctOptionIndex": 1,
+            "explanation": "KNN measures the distance to every stored point and predicts the majority class of the K nearest.",
+            "id": "definition",
+            "options": [
+                "One straight line that predicts a number",
+                "The majority class of its K nearest neighbours",
+                "A set of clusters around centroids",
+                "A tree of yes or no splits"
+            ],
+            "question": "What does KNN use to predict a new point?",
+            "topic": "What KNN does"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The distance is sqrt((3 - 3) ^ 2 + (3 - 2.5) ^ 2) = sqrt(0.25) = 0.5.",
+            "id": "distance",
+            "options": [
+                "0.5",
+                "1",
+                "1.5",
+                "2"
+            ],
+            "question": "What is the distance between (3, 2.5) and (3, 3)?",
+            "topic": "Distance"
+        },
+        {
+            "correctOptionIndex": 1,
+            "explanation": "The three nearest neighbours are (3, 3) class 1, (2, 2) class 0, and (3, 1) class 0, so the vote is 2 to 1 for class 0.",
+            "id": "vote-flip",
+            "options": [
+                "Class 1, because the nearest neighbour is class 1",
+                "Class 0, because the three nearest neighbours vote 2 to 1 for class 0",
+                "Class 1, because the vote is tied",
+                "Neither class, because K = 3 is even"
+            ],
+            "question": "The test point (3, 2.5) is predicted class 1 at K = 1. What is it predicted at K = 3?",
+            "topic": "Vote flips with K"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "KNN has no training phase. trainStep returns the same parameters with the current classification error.",
+            "id": "no-training",
+            "options": [
+                "Nothing is learned, the points are stored and the vote happens at prediction time",
+                "Weights are updated by gradient descent",
+                "Centroids move until they stop",
+                "A tree grows one split at a time"
+            ],
+            "question": "What happens when KNN trains?",
+            "topic": "No training phase"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "At K = 5 the point (3, 3) is predicted class 0, so 1 of 10 points is wrong and the error is 1 / 10 = 0.10.",
+            "id": "larger-k",
+            "options": [
+                "0.10",
+                "0",
+                "0.50",
+                "1.0"
+            ],
+            "question": "At K = 5, what is the classification error on the ten lab points?",
+            "topic": "Larger K"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "At K = 1 only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875.",
+            "id": "held-out-accuracy",
+            "options": [
+                "0.875",
+                "1.0",
+                "0.5",
+                "0.75"
+            ],
+            "question": "At K = 1, what is the accuracy on the eight held-out points?",
+            "topic": "Held-out accuracy"
+        }
+    ],
+    "samjho": {
+        "formula": {
+            "id": "distance",
+            "latex": "d = \\sqrt{(x_1 - a_1)^2 + (x_2 - a_2)^2}",
+            "liveValues": [
+                {
+                    "key": "k",
+                    "label": "K",
+                    "parameterKey": "k",
+                    "source": "parameter"
+                }
+            ],
+            "plain": "d = sqrt((x1 - a1) ^ 2 + (x2 - a2) ^ 2)"
+        },
+        "lossFormula": {
+            "id": "classification-error",
+            "latex": "Classification\\ error = \\frac{1}{n} \\sum [prediction \\ne y]",
+            "liveValues": [
+                {
+                    "key": "error",
+                    "label": "Classification error",
+                    "source": "loss"
+                }
+            ],
+            "plain": "Classification error = (1 / n) * sum(prediction != y)"
+        },
+        "sentences": [
+            "K-nearest neighbours lets the nearest stored points vote on a new point.",
+            "The distance is the straight line distance between two points in two features.",
+            "A larger K votes with more neighbours, so one close point cannot decide alone.",
+            "KNN stores the points and votes at prediction time, it does not train."
+        ],
+        "title": "Distance and the vote in one formula"
+    },
+    "tagline": "Let the nearest points vote on the answer.",
+    "title": "K-Nearest Neighbours",
+    "train": {
+        "defaultLearningRate": 1,
+        "learningRateMax": 2,
+        "learningRateMin": 0,
+        "lossName": "Classification error",
+        "method": "distance-voting",
+        "updateRules": [
+            {
+                "latex": "prediction := \\text{majority vote of the K nearest neighbours}",
+                "parameter": "prediction",
+                "plain": "prediction = majority vote of the K nearest neighbours"
+            },
+            {
+                "latex": "k := \\text{chosen by the learner}",
+                "parameter": "k",
+                "plain": "k = chosen by the learner with the K slider, no update rule"
+            }
+        ]
+    }
+}

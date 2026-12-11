@@ -1,0 +1,521 @@
+"use client";
+
+/**
+ * K-Nearest Neighbours lab panels, Phase 3.
+ *
+ * Client component that owns the shared local state for the lab: the
+ * training points with their classes, K, the draggable test point,
+ * and the voting state. It follows the Logistic Regression lab
+ * template, with KNN maths instead of gradient descent:
+ * Dekho uses the shared DekhoPlayer with the KNN visual state, the
+ * test point, and links to its nearest neighbours, Khelo uses the
+ * shared ScatterPlot with class colours, a draggable amber test
+ * point, and highlighted nearest neighbours, Samjho uses
+ * FormulaPanel with live values plus a distance table sorted
+ * nearest first and the error at K = 1, 3, 5, 7, 9, and Train uses
+ * TrainControls without a learning rate to reveal the nearest
+ * neighbours one by one with a live vote tally. There is no
+ * training phase: trainStep in the model module returns the same
+ * parameters, so the Train panel never shows gradients or a
+ * parameter update. QuizEngine and ChallengePanel are the Test
+ * Karo step: the prediction challenge reads the test point
+ * prediction at the current K, and the accuracy challenge reads
+ * the held-out accuracy at the current K, computed in
+ * src/lib/challenges/held-out-knn.ts, never the visible loss.
+ *
+ * Progress saving: the lab owns the saved progress for the KNN
+ * model. Leaving a step through Next, finishing the quiz, and
+ * passing a challenge all write to localStorage through the
+ * progress module, so the home page model map and Continue where
+ * you left off reflect the real progress after a refresh.
+ */
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { LabShell } from "./LabShell";
+import { DekhoPlayer } from "./DekhoPlayer";
+import { ChallengePanel } from "@/components/ChallengePanel";
+import { FormulaPanel } from "@/components/FormulaPanel";
+import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
+import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
+import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
+import { Button } from "@/components/ui/Button";
+import { Slider } from "@/components/ui/Slider";
+import {
+  HELD_OUT_DATASET_POINTS,
+  computeHeldOutAccuracy,
+} from "@/lib/challenges/held-out-knn";
+import { parseModelContent } from "@/lib/content/model-content";
+import type { StepId } from "@/lib/design-tokens";
+import {
+  LAB_POINT_CLASSES,
+  knnDekhoVisualState,
+} from "@/lib/lab/dekho-knn";
+import {
+  computeKnnSamjhoNumbers,
+  type KnnLabPoint,
+} from "@/lib/lab/samjho-knn";
+import { computeKnnVotingSteps } from "@/lib/lab/train-knn";
+import { LAB_DATASET } from "@/lib/models/knn";
+import type { Dataset, ModelId } from "@/lib/models/types";
+import {
+  completeStep,
+  getModelProgress,
+  readProgress,
+  recordChallengePassed,
+  recordQuizScore,
+  writeProgress,
+  type ProgressStore,
+} from "@/lib/progress/progress";
+
+import knnContentJson from "../../../content/models/knn.json";
+
+const INITIAL_POINTS: KnnLabPoint[] = LAB_DATASET.map((point) => ({
+  x: point.x[0],
+  y: point.x[1],
+  class: point.y ?? 0,
+}));
+
+const INITIAL_TEST_POINT: ScatterPoint = { x: 3, y: 2.5 };
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+export function KnnLab({ initialStep }: { initialStep: StepId }) {
+  const content = parseModelContent(knnContentJson);
+
+  // Saved progress is loaded after mount, like the home page does, so
+  // the first render matches the server render.
+  const [progress, setProgress] = useState<ProgressStore>({});
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setProgress(readProgress());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Write the next store to localStorage and keep it in state. Writes
+  // are safe when localStorage is unavailable: writeProgress returns
+  // false instead of throwing, and the lab keeps working.
+  function persist(next: ProgressStore): void {
+    writeProgress(next);
+    setProgress(next);
+  }
+
+  function handleStepComplete(step: StepId): void {
+    persist(completeStep(progress, "knn", step));
+  }
+
+  function handleQuizComplete(result: QuizResult): void {
+    persist(recordQuizScore(progress, "knn", result.percentage));
+  }
+
+  function handleChallengeComplete(challengeId: string, passed: boolean): void {
+    if (!passed) {
+      return;
+    }
+    persist(recordChallengePassed(progress, "knn", challengeId));
+  }
+
+  const [points, setPoints] = useState<KnnLabPoint[]>(INITIAL_POINTS);
+  const [k, setK] = useState(3);
+  const [testPoint, setTestPoint] = useState<ScatterPoint>(INITIAL_TEST_POINT);
+  const [newPointClassIs1, setNewPointClassIs1] = useState(false);
+
+  // Voting state for Train Karo: how many nearest neighbours have
+  // been revealed so far. A ref mirror keeps the Step callback
+  // reading the latest count even if React has not re-rendered
+  // between Play timer ticks.
+  const [revealedCount, setRevealedCount] = useState(0);
+  const revealedRef = useRef(revealedCount);
+  useEffect(() => {
+    revealedRef.current = revealedCount;
+  }, [revealedCount]);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<TrainSpeed>(1);
+
+  const dataset: Dataset = points.map((point) => ({
+    x: [point.x, point.y],
+    y: point.class,
+  }));
+  const samjho = computeKnnSamjhoNumbers(points, testPoint, k);
+  const voting = computeKnnVotingSteps(points, testPoint, k);
+  const heldOutAccuracy = computeHeldOutAccuracy(k, dataset);
+  const heldOutCorrect = Math.round(
+    heldOutAccuracy * HELD_OUT_DATASET_POINTS.length,
+  );
+  const classificationError = samjho.trainingError;
+  const highlightIndices = voting.sorted
+    .slice(0, k)
+    .map((neighbour) => neighbour.index);
+
+  function movePoint(index: number, point: ScatterPoint) {
+    setPoints((previous) =>
+      previous.map((item, i) =>
+        i === index
+          ? { ...item, x: round2(point.x), y: round2(point.y) }
+          : item,
+      ),
+    );
+  }
+
+  function addPoint(point: ScatterPoint) {
+    setPoints((previous) => [
+      ...previous,
+      {
+        x: round2(point.x),
+        y: round2(point.y),
+        class: newPointClassIs1 ? 1 : 0,
+      },
+    ]);
+  }
+
+  function resetPoints() {
+    setPoints(INITIAL_POINTS);
+  }
+
+  function moveTestPoint(point: ScatterPoint) {
+    setTestPoint({ x: round2(point.x), y: round2(point.y) });
+    resetVoting();
+  }
+
+  function handleKChange(value: number) {
+    setK(value);
+    resetVoting();
+  }
+
+  function resetVoting() {
+    setPlaying(false);
+    revealedRef.current = 0;
+    setRevealedCount(0);
+  }
+
+  function voteOneStep() {
+    const previous = revealedRef.current;
+    if (previous >= k) {
+      setPlaying(false);
+      return;
+    }
+    const next = previous + 1;
+    revealedRef.current = next;
+    setRevealedCount(next);
+    if (next >= k) {
+      setPlaying(false);
+    }
+  }
+
+  const revealedSteps = voting.steps.slice(0, revealedCount);
+  const lastRevealed =
+    revealedSteps.length > 0
+      ? revealedSteps[revealedSteps.length - 1]
+      : null;
+
+  const steps: Record<StepId, ReactNode> = {
+    dekho: (
+      <DekhoPlayer
+        title={content.dekho.title}
+        stages={content.dekho.stages}
+        points={INITIAL_POINTS}
+        xDomain={[0, 6]}
+        yDomain={[0, 6]}
+        lossLabel="Classification error"
+        lossEmptyText="No vote yet"
+        visualState={knnDekhoVisualState}
+        pointClasses={LAB_POINT_CLASSES}
+      />
+    ),
+    khelo: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          Drag a training point to move it, or tap empty space to add a
+          point in the class the toggle picks. Drag the amber diamond
+          to move the test point, and move the K slider to change how
+          many neighbours vote. The amber rings are the K nearest
+          neighbours of the test point.
+        </p>
+        <div className="mt-4">
+          <ScatterPlot
+            points={points}
+            xDomain={[0, 6]}
+            yDomain={[0, 6]}
+            pointClasses={points.map((point) => point.class)}
+            testPoint={testPoint}
+            onTestPointMove={moveTestPoint}
+            highlightIndices={highlightIndices}
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Slider
+            label="K"
+            min={1}
+            max={9}
+            step={2}
+            value={k}
+            accent="khelo"
+            onChange={handleKChange}
+          />
+          <Slider
+            label="Test point x"
+            min={0}
+            max={6}
+            step={0.5}
+            value={testPoint.x}
+            accent="khelo"
+            onChange={(value) => {
+              setTestPoint((previous) => ({ ...previous, x: value }));
+              resetVoting();
+            }}
+          />
+        </div>
+        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+          <Slider
+            label="Test point y"
+            min={0}
+            max={6}
+            step={0.5}
+            value={testPoint.y}
+            accent="khelo"
+            onChange={(value) => {
+              setTestPoint((previous) => ({ ...previous, y: value }));
+              resetVoting();
+            }}
+          />
+        </div>
+        <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
+          <input
+            type="checkbox"
+            checked={newPointClassIs1}
+            onChange={(event) => setNewPointClassIs1(event.target.checked)}
+            className="h-5 w-5 accent-[#818cf8]"
+          />
+          New point class is 1
+        </label>
+        <div className="mt-5">
+          <Button variant="secondary" accent="khelo" onClick={resetPoints}>
+            Reset points
+          </Button>
+        </div>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.prediction} at K = ${k}`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Vote at K = ${k}: class 0 has ${samjho.class0Votes}, class 1 has ${samjho.class1Votes}`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Classification error: ${classificationError.toFixed(2)}`}
+        </p>
+      </div>
+    ),
+    samjho: (
+      <div>
+        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.samjho.sentences.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+        <div className="mt-5 space-y-4">
+          <FormulaPanel
+            latex={content.samjho.formula.latex}
+            plain={content.samjho.formula.plain}
+            liveValues={[{ key: "k", label: "K", value: k }]}
+          />
+          <FormulaPanel
+            latex={content.samjho.lossFormula.latex}
+            plain={content.samjho.lossFormula.plain}
+            liveValues={[
+              {
+                key: "error",
+                label: "Classification error",
+                value: classificationError,
+              },
+            ]}
+          />
+        </div>
+        <h3 className="mt-6 text-lg font-semibold">
+          Distances from the test point, nearest first
+        </h3>
+        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-muted">
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Rank
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  x
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  y
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Class
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Distance
+                </th>
+                <th scope="col" className="px-3 py-2 font-medium">
+                  Votes
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {samjho.rows.map((row) => (
+                <tr
+                  key={row.rank}
+                  className="border-b border-border font-mono text-foreground"
+                >
+                  <td className="px-3 py-2">{row.rank}</td>
+                  <td className="px-3 py-2">{row.x.toFixed(1)}</td>
+                  <td className="px-3 py-2">{row.y.toFixed(1)}</td>
+                  <td className="px-3 py-2">{row.class}</td>
+                  <td className="px-3 py-2">{row.distance.toFixed(2)}</td>
+                  <td className="px-3 py-2">
+                    {row.isNeighbour ? "Yes" : "No"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-base leading-7 text-muted">
+          {`Vote at K = ${k}: class 0 has ${samjho.class0Votes}, class 1 has ${samjho.class1Votes}, so the prediction is class ${samjho.prediction}.`}
+        </p>
+        <h3 className="mt-6 text-lg font-semibold">
+          Classification error by K
+        </h3>
+        <div className="mt-3 space-y-3">
+          {samjho.errorByK.map((entry) => (
+            <p
+              key={entry.k}
+              className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
+            >
+              {`K = ${entry.k}: classification error ${entry.error.toFixed(2)}`}
+            </p>
+          ))}
+        </div>
+        <p className="mt-3 text-base leading-7 text-muted">
+          At K = 5 the lone class 1 point (3, 3) is outvoted, so the
+          error rises to 0.10. A larger K is not always better.
+        </p>
+      </div>
+    ),
+    train: (
+      <div>
+        <h2 className="text-xl font-semibold">Vote, one neighbour at a time</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          KNN has no training phase, so there is nothing to train and
+          no learning rate. Training uses {content.train.method} on{" "}
+          {content.train.lossName}. Step reveals the nearest
+          neighbours one by one, in distance order, and the vote tally
+          updates live.
+        </p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+          {content.train.updateRules.map((rule) => (
+            <li key={rule.parameter}>
+              <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
+                {rule.plain}
+              </code>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5">
+          <TrainControls
+            playing={playing}
+            speed={speed}
+            onStep={voteOneStep}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onReset={resetVoting}
+            onSpeedChange={setSpeed}
+          />
+        </div>
+        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+          {revealedCount === 0
+            ? `Step 0 of ${k}. Press Step or Play to reveal the nearest neighbour.`
+            : `Revealed ${revealedCount} of ${k} neighbours. Vote so far: class 0 has ${lastRevealed?.class0Votes ?? 0}, class 1 has ${lastRevealed?.class1Votes ?? 0}. Prediction: class ${lastRevealed?.prediction ?? 0}.`}
+        </p>
+        {revealedSteps.length > 0 ? (
+          <ol className="mt-5 space-y-3" aria-label="Voting steps">
+            {revealedSteps.map((step) => (
+              <li
+                key={step.revealedCount}
+                className="rounded-lg border border-border bg-surface px-4 py-3"
+              >
+                <p className="font-medium text-foreground">
+                  {`Step ${step.revealedCount}: (${step.neighbour.point.x[0]}, ${step.neighbour.point.x[1]}) class ${step.neighbour.point.y ?? 0}, distance ${step.neighbour.distance.toFixed(2)}`}
+                </p>
+                <p className="mt-1 font-mono text-sm text-foreground">
+                  {`Vote: class 0 has ${step.class0Votes}, class 1 has ${step.class1Votes}. Prediction: class ${step.prediction}.`}
+                </p>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        {revealedCount >= k ? (
+          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
+            {`All ${k} neighbours revealed. Final prediction: class ${voting.finalPrediction}. Press Reset to vote again.`}
+          </p>
+        ) : null}
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Classification error at K = ${k}: ${classificationError.toFixed(2)}`}
+        </p>
+      </div>
+    ),
+    test: (
+      <div>
+        <h2 className="text-xl font-semibold">Test what you learned</h2>
+        <p className="mt-2 text-base leading-7 text-muted">
+          {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first challenge uses the test point prediction at the current K, and the second uses the held-out accuracy at the current K. Choose K in the Khelo step to pass them.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Classification error on the ten lab points: ${classificationError.toFixed(4)} at K = ${k}.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.prediction} at K = ${k}. Its true class is 0.`}
+        </p>
+        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          {`Held-out accuracy: ${heldOutAccuracy.toFixed(2)} (${heldOutCorrect} of ${HELD_OUT_DATASET_POINTS.length}) at K = ${k}.`}
+        </p>
+        <div className="mt-5">
+          <QuizEngine
+            questions={content.quiz}
+            onComplete={handleQuizComplete}
+          />
+        </div>
+        <div className="mt-5">
+          <ChallengePanel
+            challenges={content.challenges}
+            labState={{
+              loss: classificationError,
+              accuracy: heldOutAccuracy,
+              prediction: samjho.prediction,
+              stepCount: revealedCount,
+            }}
+            passedChallengeIds={
+              getModelProgress(progress, "knn").challengesPassed
+            }
+            onChallengeComplete={handleChallengeComplete}
+          />
+        </div>
+      </div>
+    ),
+  };
+
+  return (
+    <LabShell
+      modelId={content.id as ModelId}
+      title={content.title}
+      tagline={content.tagline}
+      steps={steps}
+      initialStep={initialStep}
+      completedSteps={getModelProgress(progress, "knn").completedSteps}
+      onStepComplete={handleStepComplete}
+    />
+  );
+}

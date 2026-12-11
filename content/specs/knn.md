@@ -26,11 +26,11 @@ classification error, the share of points predicted wrong.
 
 ## Khelo controls
 
-- `k`: **K**, slider, range 1 to 9, step 2, default 3.
-- `test-x`: **Test point x**, slider, range 0 to 6, step 0.5, default 3.
-- `test-y`: **Test point y**, slider, range 0 to 6, step 0.5, default 2.5.
-- `new-point-class`: **New point class is 1**, toggle, default off.
-- `add-point`: **Add a point by dragging**, drag.
+- `k`: **K**, slider, range 1 to 9, step 2, default 3
+- `test-x`: **Test point x**, slider, range 0 to 6, step 0.5, default 3
+- `test-y`: **Test point y**, slider, range 0 to 6, step 0.5, default 2.5
+- `new-point-class`: **New point class is 1**, toggle, default off
+- `add-point`: **Add a point by dragging**, drag
 
 ## Formula
 

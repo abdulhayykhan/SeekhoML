@@ -2,10 +2,10 @@
  * Home page model map data, Phase 1 Step 1.1.
  *
  * The five MVP models in map order, plus the four foundations mini-labs.
- * Linear Regression and Logistic Regression are marked available, and
- * only they link to a lab page, at /models/linear and
- * /models/logistic. The other models stay Coming soon until their
- * labs are built.
+ * Linear Regression, Logistic Regression, and K-Nearest Neighbours are
+ * marked available, and only they link to a lab page, at
+ * /models/linear, /models/logistic, and /models/knn. The other models
+ * stay Coming soon until their labs are built.
  */
 
 import type { ModelId } from "../models/types";
@@ -47,7 +47,7 @@ export const MODEL_MAP: readonly ModelMapEntry[] = [
     title: "K-Nearest Neighbours",
     tagline: "Let the nearest points vote on the answer.",
     type: "Classification",
-    available: false,
+    available: true,
   },
   {
     id: "kmeans",

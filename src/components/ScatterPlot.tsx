@@ -49,11 +49,25 @@ export interface ScatterPlotProps {
   ariaLabel?: string;
   width?: number;
   height?: number;
+  /**
+   * Class of each point, 0 or 1, when the points belong to two
+   * classes. The KNN lab passes the class of each point so the two
+   * groups are different colours; without it every point is indigo.
+   */
+  pointClasses?: readonly number[];
+  /** A query point with no class yet, drawn as an amber diamond. */
+  testPoint?: ScatterPoint | null;
+  onTestPointMove?: (point: ScatterPoint) => void;
+  /** Indices of the points to ring, the nearest neighbours in KNN. */
+  highlightIndices?: readonly number[];
 }
 
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
 const HIT_RADIUS_PX = 16;
 const POINT_RADIUS_PX = 7;
+
+/** Colours for the two classes, class 0 sky and class 1 rose. */
+export const CLASS_COLORS = ["#38bdf8", "#fb7185"] as const;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -71,6 +85,10 @@ export function ScatterPlot({
   ariaLabel = "Scatter plot",
   width = 560,
   height = 360,
+  pointClasses,
+  testPoint = null,
+  onTestPointMove,
+  highlightIndices,
 }: ScatterPlotProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -78,9 +96,10 @@ export function ScatterPlot({
   const yAxisRef = useRef<SVGGElement>(null);
   const dragRef = useRef<{
     index: number | null;
+    testPoint: boolean;
     moved: boolean;
     pendingAdd: ScatterPoint | null;
-  }>({ index: null, moved: false, pendingAdd: null });
+  }>({ index: null, testPoint: false, moved: false, pendingAdd: null });
 
   // The width the container actually has, measured after mount. Null
   // before the first measurement, and in environments without a
@@ -154,18 +173,44 @@ export function ScatterPlot({
       return;
     }
     context.clearRect(0, 0, effectiveWidth, effectiveHeight);
-    for (const point of points) {
+    for (const [index, point] of points.entries()) {
       const px = xScale(point.x);
       const py = yScale(point.y);
       context.beginPath();
       context.arc(px, py, POINT_RADIUS_PX, 0, Math.PI * 2);
-      context.fillStyle = STEP_ACCENTS.khelo.color;
+      context.fillStyle =
+        pointClasses === undefined
+          ? STEP_ACCENTS.khelo.color
+          : CLASS_COLORS[pointClasses[index] === 1 ? 1 : 0];
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = "#ffffff";
+      context.stroke();
+      if (highlightIndices?.includes(index)) {
+        context.beginPath();
+        context.arc(px, py, POINT_RADIUS_PX + 4, 0, Math.PI * 2);
+        context.lineWidth = 3;
+        context.strokeStyle = "#fbbf24";
+        context.stroke();
+      }
+    }
+    if (testPoint) {
+      const px = xScale(testPoint.x);
+      const py = yScale(testPoint.y);
+      const size = 10;
+      context.beginPath();
+      context.moveTo(px, py - size);
+      context.lineTo(px + size, py);
+      context.lineTo(px, py + size);
+      context.lineTo(px - size, py);
+      context.closePath();
+      context.fillStyle = "#fbbf24";
       context.fill();
       context.lineWidth = 2;
       context.strokeStyle = "#ffffff";
       context.stroke();
     }
-  }, [points, xScale, yScale, effectiveWidth, effectiveHeight]);
+  }, [points, xScale, yScale, effectiveWidth, effectiveHeight, pointClasses, testPoint, highlightIndices]);
 
   const linePath = useMemo(() => {
     if (!line) {
@@ -238,13 +283,56 @@ export function ScatterPlot({
     return best;
   }
 
+  /** Distance in plot pixels from a data point to the test point. */
+  function testPointDistance(point: ScatterPoint): number | null {
+    if (!testPoint) {
+      return null;
+    }
+    const dx = xScale(testPoint.x) - xScale(point.x);
+    const dy = yScale(testPoint.y) - yScale(point.y);
+    return Math.hypot(dx, dy);
+  }
+
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     const point = toData(event.clientX, event.clientY);
     const index = nearestPointIndex(point);
-    if (draggable && index !== null) {
-      dragRef.current = { index, moved: false, pendingAdd: null };
+    const scale = renderScale();
+    const hitRadius = HIT_RADIUS_PX / Math.min(scale.x, scale.y);
+    const testDistance = testPointDistance(point);
+    // The test point wins the press when it is closer than the
+    // nearest training point and inside the touch hit radius.
+    if (
+      testPoint &&
+      onTestPointMove &&
+      testDistance !== null &&
+      testDistance <= hitRadius &&
+      (index === null ||
+        testDistance <=
+          Math.hypot(
+            xScale(points[index].x) - xScale(point.x),
+            yScale(points[index].y) - yScale(point.y),
+          ))
+    ) {
+      dragRef.current = {
+        index: null,
+        testPoint: true,
+        moved: false,
+        pendingAdd: null,
+      };
+    } else if (draggable && index !== null) {
+      dragRef.current = {
+        index,
+        testPoint: false,
+        moved: false,
+        pendingAdd: null,
+      };
     } else {
-      dragRef.current = { index: null, moved: false, pendingAdd: point };
+      dragRef.current = {
+        index: null,
+        testPoint: false,
+        moved: false,
+        pendingAdd: point,
+      };
     }
     // Keep the drag tracking on touch when the finger moves fast or
     // leaves the plot area for a moment.
@@ -258,6 +346,12 @@ export function ScatterPlot({
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
+    if (drag.testPoint) {
+      drag.moved = true;
+      const point = toData(event.clientX, event.clientY);
+      onTestPointMove?.(point);
+      return;
+    }
     if (drag.index === null) {
       drag.moved = true;
       return;
@@ -269,8 +363,13 @@ export function ScatterPlot({
 
   function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
-    dragRef.current = { index: null, moved: false, pendingAdd: null };
-    if (drag.index !== null) {
+    dragRef.current = {
+      index: null,
+      testPoint: false,
+      moved: false,
+      pendingAdd: null,
+    };
+    if (drag.index !== null || drag.testPoint) {
       return;
     }
     if (!drag.moved && drag.pendingAdd && onPointAdd) {
@@ -282,7 +381,12 @@ export function ScatterPlot({
   function handlePointerCancel() {
     // A cancelled touch, for example when the browser takes over the
     // gesture, must not add a point or leave a drag behind.
-    dragRef.current = { index: null, moved: false, pendingAdd: null };
+    dragRef.current = {
+      index: null,
+      testPoint: false,
+      moved: false,
+      pendingAdd: null,
+    };
   }
 
   return (
@@ -294,7 +398,7 @@ export function ScatterPlot({
       <div
         ref={containerRef}
         role="img"
-        aria-label={`${ariaLabel}, ${points.length} points`}
+        aria-label={`${ariaLabel}, ${points.length} points${testPoint ? ", plus a test point" : ""}`}
         data-testid="scatter-plot"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -374,6 +478,9 @@ export function ScatterPlot({
       </div>
       <p className="mt-2 text-sm text-muted">
         <span className="font-medium text-foreground">{`${points.length} points`}</span>
+        {testPoint
+          ? ` Test point at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}). Drag the amber diamond to move it.`
+          : ""}
         {draggable
           ? ". Drag a point to move it, or tap empty space to add a point."
           : ". Dragging is off for this plot."}

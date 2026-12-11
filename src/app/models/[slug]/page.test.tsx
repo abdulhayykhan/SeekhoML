@@ -78,6 +78,20 @@ describe("lab route", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the K-Nearest Neighbours lab with its real title and tagline", async () => {
+    await renderLab("knn");
+
+    expect(
+      screen.getByRole("heading", { name: "K-Nearest Neighbours" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Let the nearest points vote on the answer."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows a Coming soon page for another model slug, not a crash", async () => {
     await renderLab("decision-tree");
 

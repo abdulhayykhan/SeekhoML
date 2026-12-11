@@ -63,6 +63,17 @@ export interface DekhoPlayerProps {
   curve?: (line: DekhoLine) => (x: number) => number;
   /** How to describe the line in the readout, when it is not y = mx + c. */
   formatLine?: (line: DekhoLine) => string;
+  /**
+   * Class of each point, 0 or 1, when the points belong to two
+   * classes. The KNN lab passes the class of each point so the two
+   * groups are different colours; without it every point is teal.
+   */
+  pointClasses?: readonly number[];
+  /**
+   * Text shown when there is no loss yet. "No line yet" for the
+   * line labs, "No vote yet" for KNN, which has no line.
+   */
+  lossEmptyText?: string;
 }
 
 const PLOT_WIDTH = 560;
@@ -147,6 +158,8 @@ export function DekhoPlayer({
   visualState = dekhoVisualState,
   curve,
   formatLine: formatLineProp,
+  pointClasses,
+  lossEmptyText = "No line yet",
 }: DekhoPlayerProps) {
   const framerReducedMotion = useReducedMotion();
   const [mediaReducedMotion, setMediaReducedMotion] = useState(
@@ -347,7 +360,13 @@ export function DekhoPlayer({
                   cx={xToPx(point.x)}
                   cy={yToPx(point.y)}
                   r={7}
-                  fill={STEP_ACCENTS.dekho.color}
+                  fill={
+                    pointClasses === undefined
+                      ? STEP_ACCENTS.dekho.color
+                      : pointClasses[index] === 1
+                        ? "#fb7185"
+                        : "#38bdf8"
+                  }
                   stroke="#ffffff"
                   strokeWidth={2}
                   initial={
@@ -361,6 +380,36 @@ export function DekhoPlayer({
                 />
               ))
             : null}
+          {visual.testPoint && visual.linkIndices
+            ? visual.linkIndices.map((pointIndex) => {
+                const linked = points[pointIndex];
+                if (!linked || !visual.testPoint) {
+                  return null;
+                }
+                return (
+                  <line
+                    key={`link-${pointIndex}`}
+                    data-testid="dekho-link"
+                    x1={xToPx(visual.testPoint.x)}
+                    y1={yToPx(visual.testPoint.y)}
+                    x2={xToPx(linked.x)}
+                    y2={yToPx(linked.y)}
+                    stroke="#fbbf24"
+                    strokeWidth={2}
+                    strokeDasharray="4 3"
+                  />
+                );
+              })
+            : null}
+          {visual.testPoint ? (
+            <polygon
+              data-testid="dekho-test-point"
+              points={`${xToPx(visual.testPoint.x)},${yToPx(visual.testPoint.y) - 9} ${xToPx(visual.testPoint.x) + 9},${yToPx(visual.testPoint.y)} ${xToPx(visual.testPoint.x)},${yToPx(visual.testPoint.y) + 9} ${xToPx(visual.testPoint.x) - 9},${yToPx(visual.testPoint.y)}`}
+              fill="#fbbf24"
+              stroke="#ffffff"
+              strokeWidth={2}
+            />
+          ) : null}
           <text
             x={MARGIN.left + innerWidth / 2}
             y={PLOT_HEIGHT - 4}
@@ -392,7 +441,7 @@ export function DekhoPlayer({
         className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
       >
         {visual.mse === null
-          ? `Current ${lossLabel}: No line yet`
+          ? `Current ${lossLabel}: ${lossEmptyText}`
           : `Current ${lossLabel}: ${visual.mse.toFixed(2)}` +
             (visual.line
               ? `, line ${(formatLineProp ?? formatLine)(visual.line)}`

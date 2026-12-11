@@ -19,7 +19,7 @@ Progress is stored in the browser localStorage.
 | ----- | ---------- |
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
-| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear` and `logistic` have labs; other slugs show a Coming soon page |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, and `knn` have labs; other slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -101,6 +101,23 @@ reuses `TrainControls`, `LossChart`, and `TrainMechanics` with
 variant "logistic", with the mechanics from
 `src/lib/lab/train-logistic.ts`.
 
+`src/components/lab/KnnLab.tsx` is the K-Nearest Neighbours lab,
+built from the same template in Phase 3. It owns the training
+points with their classes, K, the draggable test point, and the
+voting state, and passes one panel per step to `LabShell`. Its
+Dekho panel reuses `DekhoPlayer` with the KNN visual state from
+`src/lib/lab/dekho-knn.ts`: the test point at (3, 2.5) appears as
+an amber diamond and is linked to its nearest neighbours, with
+the vote flipping from class 1 at K = 1 to class 0 at K = 3. Its
+Khelo panel uses the shared ScatterPlot with class colours, a
+draggable test point, and ringed nearest neighbours, and its
+Samjho numbers come from `src/lib/lab/samjho-knn.ts`. Its Train
+panel reuses `TrainControls` without a learning rate, because KNN
+has no learning rate, and reveals the neighbours one by one with
+a live vote tally, with the voting steps from
+`src/lib/lab/train-knn.ts`. There is no `TrainMechanics` view,
+because there is no gradient step to show.
+
 ## Shared lab components
 
 In `src/components/`, each component covers one lab concern and is used
@@ -110,11 +127,17 @@ by the lab panels:
   pointer capture, 16 rendered pixel touch hit radius, cancelled touch
   resets the drag), sized by `ResizeObserver`. With `showErrors` it
   draws one vertical dashed line per point from the point to the
-  fitted line, so the learner sees each point error.
+  fitted line, so the learner sees each point error. With
+  `pointClasses` it draws the two classes in different colours, with
+  `testPoint` it draws a draggable amber diamond, and with
+  `highlightIndices` it rings the nearest neighbours in amber.
 - `src/components/lab/DekhoPlayer.tsx`: the Dekho animated walkthrough.
   Play, Pause, Replay, Step forward, Step back, and a stage indicator.
   The chart is a plain SVG with points, the line, and vertical error
-  lines; reduced motion disables autoplay and steps manually.
+  lines; reduced motion disables autoplay and steps manually. With
+  `pointClasses` it colours the points by class, and a visual state
+  with a test point draws the amber diamond and links to its
+  nearest neighbours.
 - `LossChart.tsx`: the live loss curve from the training loss history.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
@@ -157,6 +180,15 @@ Regression, `p = 1 / (1 + exp(-(w * x + b)))`, class 1 when p is at or
 above 0.5, full-batch gradient descent on log loss, starting at w = 0,
 b = 0, default learning rate 0.5. Its lab dataset is eight points,
 class 0 for x below 4 and class 1 for x from 4 on.
+
+`src/lib/models/knn.ts` is the third module, Phase 3: K-Nearest
+Neighbours, Euclidean distance to every stored point and a majority
+vote of the K nearest, with K default 3. There is no training phase:
+`trainStep()` returns the same parameters with the current
+classification error. Its lab dataset is ten points in two features,
+five of class 0 and five of class 1, with one class 1 point at
+(3, 3) on its own. The parameters hold K and the stored training
+points, because `predict()` needs the stored points to vote with.
 
 ## Content format
 
@@ -219,6 +251,20 @@ it live in the Test step, and `checkFitHiddenDataset` reads only
 that hidden loss, never the visible loss. The visible fit w = 1,
 b = -3.5 has hidden log loss 0.696 and fails, while w = 2, b = -3
 has hidden log loss 0.1809 and passes.
+
+The K-Nearest Neighbours challenges follow a different pattern,
+Phase 3, because there is no loss to train down. The prediction
+challenge `classify-test-point-at-k3` targets class 0 for the test
+point (3, 2.5), checked by `checkPredictionCorrect` against the
+prediction at the current K: it passes at K = 3 and fails at K = 1.
+The accuracy challenge `reach-accuracy-above-0-90` targets held-out
+accuracy at least 0.90, checked by `checkAccuracyAboveTarget`
+against the accuracy on the eight held-out points in
+`src/lib/challenges/held-out-knn.ts`, computed through the KNN
+model module from the current K and shown live in the Test step.
+The accuracy is 0.875 at K = 1 and 1.0 at K = 3, so the challenge
+fails at K = 1 and passes at K = 3. Neither challenge gates on the
+step count, because choosing K is not training.
 
 ## Testing
 

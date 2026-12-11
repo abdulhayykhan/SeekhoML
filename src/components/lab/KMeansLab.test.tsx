@@ -14,7 +14,7 @@ const CORRECT_ANSWERS = [
   "0.5",
   "(1.5, 2)",
   "11",
-  "It falls, with smaller gains each time",
+  "It never rises, and the big fall ends early",
   "K = 2",
   "1.25",
   "K is the number of clusters, so there are 2 centroids",
@@ -114,7 +114,7 @@ describe("KMeansLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "More clusters always lower the WCSS, so pick K at the elbow, where the fall slows down.",
+        "More clusters never raise the converged WCSS. Pick K at the elbow, where the big fall slows down.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);

@@ -85,7 +85,7 @@ from K = 2 to K = 3 is only 2.83.
 - **Distance to a centroid**: What is the distance from (2, 2) to the centroid (1.5, 2)? Correct answer: "0.5".
 - **New centroid**: After the first update, what is the centroid of the left cluster? Correct answer: "(1.5, 2)".
 - **WCSS after one step**: What is the WCSS after the first training step at K = 2? Correct answer: "11".
-- **More clusters**: What happens to the WCSS when K grows? Correct answer: "It falls, with smaller gains each time".
+- **More clusters**: What happens to the WCSS when K grows? Correct answer: "It never rises, and the big fall ends early".
 - **Elbow**: Which K is the elbow for the lab data? Correct answer: "K = 2".
 
 - **Numerical: one point in the WCSS**: What does the point (2, 3) add to the WCSS when its centroid is (1.5, 2)? Correct answer: "1.25".

@@ -197,9 +197,11 @@ export function ChallengePanel({
             <p className="mt-3 text-base text-foreground">
               <span className="font-semibold">Target: </span>
               {challenge.targetLabel}
-              <span className="text-muted">
-                {` (max ${challenge.maxSteps} steps)`}
-              </span>
+              {challenge.check === "checkLossBelowTarget" ? (
+                <span className="text-muted">
+                  {` (max ${challenge.maxSteps} steps)`}
+                </span>
+              ) : null}
             </p>
             {state.lastMessage && !state.givenUp ? (
               <p

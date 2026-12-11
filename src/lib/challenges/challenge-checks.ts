@@ -107,7 +107,7 @@ function checkLoss(
   }
   return {
     passed: false,
-    message: `Not yet. Current loss ${labState.loss.toFixed(4)} is above the target ${challenge.target} ${datasetLabel}. Keep training.`,
+    message: `Not yet. Current loss ${labState.loss.toFixed(4)} is not below the target ${challenge.target} ${datasetLabel}. Keep training.`,
   };
 }
 
@@ -141,7 +141,7 @@ function checkHiddenLoss(
   }
   return {
     passed: false,
-    message: `Not yet. Current loss ${hiddenLoss.toFixed(4)} is above the target ${challenge.target} on the hidden dataset. Keep fitting the line.`,
+    message: `Not yet. Current loss ${hiddenLoss.toFixed(4)} is not below the target ${challenge.target} on the hidden dataset. Keep fitting the line.`,
   };
 }
 
@@ -353,7 +353,7 @@ export function challengeSolution(challenge: Challenge): string {
         return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
       }
       if (challenge.id === "set-test-share-to-20-percent") {
-        return `To reach ${challenge.targetLabel}, set the Test share slider in the Khelo step to 20. That gives 16 train points and 4 test points out of 20, an 80/20 split, while 25 percent gives 5 test points and does not pass the exact target.`;
+        return `To reach ${challenge.targetLabel}, set the Test share slider in the Khelo step to 20. That gives 16 train points and 4 test points out of 20, an 80/20 split, while 30 percent gives 6 test points and does not pass the exact target.`;
       }
       return `To reach ${challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
     default:

@@ -12,7 +12,7 @@ import {
 import type { ModelModule } from "./types";
 
 // The ten points of the KNN lab: five of class 0 low on the left,
-// five of class 1 high on the right, with one class 1 point at
+// four of class 1 high on the right, and one class 1 point at
 // (3, 3) on its own between the two groups.
 const LAB_POINTS = LAB_DATASET;
 

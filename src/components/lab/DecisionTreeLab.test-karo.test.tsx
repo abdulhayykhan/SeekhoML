@@ -68,7 +68,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
       screen.getByText("Classify the test point at depth 2"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Reach accuracy above 0.90 on the held-out set"),
+      screen.getByText("Reach accuracy of at least 0.90 on the held-out set"),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/No trained tree yet. Train in the Train step/),
@@ -172,7 +172,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
     goToTestFromTrain();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Reach accuracy above 0.90 on the held-out set",
+        name: "Check Reach accuracy of at least 0.90 on the held-out set",
       }),
     );
 
@@ -193,7 +193,7 @@ describe("DecisionTreeLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Reach accuracy above 0.90 on the held-out set",
+        name: "Check Reach accuracy of at least 0.90 on the held-out set",
       }),
     );
 

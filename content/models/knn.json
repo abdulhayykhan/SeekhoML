@@ -18,7 +18,7 @@
             "maxSteps": 10,
             "target": 0.9,
             "targetLabel": "Held-out accuracy at least 0.90",
-            "title": "Reach accuracy above 0.90 on the held-out set"
+            "title": "Reach accuracy of at least 0.90 on the held-out set"
         },
         {
             "check": "checkAccuracyAboveTarget",
@@ -34,7 +34,7 @@
     "dekho": {
         "stages": [
             {
-                "description": "Two groups of points appear, five of class 0 low on the left and five of class 1 high on the right, with one class 1 point at (3, 3) on its own.",
+                "description": "Two groups of points appear, five of class 0 low on the left, four of class 1 high on the right, and one class 1 point at (3, 3) on its own.",
                 "durationSeconds": 8,
                 "id": "points",
                 "title": "The points"

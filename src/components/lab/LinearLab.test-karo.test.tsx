@@ -63,7 +63,7 @@ describe("LinearLab Test Karo, Step 2.6", () => {
     ).toBeInTheDocument();
     checkChallenge("Fit the hidden dataset");
     expect(screen.getByText(/Current loss 3.5000/)).toBeInTheDocument();
-    expect(screen.getByText(/above the target/)).toBeInTheDocument();
+    expect(screen.getByText(/not below the target/)).toBeInTheDocument();
     expect(screen.queryByText("Passed")).not.toBeInTheDocument();
     expect(savedProgress().linear?.challengesPassed ?? []).toEqual([]);
 

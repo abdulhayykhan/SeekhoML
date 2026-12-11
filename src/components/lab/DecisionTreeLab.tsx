@@ -480,8 +480,12 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           ))}
         </div>
         <p className="mt-3 text-base leading-7 text-muted">
-          A stump at depth 1 has error 0.17, and a max depth of 3 adds
-          no split, because the depth 2 tree already has pure leaves.
+          Depth 0 here is one majority leaf, predicting class 1, so its
+          error is 0.33. That is not the untrained starting leaf in Train
+          Karo, which predicts class 0 and starts at error 0.67. A stump
+          is a tree with one split. At depth 1 its error is 0.17, and a
+          max depth of 3 adds no split, because the depth 2 tree already
+          has pure leaves.
         </p>
       </div>
     ),

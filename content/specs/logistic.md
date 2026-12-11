@@ -34,8 +34,8 @@ loss.
 - Formula: `p = 1 / (1 + exp(-(w * x + b)))`
 - Formula (plain): `p = 1 / (1 + exp(-(w * x + b)))`
 - Formula (KaTeX): `p = \frac{1}{1 + e^{-(wx + b)}}`
-- Loss formula: `Log loss = -(1 / n) * sum(y * log(p) + (1 - y) * log(1 - p))`
-- Loss formula (KaTeX): `Log\ loss = -\frac{1}{n} \sum (y \log p + (1 - y) \log (1 - p))`
+- Loss formula: `Log loss = -(1 / n) * sum(y * ln(p) + (1 - y) * ln(1 - p))`
+- Loss formula (KaTeX): `Log\ loss = -\frac{1}{n} \sum (y \ln p + (1 - y) \ln (1 - p))`
 - Live values: w (Weight), b (Bias), logloss (Log loss).
 
 ## Train controls
@@ -74,8 +74,8 @@ because the step overshoots the best boundary.
 Worked checks: the sigmoid of 0 is 1 / (1 + 1) = 0.5. With w = 1
 and b = -3.5, x = 4 gives z = 0.5 and the sigmoid of 0.5 is 0.62,
 which is above the threshold 0.5, so the predicted class is 1. For
-a true class 1 with p = 0.5, the log loss is -log(0.5) = 0.69.
- Phase 5 Step 5.1 adds two questions. With w = 2 and b = -7, the decision boundary is where 2x - 7 = 0, so x = 7 / 2 = 3.5. A true class 1 point with p = 0.1 has log loss -log(0.1) = 2.3026, which rounds to 2.30, so log loss is not capped at 1.
+a true class 1 with p = 0.5, the log loss is -ln(0.5) = 0.69.
+ Phase 5 Step 5.1 adds two questions. With w = 2 and b = -7, the decision boundary is where 2x - 7 = 0, so x = 7 / 2 = 3.5. A true class 1 point with p = 0.1 has log loss -ln(0.1) = 2.3026, which rounds to 2.30, so log loss is not capped at 1.
 
 ## Challenges
 

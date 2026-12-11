@@ -14,7 +14,7 @@
  *   classification error = (1 / n) * sum(prediction != y)
  *
  * The lab dataset is ten points in two features, five of class 0
- * low on the left and five of class 1 high on the right, with one
+ * low on the left and four of class 1 high on the right, and one
  * class 1 point at (3, 3) on its own between the two groups. The
  * test point (3, 2.5) is class 0: its nearest neighbour is (3, 3)
  * at distance 0.50, so K = 1 predicts class 1, but its three

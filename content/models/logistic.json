@@ -158,13 +158,13 @@
         },
         {
             "correctOptionIndex": 0,
-            "explanation": "For a true class 1 with p = 0.5, the log loss is -log(0.5) = 0.69.",
+            "explanation": "For a true class 1 with p = 0.5, the log loss is -ln(0.5) = 0.69.",
             "id": "log-loss-one-point",
             "optionFeedback": [
-                "Right: for true class 1 with p = 0.5, log loss is -log(0.5) = 0.69.",
-                "0 would need a perfect prediction, p = 1. At p = 0.5 the model is only guessing, and -log(0.5) = 0.69.",
-                "1 assumes log loss is capped or scaled to the probability gap. It is a logarithm: -log(0.5) = 0.69.",
-                "0.5 just copies the predicted probability. Log loss takes its negative log: -log(0.5) = 0.69."
+                "Right: for true class 1 with p = 0.5, log loss is -ln(0.5) = 0.69.",
+                "0 would need a perfect prediction, p = 1. At p = 0.5 the model is only guessing, and -ln(0.5) = 0.69.",
+                "1 assumes log loss is capped or scaled to the probability gap. It is a logarithm: -ln(0.5) = 0.69.",
+                "0.5 just copies the predicted probability. Log loss takes its negative log: -ln(0.5) = 0.69."
             ],
             "options": [
                 "0.69",
@@ -234,13 +234,13 @@
         },
         {
             "correctOptionIndex": 2,
-            "explanation": "For a true class 1 with p = 0.1, the log loss is -log(0.1) = 2.30. A confident wrong prediction costs far more than an unsure one, and the loss keeps growing as p moves toward 0.",
+            "explanation": "For a true class 1 with p = 0.1, the log loss is -ln(0.1) = 2.30. A confident wrong prediction costs far more than an unsure one, and the loss keeps growing as p moves toward 0.",
             "id": "common-mistake-confident-wrong",
             "optionFeedback": [
-                "0.90 is the plain probability gap, 1 - 0.1. Log loss is logarithmic, so -log(0.1) = 2.30, far larger than the gap.",
-                "1.00 is the cap the learner imagined, and log loss has no such cap. Here -log(0.1) = 2.30.",
-                "Right: -log(0.1) = 2.30, and the loss keeps growing as p moves toward 0, with no cap at 1.",
-                "0.10 just copies the predicted probability. Log loss punishes confident mistakes hard: -log(0.1) = 2.30."
+                "0.90 is the plain probability gap, 1 - 0.1. Log loss is logarithmic, so -ln(0.1) = 2.30, far larger than the gap.",
+                "1.00 is the cap the learner imagined, and log loss has no such cap. Here -ln(0.1) = 2.30.",
+                "Right: -ln(0.1) = 2.30, and the loss keeps growing as p moves toward 0, with no cap at 1.",
+                "0.10 just copies the predicted probability. Log loss punishes confident mistakes hard: -ln(0.1) = 2.30."
             ],
             "options": [
                 "0.90",
@@ -274,7 +274,7 @@
         },
         "lossFormula": {
             "id": "log-loss",
-            "latex": "Log\\ loss = -\\frac{1}{n} \\sum (y \\log p + (1 - y) \\log (1 - p))",
+            "latex": "Log\\ loss = -\\frac{1}{n} \\sum (y \\log p + (1 - y) \\ln (1 - p))",
             "liveValues": [
                 {
                     "key": "logloss",
@@ -282,12 +282,12 @@
                     "source": "loss"
                 }
             ],
-            "plain": "Log loss = -(1 / n) * sum(y * log(p) + (1 - y) * log(1 - p))"
+            "plain": "Log loss = -(1 / n) * sum(y * ln(p) + (1 - y) * ln(1 - p))"
         },
         "sentences": [
             "Logistic regression draws a boundary that separates two classes.",
             "The sigmoid turns the score w times x plus b into a probability between 0 and 1.",
-            "A probability above the threshold predicts class 1, and below it predicts class 0.",
+            "A probability at or above the threshold predicts class 1, and below it predicts class 0.",
             "Training moves w and b a little at a time to lower the log loss."
         ],
         "title": "The boundary in one formula"

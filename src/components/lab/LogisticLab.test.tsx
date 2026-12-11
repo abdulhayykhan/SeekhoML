@@ -79,7 +79,7 @@ describe("LogisticLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Log loss = -(1 / n) * sum(y * log(p) + (1 - y) * log(1 - p))",
+        "Log loss = -(1 / n) * sum(y * ln(p) + (1 - y) * ln(1 - p))",
       ),
     ).toBeInTheDocument();
   });

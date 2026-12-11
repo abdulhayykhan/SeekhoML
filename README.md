@@ -83,7 +83,7 @@ Live site: https://seekhoml.vercel.app/
   model module with real arithmetic, and the held-out dataset is
   defined (eight points, accuracy 0.875 at K = 1 and 1.0 at K = 3).
   The lab dataset is ten points in two features, five of class 0
-  and five of class 1, with one class 1 point at (3, 3) on its own.
+  and five of class 1, one of them at (3, 3) on its own.
   The test point (3, 2.5) is class 0: it is predicted class 1 at
   K = 1 and class 0 at K = 3, when its three nearest neighbours
   vote 2 to 1 for class 0. KNN has no training phase: trainStep
@@ -448,6 +448,26 @@ Live site: https://seekhoml.vercel.app/
   passed challenges intact, and the home page shows the overall
   progress ring, the challenge total out of 19, and the day streak.
   837 tests in 85 files passing with typecheck, lint, and build.
+- **Phase 6 Step 6.1: done.** Accuracy audit of every formula,
+  worked number, quiz answer, feedback string, challenge boundary,
+  and diagram label in all 9 labs, recomputed from the datasets.
+  No quiz correct answer was wrong. The audit fixed the wording
+  that was: the K-Means point (3.5, 4) is the mean of all twelve
+  points, not the right centroid, and the converged WCSS falls
+  96, then 2.83, then 2.83 again, so it never rises but the gains
+  are not smaller each time. The KNN groups now read five, four,
+  and one, adding up to the ten lab points. Log loss is written
+  with ln, the natural log its values use, and the threshold rule
+  states at or above. Accuracy challenge titles say at least
+  0.90, matching the checker. A loss exactly at its target now
+  reads as not below the target. The max steps label only shows
+  on challenges whose checker enforces it. The Decision Tree
+  Samjho panel explains why its depth 0 majority leaf error,
+  0.33, differs from the untrained starting leaf error, 0.67.
+  Proofs live in `src/lib/content/accuracy-audit.test.ts`.
+  842 tests in 86 files passing with typecheck, lint, and build.
+  The SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
 
 ## The five steps
 
@@ -760,7 +780,8 @@ template with logistic maths:
   appear, a first sigmoid boundary at x = 2 (log loss 0.33) tries to
   separate them, vertical error lines join each point to the curve,
   then the boundary moves in ten small steps to x = 3.5 (log loss
-  0.20) as the error lines get shorter. Controls are Play, Pause,
+  0.20). Class 0 error lines get shorter and class 1 error lines get
+  longer, while the total log loss falls. Controls are Play, Pause,
   Replay, Step forward, Step back, and a stage indicator. With
   reduced motion on, autoplay is off and the learner steps through
   manually. **Khelo:** 4 controls: weight slider, bias slider,

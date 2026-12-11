@@ -483,7 +483,7 @@ Neighbours, Euclidean distance to every stored point and a majority
 vote of the K nearest, with K default 3. There is no training phase:
 `trainStep()` returns the same parameters with the current
 classification error. Its lab dataset is ten points in two features,
-five of class 0 and five of class 1, with one class 1 point at
+five of class 0 and five of class 1, one of them at
 (3, 3) on its own. The parameters hold K and the stored training
 points, because `predict()` needs the stored points to vote with.
 
@@ -682,6 +682,10 @@ tests in 80 files, and set `testTimeout: 20000` in
 `vitest.config.mts`: the heaviest jsdom lab tests click through
 dozens of training steps and take over 4 seconds when workers
 share a small CPU, so the 5 second default flaked under parallel
-load. Run them with `npm test`. Typecheck with
+load. Phase 6 Step 6.1 closed with 842 tests in 86 files: the
+accuracy audit recomputed every formula, worked number, quiz
+answer, and challenge boundary in all 9 labs and fixed the
+wording that disagreed with the arithmetic, with proofs in
+`src/lib/content/accuracy-audit.test.ts`. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

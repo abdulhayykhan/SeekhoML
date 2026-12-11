@@ -12,14 +12,14 @@ After this lab the learner can measure a Euclidean distance, run a
 majority vote at K = 1, K = 3, and K = 5, explain why KNN has no
 training phase, and choose a K that raises held-out accuracy. The
 lab uses ten points in two features, five of class 0 low on the
-left and five of class 1 high on the right, with one class 1 point
+left and four of class 1 high on the right, and one class 1 point
 at (3, 3) on its own between the two groups. The model has one
 parameter, K, plus the stored points, and the loss is the
 classification error, the share of points predicted wrong.
 
 ## Dekho stages
 
-1. **The points** (8s): Two groups of points appear, five of class 0 low on the left and five of class 1 high on the right, with one class 1 point at (3, 3) on its own.
+1. **The points** (8s): Two groups of points appear, five of class 0 low on the left, four of class 1 high on the right, and one class 1 point at (3, 3) on its own.
 2. **A new point with no class yet** (10s): A new point at (3, 2.5) appears with no class yet, between the two groups.
 3. **The nearest neighbour votes** (12s): A line joins the test point to its nearest neighbour, (3, 3) class 1 at distance 0.50, so K = 1 predicts class 1.
 4. **A larger K flips the vote** (10s): Lines join the test point to its three nearest neighbours, the vote is 2 to 1 for class 0, so K = 3 predicts class 0, and the classification error stays 0.00.
@@ -101,7 +101,7 @@ error is 1 / 10 = 0.10. At K = 1 only the held-out point
 ## Challenges
 
 - `classify-test-point-at-k3`: **Classify the test point at K = 3**, target 0, max 5 steps, check checkPredictionCorrect. Set K to 3 with the test point at (3, 2.5) and check the prediction.
-- `reach-accuracy-above-0-90`: **Reach accuracy above 0.90 on the held-out set**, target 0.9, max 10 steps, check checkAccuracyAboveTarget. Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.
+- `reach-accuracy-above-0-90`: **Reach accuracy of at least 0.90 on the held-out set**, target 0.9, max 10 steps, check checkAccuracyAboveTarget. Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.
 - `reach-held-out-accuracy-1-0`: **Reach perfect held-out accuracy**, target 1, max 10 steps, check checkAccuracyAboveTarget. Try K = 3 in the Khelo step. At K = 1 one held-out point is wrong, so the accuracy is only 0.875. Choosing K is not training, so the step count does not gate this challenge.
 
 Held-out dataset: the points (1.5, 1.5, 0), (2.5, 1.5, 0),

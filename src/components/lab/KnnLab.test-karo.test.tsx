@@ -78,7 +78,7 @@ describe("KnnLab Test Karo, Phase 3", () => {
       screen.getByText("Classify the test point at K = 3"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Reach accuracy above 0.90 on the held-out set"),
+      screen.getByText("Reach accuracy of at least 0.90 on the held-out set"),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Classification error on the ten lab points: 0.0000 at K = 3/),
@@ -147,7 +147,7 @@ describe("KnnLab Test Karo, Phase 3", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Reach accuracy above 0.90 on the held-out set",
+        name: "Check Reach accuracy of at least 0.90 on the held-out set",
       }),
     );
 
@@ -170,7 +170,7 @@ describe("KnnLab Test Karo, Phase 3", () => {
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Check Reach accuracy above 0.90 on the held-out set",
+        name: "Check Reach accuracy of at least 0.90 on the held-out set",
       }),
     );
 

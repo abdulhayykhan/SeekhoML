@@ -20,7 +20,7 @@ wrong.
 
 ## Dekho stages
 
-1. **The points** (8s): Twelve points appear, four of class 0 low on the left at low x2 and eight of class 1, two low on the left at high x2 and six high on the right.
+1. **The points** (8s): Twelve points appear, four of class 0 low on the left at low x2 and eight of class 1, two on the left at high x2 and six on the right.
 2. **First split** (10s): A split at x1 <= 3 separates six points on the left, four of class 0 and two of class 1, from six class 1 points on the right, and the classification error falls from 0.67 to 0.17.
 3. **Second split** (12s): A split at x2 <= 3 on the left side separates the four class 0 points from the two class 1 points, both leaves are pure, and the classification error falls to 0.00.
 4. **Depth and pruning** (10s): A stump at depth 1 has error 0.17, the depth 2 tree has error 0.00, and a deeper tree adds no split because every leaf is pure, so pruning the extra depth changes nothing.
@@ -110,7 +110,7 @@ class 1 points at (1, 4) and (2, 5) are wrong, and the error is
 ## Challenges
 
 - `classify-test-point-at-depth-2`: **Classify the test point at depth 2**, target 1, max 5 steps, check checkPredictionCorrect. Train two steps at max depth 2, then check the prediction of the test point (1.5, 4.5).
-- `reach-tree-accuracy-above-0-90`: **Reach accuracy above 0.90 on the held-out set**, target 0.9, max 10 steps, check checkAccuracyAboveTarget. Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.
+- `reach-tree-accuracy-above-0-90`: **Reach accuracy of at least 0.90 on the held-out set**, target 0.9, max 10 steps, check checkAccuracyAboveTarget. Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.
 - `reach-tree-held-out-accuracy-1-0`: **Reach perfect held-out accuracy**, target 1, max 10 steps, check checkAccuracyAboveTarget. Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.
 
 Held-out dataset: the points (1.5, 1.5, 0), (2.5, 1.5, 0),

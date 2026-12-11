@@ -214,7 +214,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
       }),
     );
     expect(
-      screen.getByText(/Current loss 107.0000 is above the target 12/),
+      screen.getByText(/Current loss 107.0000 is not below the target 12/),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {

@@ -8,7 +8,7 @@
  *
  *   p = sigmoid(z) = 1 / (1 + exp(-z))
  *   class = 1 when p >= 0.5, else 0
- *   log loss = -(1 / n) * sum(y * log(p) + (1 - y) * log(1 - p))
+ *   log loss = -(1 / n) * sum(y * ln(p) + (1 - y) * ln(1 - p))
  *   gradientW = (1 / n) * sum((p - y) * x)
  *   gradientB = (1 / n) * sum(p - y)
  *   w = w - learningRate * gradientW

@@ -295,7 +295,7 @@ describe("logistic regression spec", () => {
       3,
     );
     expect(-Math.log(0.5)).toBeCloseTo(0.69, 2);
-    expect(markdown).toContain("log loss is -log(0.5) = 0.69");
+    expect(markdown).toContain("log loss is -ln(0.5) = 0.69");
 
     const start = createLogisticRegressionState({ weight: 0, bias: 0 });
     const result = logisticRegression.trainStep(start, LAB_POINTS_LOGISTIC, {

@@ -217,7 +217,7 @@ const CASES: ChallengeCase[] = [
     challenge: TRAIN_TEST_CHALLENGE,
     passState: { loss: 0, value: 0.2, stepCount: 0 },
     failState: { loss: 0, value: 0.25, stepCount: 0 },
-    solution: /Test share slider.*80\/20 split, while 25 percent/,
+    solution: /Test share slider.*80\/20 split, while 30 percent/,
   },
   {
     lab: "overfitting-underfitting",

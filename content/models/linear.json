@@ -160,7 +160,7 @@
             "optionFeedback": [
                 "Right: every point lies exactly on y = 2x + 1, so each error is 0 and the mean of the squared errors is 0.",
                 "1 would need squared errors averaging to 1, but no point misses the line at all. With every error at 0, the MSE is 0.",
-                "2.5 describes the spread of the y values, not the fit. MSE measures distance from the line, and that distance is 0 for all three points.",
+                "2.5 is not the mean squared error here. MSE measures squared distance from the line, and that distance is 0 for all three points, so MSE is 0.",
                 "5 is the largest y value, not an error. The line passes through (2, 5) exactly, so that point contributes 0, like the others."
             ],
             "options": [

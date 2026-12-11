@@ -144,7 +144,7 @@
             "optionFeedback": [
                 "Right: the left cluster points average to x = 1.5 and y = 2, so the updated centroid is (1.5, 2).",
                 "(1, 1) is a single member point, the corner of the cluster. A centroid is the mean of all six points, (1.5, 2).",
-                "(3.5, 4) is the right cluster centroid, the other cluster entirely. The left cluster mean is (1.5, 2).",
+                "(3.5, 4) is the mean of all twelve points, the single centroid at K = 1. The left cluster mean is (1.5, 2), and the right cluster mean is (5.5, 6).",
                 "(2, 3) is the top corner member point, not an average. Averaging all six left points gives (1.5, 2)."
             ],
             "options": [
@@ -163,8 +163,8 @@
             "optionFeedback": [
                 "Right: after one update each cluster contributes 5.5, so the WCSS is 5.5 + 5.5 = 11.",
                 "26 is the WCSS before the first training step. The update moves the centroids to the cluster means and cuts it to 11.",
-                "107 is the WCSS at K = 1, with one centroid for all twelve points. At K = 2 after one step it is 11.",
-                "8.17 is the WCSS at K = 3. This question fixes K = 2, where one step lands at 11."
+                "107 is the converged WCSS at K = 1, after its one centroid moves to the mean of all twelve points. At K = 2 after one step it is 11.",
+                "8.17 is the converged WCSS at K = 3. This question fixes K = 2, where one step lands at 11."
             ],
             "options": [
                 "11",
@@ -177,16 +177,16 @@
         },
         {
             "correctOptionIndex": 0,
-            "explanation": "More centroids can only move closer to the points, so the WCSS falls, but the fall from K = 2 to K = 3 is only 2.83, after a fall of 96 from K = 1 to K = 2.",
+            "explanation": "More centroids can only move closer to the points, so the converged WCSS never rises. Here it falls 96 from K = 1 to K = 2, then 2.83 from K = 2 to K = 3 and another 2.83 from K = 3 to K = 4.",
             "id": "larger-k",
             "optionFeedback": [
-                "Right: more centroids sit closer to the points, so WCSS falls, but each extra centroid buys a smaller drop than the last.",
+                "Right: more centroids sit closer to the points, so converged WCSS never rises. Here the big fall is 96 to K = 2, then two equal falls of 2.83.",
                 "WCSS cannot rise when K grows, because the old centroids remain available and new ones only add closer options. It falls.",
-                "It does change: going from K = 1 to K = 2 drops WCSS from 107 to 11 in this lab. Extra centroids keep lowering it, by less each time.",
+                "It does change: going from K = 1 to K = 2 drops WCSS from 107 to 11 in this lab. Extra centroids can keep lowering it, here by 2.83 from K = 2 to K = 3 and again from K = 3 to K = 4.",
                 "WCSS reaches 0 only when every point has its own centroid. At K = 2 it is still 11, with room to fall further."
             ],
             "options": [
-                "It falls, with smaller gains each time",
+                "It never rises, and the big fall ends early",
                 "It rises",
                 "It stays the same",
                 "It falls to 0 at K = 2"
@@ -282,7 +282,7 @@
             "K-Means groups points around K centres called centroids.",
             "Every point joins its nearest centroid, and each centroid moves to the mean of its points.",
             "The WCSS adds up the squared distance from every point to its centroid, so a smaller WCSS means tighter clusters.",
-            "More clusters always lower the WCSS, so pick K at the elbow, where the fall slows down."
+            "More clusters never raise the converged WCSS. Pick K at the elbow, where the big fall slows down."
         ],
         "title": "Assignment and WCSS in one formula"
     },

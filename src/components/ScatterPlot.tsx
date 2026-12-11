@@ -60,11 +60,19 @@ export interface ScatterPlotProps {
   onTestPointMove?: (point: ScatterPoint) => void;
   /** Indices of the points to ring, the nearest neighbours in KNN. */
   highlightIndices?: readonly number[];
+  /**
+   * Centroids to draw, as amber squares, for K-Means. Absent for
+   * other models.
+   */
+  centroids?: readonly ScatterPoint[];
 }
 
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
 const HIT_RADIUS_PX = 16;
 const POINT_RADIUS_PX = 7;
+
+/** Colours for point classes and clusters, class 0 sky, 1 rose, 2 violet, 3 green. */
+export const CLUSTER_COLORS = ["#38bdf8", "#fb7185", "#a78bfa", "#4ade80"] as const;
 
 /** Colours for the two classes, class 0 sky and class 1 rose. */
 export const CLASS_COLORS = ["#38bdf8", "#fb7185"] as const;
@@ -89,6 +97,7 @@ export function ScatterPlot({
   testPoint = null,
   onTestPointMove,
   highlightIndices,
+  centroids,
 }: ScatterPlotProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -181,7 +190,7 @@ export function ScatterPlot({
       context.fillStyle =
         pointClasses === undefined
           ? STEP_ACCENTS.khelo.color
-          : CLASS_COLORS[pointClasses[index] === 1 ? 1 : 0];
+          : (CLUSTER_COLORS[pointClasses[index]] ?? STEP_ACCENTS.khelo.color);
       context.fill();
       context.lineWidth = 2;
       context.strokeStyle = "#ffffff";
@@ -191,6 +200,20 @@ export function ScatterPlot({
         context.arc(px, py, POINT_RADIUS_PX + 4, 0, Math.PI * 2);
         context.lineWidth = 3;
         context.strokeStyle = "#fbbf24";
+        context.stroke();
+      }
+    }
+    if (centroids) {
+      for (const centroid of centroids) {
+        const px = xScale(centroid.x);
+        const py = yScale(centroid.y);
+        const half = 9;
+        context.beginPath();
+        context.rect(px - half, py - half, half * 2, half * 2);
+        context.fillStyle = "#fbbf24";
+        context.fill();
+        context.lineWidth = 2;
+        context.strokeStyle = "#ffffff";
         context.stroke();
       }
     }
@@ -210,7 +233,7 @@ export function ScatterPlot({
       context.strokeStyle = "#ffffff";
       context.stroke();
     }
-  }, [points, xScale, yScale, effectiveWidth, effectiveHeight, pointClasses, testPoint, highlightIndices]);
+  }, [points, xScale, yScale, effectiveWidth, effectiveHeight, pointClasses, testPoint, highlightIndices, centroids]);
 
   const linePath = useMemo(() => {
     if (!line) {
@@ -398,7 +421,7 @@ export function ScatterPlot({
       <div
         ref={containerRef}
         role="img"
-        aria-label={`${ariaLabel}, ${points.length} points${testPoint ? ", plus a test point" : ""}`}
+        aria-label={`${ariaLabel}, ${points.length} points${centroids ? `, ${centroids.length} centroids` : ""}${testPoint ? ", plus a test point" : ""}`}
         data-testid="scatter-plot"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -478,6 +501,9 @@ export function ScatterPlot({
       </div>
       <p className="mt-2 text-sm text-muted">
         <span className="font-medium text-foreground">{`${points.length} points`}</span>
+        {centroids
+          ? ` ${centroids.length} centroids, drawn as amber squares.`
+          : ""}
         {testPoint
           ? ` Test point at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}). Drag the amber diamond to move it.`
           : ""}

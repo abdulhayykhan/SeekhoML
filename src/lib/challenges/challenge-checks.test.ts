@@ -253,6 +253,78 @@ describe("decision tree challenges", () => {
   });
 });
 
+describe("k-means challenges", () => {
+  const wcssChallenge: Challenge = {
+    ...LOSS_CHALLENGE,
+    id: "reach-wcss-below-12",
+    target: 12,
+    targetLabel: "WCSS below 12",
+    maxSteps: 10,
+  };
+  const clusterChallenge: Challenge = {
+    ...PREDICTION_CHALLENGE,
+    id: "assign-test-point-to-cluster-1",
+    target: 1,
+    targetLabel: "Test point assigned to cluster 1",
+    maxSteps: 5,
+  };
+
+  it("passes the WCSS challenge after one training step at K = 2", () => {
+    const passed = runChallengeCheck(wcssChallenge, {
+      loss: 11,
+      stepCount: 1,
+    });
+    expect(passed.passed).toBe(true);
+    expect(passed.message).toMatch(/11.0000 is below the target 12/);
+    const failed = runChallengeCheck(wcssChallenge, {
+      loss: 26,
+      stepCount: 0,
+    });
+    expect(failed.passed).toBe(false);
+  });
+
+  it("fails the WCSS challenge over the step limit", () => {
+    const failed = runChallengeCheck(wcssChallenge, {
+      loss: 11,
+      stepCount: 11,
+    });
+    expect(failed.passed).toBe(false);
+    expect(failed.message).toMatch(/Over the step limit/);
+  });
+
+  it("fails the cluster challenge at K = 1 and passes at K = 2", () => {
+    const failed = runChallengeCheck(clusterChallenge, {
+      loss: 107,
+      prediction: 0,
+      stepCount: 1,
+    });
+    expect(failed.passed).toBe(false);
+    expect(failed.message).toMatch(/assigned to cluster 0/);
+    expect(failed.message).toMatch(/Train one step at K = 2/);
+    const passed = runChallengeCheck(clusterChallenge, {
+      loss: 11,
+      prediction: 1,
+      stepCount: 1,
+    });
+    expect(passed.passed).toBe(true);
+    expect(passed.message).toMatch(/assigned to cluster 1/);
+  });
+
+  it("says no prediction yet for the cluster challenge before training", () => {
+    expect(
+      runChallengeCheck(clusterChallenge, { loss: null, stepCount: 0 })
+        .message,
+    ).toMatch(/Train one step at K = 2/);
+  });
+
+  it("explains the k-means challenges in their solutions", () => {
+    expect(challengeSolution(wcssChallenge)).toMatch(/\(1.5, 2\) and \(5.5, 6\)/);
+    expect(challengeSolution(wcssChallenge)).toMatch(/26 to 11/);
+    expect(challengeSolution(clusterChallenge)).toMatch(/\(5.5, 6.5\)/);
+    expect(challengeSolution(clusterChallenge)).toMatch(/cluster 0/);
+  });
+});
+
 describe("challengeSolution", () => {
   it("explains how to reach a loss target", () => {
     expect(challengeSolution(LOSS_CHALLENGE)).toMatch(

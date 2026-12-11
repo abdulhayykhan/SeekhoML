@@ -50,6 +50,17 @@ export interface DekhoVisualState {
   testPoint?: DekhoPoint | null;
   /** Indices of the training points linked to the test point. */
   linkIndices?: number[];
+  /**
+   * Centroids to draw, as amber crosses, for K-Means. Absent for
+   * other models.
+   */
+  centroids?: DekhoPoint[];
+  /**
+   * Class of each point for this stage, when it differs from the
+   * player prop, so K-Means can colour points by cluster only
+   * once the centroids appear.
+   */
+  pointClasses?: readonly number[];
 }
 
 function toDataset(points: DekhoPoint[]): Dataset {

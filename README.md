@@ -123,6 +123,28 @@ Live site: https://seekhoml.vercel.app/
   questions and 2 challenges, with both challenges checked
   against the trained tree.
 
+  K-Means spec and model module done: the spec is checked against
+  the model module with real arithmetic, and the WCSS by K is
+  defined (107 at K = 1, 11 at K = 2, 8.17 at K = 3, 5.33 at
+  K = 4, so the elbow is K = 2). The lab dataset is twelve points
+  in two features, six low on the left and six high on the right.
+  The starting centroids come from farthest point init, (1, 1)
+  and (6, 7), and the first Lloyd iteration moves them to (1.5, 2)
+  and (5.5, 6), so the WCSS falls from 26 to 11, and a second
+  step changes nothing. The test point (5.5, 6.5) belongs to
+  cluster 1: it is 0.5 from the right centroid after training,
+  and assigned to cluster 0 at K = 1. The lab is built from that
+  spec: the Dekho player shows the starting centroids, the move
+  to the cluster means, and the converged stage with the test
+  point, Khelo has a K slider, test point sliders, and a
+  draggable test point with the centroids drawn as amber squares
+  and the points coloured by cluster, Samjho shows an assignment
+  table with the distance to each centroid and the WCSS by K,
+  Train Karo runs one Lloyd iteration at a time with the
+  centroids before and after each step and a live WCSS chart,
+  and Test Karo has the 6 quiz questions and 2 challenges, with
+  both challenges checked against the trained centroids.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -143,10 +165,7 @@ visited steps and a lab link can open directly on a later step.
 
 ## Models
 
-The MVP set is five models. Linear Regression, Logistic Regression,
-Decision Tree, and K-Nearest Neighbours have labs so far. The
-other one shows a Coming soon page at its lab URL until its lab
-is built.
+The MVP set is five models. All five models have labs.
 
 | Model | Lab |
 | ----- | --- |
@@ -154,7 +173,7 @@ is built.
 | Logistic Regression | Live at `/models/logistic` |
 | Decision Tree | Live at `/models/decision-tree` |
 | K-Nearest Neighbours | Live at `/models/knn` |
-| K-Means | Coming soon |
+| K-Means | Live at `/models/kmeans` |
 
 The home page also lists four foundations mini-labs: Train / Test Split,
 Overfitting vs Underfitting, Bias and Variance, and How to Read a Loss Curve.
@@ -211,13 +230,15 @@ SeekhoML
 │   ├── models/logistic.json    # Logistic Regression content file
 │   ├── models/decision-tree.json # Decision Tree content file
 │   ├── models/knn.json         # K-Nearest Neighbours content file
+│   ├── models/kmeans.json      # K-Means content file
 │   └── specs/
 │       ├── TEMPLATE.md         # Blank spec sheet form
 │       ├── README.md           # Spec sheet rules
 │       ├── linear.md           # Completed Linear Regression spec
 │       ├── logistic.md         # Completed Logistic Regression spec
 │       ├── decision-tree.md    # Completed Decision Tree spec
-│       └── knn.md              # Completed K-Nearest Neighbours spec
+│       ├── knn.md              # Completed K-Nearest Neighbours spec
+│       └── kmeans.md           # Completed K-Means spec
 ├── public/
 │   ├── apple-icon.svg
 │   └── seekhoml-logo.svg
@@ -227,7 +248,7 @@ SeekhoML
     │   ├── layout.tsx           # Root layout, metadata, viewport
     │   ├── icon.svg             # Site icon
     │   ├── design-system/page.tsx
-    │   └── models/[slug]/page.tsx   # Lab route, Coming soon for other slugs
+    │   └── models/[slug]/page.tsx   # Lab route, Coming soon for unknown slugs
     ├── components/
     │   ├── Logo.tsx
     │   ├── ScatterPlot.tsx      # Draggable points, touch aware
@@ -244,7 +265,8 @@ SeekhoML
     │   │   ├── LogisticLab.tsx  # Logistic Regression lab panels
     │   │   ├── DecisionTreeLab.tsx # Decision Tree lab panels
     │   │   ├── TreeView.tsx     # Decision Tree view
-    │   │   └── KnnLab.tsx       # K-Nearest Neighbours lab panels
+    │   │   ├── KnnLab.tsx       # K-Nearest Neighbours lab panels
+    │   │   └── KMeansLab.tsx    # K-Means lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
         ├── design-tokens.ts     # Step accents, colours, glass, motion
@@ -253,7 +275,8 @@ SeekhoML
         │   ├── linear.ts        # Linear Regression reference module
         │   ├── logistic.ts      # Logistic Regression module
         │   ├── decision-tree.ts # Decision Tree module
-        │   └── knn.ts           # K-Nearest Neighbours module
+        │   ├── knn.ts           # K-Nearest Neighbours module
+        │   └── kmeans.ts        # K-Means module
         ├── content/model-content.ts   # Content format parser
         ├── specs/model-spec.ts        # Spec parser and cross-check
         ├── home/
@@ -264,12 +287,15 @@ SeekhoML
         ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
         ├── lab/dekho-knn.ts       # Dekho stage maths and neighbour links
         ├── lab/dekho-decision-tree.ts # Dekho stage maths and tree splits
+        ├── lab/dekho-kmeans.ts      # Dekho stage maths and centroid moves
         ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
         ├── lab/samjho-knn.ts      # KNN Samjho live numbers
         ├── lab/samjho-decision-tree.ts # Decision Tree Samjho live numbers
+        ├── lab/samjho-kmeans.ts     # K-Means Samjho live numbers
         ├── lab/train-logistic.ts  # Logistic Train mechanics
         ├── lab/train-knn.ts       # KNN voting steps
         ├── lab/train-decision-tree.ts # Decision Tree training steps
+        ├── lab/train-kmeans.ts      # K-Means Lloyd iterations
         ├── progress/progress.ts # localStorage progress
         └── challenges/challenge-checks.ts
 ```
@@ -528,6 +554,69 @@ Regression template with Decision Tree maths:
   and provably fail after one step. A deeper tree is not always
   better: at max depth 3 no new split is added, because every leaf
   is already pure.
+
+## K-Means lab
+
+The fifth lab, at `/models/kmeans`, built from the Linear
+Regression template with K-Means maths:
+
+- **Data:** twelve points in two features: (1, 1), (1, 2), (1, 3),
+  (2, 1), (2, 2), (2, 3) low on the left, and (5, 5), (5, 6),
+  (5, 7), (6, 5), (6, 6), (6, 7) high on the right. The model is
+  K centroids, with K default 2, range 1 to 4. There is no
+  learning rate: trainStep runs one Lloyd iteration, every point
+  joins its nearest centroid, then each centroid moves to the mean
+  of its points. The starting centroids come from farthest point
+  init, (1, 1) and (6, 7) at K = 2.
+- **Dekho:** 4 stages in the shared animated player (`DekhoPlayer`,
+  with the stage maths in `src/lib/lab/dekho-kmeans.ts`):
+  the twelve points appear, two starting centroids appear at
+  (1, 1) and (6, 7) and every point joins its nearest centroid,
+  the centroids move to the cluster means (1.5, 2) and (5.5, 6)
+  and the WCSS falls from 26 to 11, then a second step changes
+  nothing and the WCSS stays 11. The player draws the centroids
+  as amber crosses, the points coloured by cluster, and the test
+  point (5.5, 6.5) as an amber diamond once the model has
+  converged.
+- **Khelo:** 4 controls: K slider, test point x and y sliders,
+  drag to add a point. The shared ScatterPlot draws the points
+  in cluster colours, the centroids as amber squares, and the
+  test point as a draggable amber diamond. The panel shows the
+  test point assignment at the current K, the WCSS, and the
+  number of points in each cluster.
+- **Samjho:** the two live formulas (assignment and WCSS) plus an
+  assignment table (x, y, cluster, distance to centroid), the
+  starting and trained centroids with the WCSS before and after
+  training, and the WCSS at K = 1, 2, 3, and 4. All numbers come
+  from the same shared state and the same model module as Khelo
+  and Train, so the panels can never disagree.
+- **Train Karo:** Step, Play, Pause, Reset, and a speed control,
+  with no learning rate slider, because there is no learning rate
+  in K-Means. Step runs one Lloyd iteration, showing the
+  centroids before and after the step, the cluster sizes, and
+  the WCSS before and after, with a live WCSS chart. At K = 2
+  the first step moves the centroids from (1, 1) and (6, 7) to
+  (1.5, 2) and (5.5, 6), the WCSS falls from 26 to 11, and the
+  second step changes nothing, so the model has converged.
+- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Challenges:** `reach-wcss-below-12` (reach WCSS below 12,
+  target 12, max 10 steps) and `assign-test-point-to-cluster-1`
+  (assign the test point (5.5, 6.5) to cluster 1, target 1, max
+  5 steps). Both are checked against the trained centroids,
+  computed through the K-Means model module in
+  `src/lib/lab/train-kmeans.ts`, and fail with no trained model
+  at all. The WCSS challenge passes after one training step at
+  K = 2, and the test point challenge passes after one training
+  step at K = 2 and fails at K = 1, where the single centroid
+  takes every point.
+- **Challenge target note:** the WCSS challenge target 12 sits
+  between the starting WCSS 26 and the trained WCSS 11, so one
+  training step at K = 2 passes it and no training fails it. A
+  larger K is not always better: at K = 4 the WCSS falls to
+  5.33, but each cluster is only half a real group, so the WCSS
+  alone cannot pick K. The elbow is K = 2, where the WCSS is 11,
+  after a fall of 96 from K = 1 and before a fall of only 2.83
+  to K = 3.
 
 ## Progress
 

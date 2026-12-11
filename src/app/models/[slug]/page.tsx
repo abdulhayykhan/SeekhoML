@@ -2,12 +2,13 @@
  * Model lab route, Phase 1 Step 1.3.
  *
  * /models/[slug] loads the LabShell through the LinearLab,
- * LogisticLab, DecisionTreeLab, or KnnLab client component. Only
- * Linear Regression, Logistic Regression, Decision Tree, and
- * K-Nearest Neighbours have labs in this step, using their real
- * titles, taglines, and content from content/models/linear.json,
- * content/models/logistic.json, content/models/decision-tree.json,
- * and content/models/knn.json, with the shared lab components wired
+ * LogisticLab, DecisionTreeLab, KnnLab, or KMeansLab client
+ * component. Only Linear Regression, Logistic Regression, Decision
+ * Tree, K-Nearest Neighbours, and K-Means have labs in this step,
+ * using their real titles, taglines, and content from
+ * content/models/linear.json, content/models/logistic.json,
+ * content/models/decision-tree.json, content/models/knn.json, and
+ * content/models/kmeans.json, with the shared lab components wired
  * into the Khelo, Samjho, and Train panels. Any other slug shows a
  * Coming soon page instead of a crash or a broken lab. The current
  * step comes from the ?step= search param and defaults to Dekho when
@@ -21,6 +22,7 @@ import { LinearLab } from "@/components/lab/LinearLab";
 import { LogisticLab } from "@/components/lab/LogisticLab";
 import { DecisionTreeLab } from "@/components/lab/DecisionTreeLab";
 import { KnnLab } from "@/components/lab/KnnLab";
+import { KMeansLab } from "@/components/lab/KMeansLab";
 import { MODEL_MAP } from "@/lib/home/model-map";
 import { parseStepParam } from "@/lib/lab/navigation";
 import { MODEL_IDS } from "@/lib/models/types";
@@ -91,6 +93,9 @@ export default async function LabPage({ params, searchParams }: LabPageProps) {
   }
   if (slug === "knn") {
     return <KnnLab initialStep={initialStep as StepId} />;
+  }
+  if (slug === "kmeans") {
+    return <KMeansLab initialStep={initialStep as StepId} />;
   }
   return <ComingSoon slug={slug} />;
 }

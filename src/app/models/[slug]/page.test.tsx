@@ -106,19 +106,18 @@ describe("lab route", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a Coming soon page for another model slug, not a crash", async () => {
+  it("renders the K-Means lab with its real title and tagline", async () => {
     await renderLab("kmeans");
 
     expect(
-      screen.getByRole("heading", { name: /Coming soon/i }),
+      screen.getByRole("heading", { name: "K-Means" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/K-Means/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("navigation", { name: "Lab steps" }),
-    ).not.toBeInTheDocument();
+      screen.getByText("Group points around shared centres."),
+    ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Back to model map/i }),
-    ).toHaveAttribute("href", "/");
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
   });
 
   it("shows a Coming soon page for an unknown slug", async () => {

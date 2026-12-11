@@ -19,7 +19,7 @@ Progress is stored in the browser localStorage.
 | ----- | ---------- |
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
-| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, and `knn` have labs; other slugs show a Coming soon page |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -139,6 +139,23 @@ entropy and information gain of each split, with the steps from
 TreeView of the trained tree, and a pruning note. There is no
 `TrainMechanics` view, because there is no gradient step to show.
 
+`src/components/lab/KMeansLab.tsx` is the K-Means lab, built from
+the same template in Phase 3. It owns the training points, K, the
+draggable test point, and the training state, and passes one panel
+per step to `LabShell`. Its Dekho panel reuses `DekhoPlayer` with
+the K-Means visual state from `src/lib/lab/dekho-kmeans.ts`: the
+starting centroids at (1, 1) and (6, 7) appear as amber crosses,
+the points are coloured by cluster, and the WCSS falls from 26
+to 11 when the centroids move to (1.5, 2) and (5.5, 6). Its Khelo
+panel uses the shared ScatterPlot with cluster colours, amber
+square centroids, and a draggable test point, and its Samjho
+numbers come from `src/lib/lab/samjho-kmeans.ts`. Its Train panel
+reuses `TrainControls` without a learning rate, because K-Means
+has no learning rate, and runs one Lloyd iteration at a time with
+the centroids before and after each step, with the steps from
+`src/lib/lab/train-kmeans.ts` and a live WCSS chart. There is no
+`TrainMechanics` view, because there is no gradient step to show.
+
 ## Shared lab components
 
 In `src/components/`, each component covers one lab concern and is used
@@ -149,16 +166,19 @@ by the lab panels:
   resets the drag), sized by `ResizeObserver`. With `showErrors` it
   draws one vertical dashed line per point from the point to the
   fitted line, so the learner sees each point error. With
-  `pointClasses` it draws the two classes in different colours, with
-  `testPoint` it draws a draggable amber diamond, and with
-  `highlightIndices` it rings the nearest neighbours in amber.
+  `pointClasses` it draws the points in cluster colours (up to four
+  clusters), with `centroids` it draws amber squares for the K-Means
+  centroids, with `testPoint` it draws a draggable amber diamond, and
+  with `highlightIndices` it rings the nearest neighbours in amber.
 - `src/components/lab/DekhoPlayer.tsx`: the Dekho animated walkthrough.
   Play, Pause, Replay, Step forward, Step back, and a stage indicator.
   The chart is a plain SVG with points, the line, and vertical error
   lines; reduced motion disables autoplay and steps manually. With
   `pointClasses` it colours the points by class, and a visual state
   with a test point draws the amber diamond and links to its
-  nearest neighbours.
+  nearest neighbours. A visual state with `centroids` draws amber
+  crosses for the K-Means centroids, and a visual state with its own
+  `pointClasses` colours the points by cluster for that stage only.
 - `LossChart.tsx`: the live loss curve from the training loss history.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
@@ -224,6 +244,20 @@ x1 <= 3 with information gain 0.4591, and the left child split is
 x2 <= 3, which makes both leaves pure. The parameters hold the
 max depth and the learned tree, because `predict()` walks the
 tree from the root to a leaf.
+
+`src/lib/models/kmeans.ts` is the fifth module, Phase 3: K-Means,
+the first unsupervised model, Lloyd iterations on the within
+cluster sum of squares (WCSS), with K default 2. `trainStep()`
+runs one Lloyd iteration: every point joins its nearest centroid,
+then each centroid moves to the mean of its points. The starting
+centroids come from farthest point init, (1, 1) and (6, 7) at
+K = 2. Its lab dataset is twelve points in two features, six low
+on the left and six high on the right. The first step moves the
+centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to
+11, and a second step changes nothing. The WCSS by K is 107 at
+K = 1, 11 at K = 2, 8.17 at K = 3, and 5.33 at K = 4, so the
+elbow is K = 2. The parameters hold K and the centroids, because
+`predict()` assigns a point to its nearest centroid.
 
 ## Content format
 
@@ -317,6 +351,20 @@ The accuracy is 0.75 after one step and 1.0 after two steps, so
 both challenges fail after one step and pass after two. The
 check messages for the tree challenge ids talk about training
 the tree to depth 2 instead of choosing K.
+
+The K-Means challenges follow a different pattern, Phase 3,
+because both read the trained centroids, not a slider. The WCSS
+challenge `reach-wcss-below-12` targets WCSS below 12, checked
+by `checkLossBelowTarget` against the trained WCSS: it is null
+before any training step, 26 before the first step, and 11 after
+one step at K = 2, inside the 10 step limit. The prediction
+challenge `assign-test-point-to-cluster-1` targets cluster 1 for
+the test point (5.5, 6.5), checked by `checkPredictionCorrect`
+against the assignment of the trained centroids: it is null
+before any training step, cluster 0 at K = 1, and cluster 1
+after one step at K = 2. The check messages for the K-Means
+challenge ids talk about training one step at K = 2, and about
+clusters instead of classes.
 
 ## Testing
 

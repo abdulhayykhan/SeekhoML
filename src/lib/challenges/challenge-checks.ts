@@ -28,6 +28,12 @@
  * `reach-tree-accuracy-above-0-90`: the messages for those ids talk
  * about training the tree to depth 2 instead of choosing K, because
  * the tree prediction and accuracy only exist after training.
+ * K-Means, Phase 3, reuses checkLossBelowTarget with
+ * `reach-wcss-below-12` and checkPredictionCorrect with
+ * `assign-test-point-to-cluster-1`: the messages for those ids talk
+ * about training one step at K = 2, because the WCSS and the test
+ * point assignment only exist after training, and the assignment
+ * is a cluster, not a class.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -177,13 +183,18 @@ function checkPrediction(
       message:
         challenge.id === "classify-test-point-at-depth-2"
           ? "No prediction yet. Train two steps at max depth 2 in the Train step, then try again."
-          : "No prediction yet. Move the test point and choose K in the Khelo step, then try again.",
+          : challenge.id === "assign-test-point-to-cluster-1"
+            ? "No prediction yet. Train one step at K = 2 in the Train step, then try again."
+            : "No prediction yet. Move the test point and choose K in the Khelo step, then try again.",
     };
   }
   if (prediction === challenge.target) {
     return {
       passed: true,
-      message: `Passed. The test point is predicted class ${prediction}, which is its true class.`,
+      message:
+        challenge.id === "assign-test-point-to-cluster-1"
+          ? `Passed. The test point is assigned to cluster ${prediction}, which is its true cluster.`
+          : `Passed. The test point is predicted class ${prediction}, which is its true class.`,
     };
   }
   return {
@@ -191,7 +202,9 @@ function checkPrediction(
     message:
       challenge.id === "classify-test-point-at-depth-2"
         ? `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Train another step at max depth 2.`
-        : `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
+        : challenge.id === "assign-test-point-to-cluster-1"
+          ? `Not yet. The test point is assigned to cluster ${prediction}, but its true cluster is ${challenge.target}. Train one step at K = 2.`
+          : `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
   };
 }
 
@@ -224,6 +237,9 @@ export function runChallengeCheck(
 export function challengeSolution(challenge: Challenge): string {
   switch (challenge.check) {
     case "checkLossBelowTarget":
+      if (challenge.id === "reach-wcss-below-12") {
+        return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step until the WCSS in the Test step falls below ${challenge.target}. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11.`;
+      }
       return `To reach ${challenge.targetLabel}, train in small steps with a learning rate near 0.01 and watch the loss fall below ${challenge.target}. A smaller learning rate falls more slowly but is less likely to overshoot.`;
     case "checkFitHiddenDataset":
       return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
@@ -235,6 +251,9 @@ export function challengeSolution(challenge: Challenge): string {
     case "checkPredictionCorrect":
       if (challenge.id === "classify-test-point-at-depth-2") {
         return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step with the test point at (1.5, 4.5). At depth 1 the stump predicts class 0, and at depth 2 the tree predicts class 1.`;
+      }
+      if (challenge.id === "assign-test-point-to-cluster-1") {
+        return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step with the test point at (5.5, 6.5). At K = 1 the single centroid takes every point, so the test point is assigned to cluster 0.`;
       }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     default:

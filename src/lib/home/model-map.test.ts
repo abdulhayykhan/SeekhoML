@@ -31,19 +31,21 @@ describe("home model map", () => {
     ]);
   });
 
-  it("marks Linear Regression, Logistic Regression, Decision Tree, and K-Nearest Neighbours as available", () => {
+  it("marks all five MVP models as available", () => {
     expect(MODEL_MAP.filter((model) => model.available)).toEqual([
       expect.objectContaining({ id: "linear" }),
       expect.objectContaining({ id: "logistic" }),
       expect.objectContaining({ id: "decision-tree" }),
       expect.objectContaining({ id: "knn" }),
+      expect.objectContaining({ id: "kmeans" }),
     ]);
     for (const model of MODEL_MAP.filter(
       (item) =>
         item.id !== "linear" &&
         item.id !== "logistic" &&
         item.id !== "decision-tree" &&
-        item.id !== "knn",
+        item.id !== "knn" &&
+        item.id !== "kmeans",
     )) {
       expect(model.available).toBe(false);
     }

@@ -2,11 +2,9 @@
  * Home page model map data, Phase 1 Step 1.1.
  *
  * The five MVP models in map order, plus the four foundations mini-labs.
- * Linear Regression, Logistic Regression, Decision Tree, and
- * K-Nearest Neighbours are marked available, and only they link to
- * a lab page, at /models/linear, /models/logistic,
- * /models/decision-tree, and /models/knn. The other model stays
- * Coming soon until its lab is built.
+ * All five models are marked available, and they link to a lab page,
+ * at /models/linear, /models/logistic, /models/decision-tree,
+ * /models/knn, and /models/kmeans.
  */
 
 import type { ModelId } from "../models/types";
@@ -55,7 +53,7 @@ export const MODEL_MAP: readonly ModelMapEntry[] = [
     title: "K-Means",
     tagline: "Group points around shared centres.",
     type: "Clustering",
-    available: false,
+    available: true,
   },
 ];
 

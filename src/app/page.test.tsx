@@ -265,11 +265,11 @@ describe("SeekhoML home page", () => {
     ).toHaveLength(3);
   });
 
-  it("links the Linear and Logistic Regression cards to their labs, and the rest stay Coming soon", () => {
+  it("links all five model cards to their labs", () => {
     render(<Home />);
 
-    expect(screen.getAllByText("Available")).toHaveLength(4);
-    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
+    expect(screen.getAllByText("Available")).toHaveLength(5);
+    expect(screen.queryAllByText("Coming soon")).toHaveLength(0);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })
       .closest("article");
@@ -313,12 +313,20 @@ describe("SeekhoML home page", () => {
       name: "Open lab",
     });
     expect(openTreeLab).toHaveAttribute("href", "/models/decision-tree");
-    for (const title of ["K-Means"]) {
-      const card = screen
-        .getByRole("heading", { name: title })
-        .closest("article");
-      expect(within(card as HTMLElement).queryByRole("link")).toBeNull();
-    }
+    const kmeansCard = screen
+      .getByRole("heading", { name: "K-Means" })
+      .closest("article");
+    expect(kmeansCard).not.toBeNull();
+    expect(
+      within(kmeansCard as HTMLElement).queryByText("Coming soon"),
+    ).toBeNull();
+    const openKmeansLab = within(kmeansCard as HTMLElement).getByRole(
+      "link",
+      {
+        name: "Open lab",
+      },
+    );
+    expect(openKmeansLab).toHaveAttribute("href", "/models/kmeans");
     const labLinks = screen
       .getAllByRole("link")
       .filter((link) =>
@@ -329,12 +337,14 @@ describe("SeekhoML home page", () => {
     expect(labHrefs).toContain("/models/logistic");
     expect(labHrefs).toContain("/models/knn");
     expect(labHrefs).toContain("/models/decision-tree");
+    expect(labHrefs).toContain("/models/kmeans");
     for (const href of labHrefs) {
       expect([
         "/models/linear",
         "/models/logistic",
         "/models/decision-tree",
         "/models/knn",
+        "/models/kmeans",
       ]).toContain(href);
     }
   });

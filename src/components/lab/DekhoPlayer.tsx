@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { Button } from "@/components/ui/Button";
+import { CLUSTER_COLORS } from "@/components/ScatterPlot";
 import type { DekhoStage } from "@/lib/content/model-content";
 import { STEP_ACCENTS } from "@/lib/design-tokens";
 import {
@@ -361,11 +362,11 @@ export function DekhoPlayer({
                   cy={yToPx(point.y)}
                   r={7}
                   fill={
-                    pointClasses === undefined
+                    (visual.pointClasses ?? pointClasses) === undefined
                       ? STEP_ACCENTS.dekho.color
-                      : pointClasses[index] === 1
-                        ? "#fb7185"
-                        : "#38bdf8"
+                      : (CLUSTER_COLORS[
+                          (visual.pointClasses ?? pointClasses)?.[index] ?? 0
+                        ] ?? STEP_ACCENTS.dekho.color)
                   }
                   stroke="#ffffff"
                   strokeWidth={2}
@@ -378,6 +379,32 @@ export function DekhoPlayer({
                     delay: reducedMotion ? 0 : index * 0.12,
                   }}
                 />
+              ))
+            : null}
+          {visual.centroids
+            ? visual.centroids.map((centroid, index) => (
+                <g
+                  key={`centroid-${centroid.x}-${centroid.y}`}
+                  data-testid="dekho-centroid"
+                  aria-label={`Centroid ${index + 1} at (${centroid.x}, ${centroid.y})`}
+                >
+                  <line
+                    x1={xToPx(centroid.x) - 9}
+                    y1={yToPx(centroid.y) - 9}
+                    x2={xToPx(centroid.x) + 9}
+                    y2={yToPx(centroid.y) + 9}
+                    stroke="#fbbf24"
+                    strokeWidth={3}
+                  />
+                  <line
+                    x1={xToPx(centroid.x) - 9}
+                    y1={yToPx(centroid.y) + 9}
+                    x2={xToPx(centroid.x) + 9}
+                    y2={yToPx(centroid.y) - 9}
+                    stroke="#fbbf24"
+                    strokeWidth={3}
+                  />
+                </g>
               ))
             : null}
           {visual.testPoint && visual.linkIndices

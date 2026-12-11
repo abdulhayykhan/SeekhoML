@@ -251,7 +251,7 @@ export function OverfittingUnderfittingLab({
           {`Current degree: ${fit.degree} (${fit.zone}), ${fit.degree + 1} coefficients for 8 train points`}
         </p>
         {errorCards(fit)}
-        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface" tabIndex={0} role="region" aria-label="Degree and error table, scrollable">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               Train and test MSE at every degree, computed from the points above

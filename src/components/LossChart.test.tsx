@@ -50,7 +50,7 @@ describe("LossChart", () => {
   it("scales to a narrow screen through its viewBox instead of a fixed width", () => {
     render(<LossChart lossHistory={[4, 2, 1]} currentStep={3} />);
 
-    const chart = screen.getByRole("group", {
+    const chart = screen.getByRole("region", {
       name: /Loss chart with 3 points/,
     });
     expect(chart.getAttribute("viewBox")).toBe("0 0 560 240");

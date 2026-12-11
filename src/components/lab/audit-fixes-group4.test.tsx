@@ -146,7 +146,7 @@ describe("compact shell and step navigation, finding 31", () => {
 describe("dvh-capped charts, finding 10", () => {
   it("LossChart svg fills its capped frame without letterboxing", () => {
     render(<LossChart lossHistory={[4, 2, 1]} currentStep={3} />);
-    const chart = screen.getByRole("group", { name: /Loss chart/ });
+    const chart = screen.getByRole("region", { name: /Loss chart/ });
     expect(chart.getAttribute("class")).toContain("h-auto");
     expect(chart.getAttribute("class")).toContain("w-full");
     const frame = chart.closest("[data-testid='loss-chart-frame']");

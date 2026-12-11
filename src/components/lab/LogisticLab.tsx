@@ -596,7 +596,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
         <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Your boundary, point by point
         </h3>
-        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
+        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface" tabIndex={0} role="region" aria-label="Logistic regression data table, scrollable">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">

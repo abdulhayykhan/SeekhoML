@@ -68,17 +68,17 @@ export default function AboutPage() {
           </Link>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
             <li>
-              <Link href="/#models" className="hover:text-foreground">
+              <Link href="/#models" className="inline-flex min-h-11 items-center hover:text-foreground">
                 Models
               </Link>
             </li>
             <li>
-              <Link href="/about" className="hover:text-foreground">
+              <Link href="/about" className="inline-flex min-h-11 items-center hover:text-foreground">
                 About
               </Link>
             </li>
             <li>
-              <Link href={FEEDBACK_URL} className="hover:text-foreground">
+              <Link href={FEEDBACK_URL} className="inline-flex min-h-11 items-center hover:text-foreground">
                 Feedback
               </Link>
             </li>
@@ -203,16 +203,16 @@ export default function AboutPage() {
             </p>
           </div>
           <nav aria-label="Footer navigation" className="flex flex-col gap-2 text-sm font-medium">
-            <Link href="/" className="text-muted hover:text-foreground">
+            <Link href="/" className="inline-flex min-h-11 items-center text-muted hover:text-foreground">
               Home
             </Link>
-            <Link href="/#models" className="text-muted hover:text-foreground">
+            <Link href="/#models" className="inline-flex min-h-11 items-center text-muted hover:text-foreground">
               Models
             </Link>
-            <Link href={FEEDBACK_URL} className="text-muted hover:text-foreground">
+            <Link href={FEEDBACK_URL} className="inline-flex min-h-11 items-center text-muted hover:text-foreground">
               Feedback
             </Link>
-            <Link href={GITHUB_URL} className="text-muted hover:text-foreground">
+            <Link href={GITHUB_URL} className="inline-flex min-h-11 items-center text-muted hover:text-foreground">
               GitHub
             </Link>
           </nav>

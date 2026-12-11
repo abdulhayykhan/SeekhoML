@@ -515,7 +515,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
         </p>
         {pointCards(point)}
         {diagnosisCard(diagnosis.headline, diagnosis.explanation, diagnosis.nextAction)}
-        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface" tabIndex={0} role="region" aria-label="Loss curve table, scrollable">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               {`Train and validation loss at every epoch for the ${info.title} curve, computed from its formula`}

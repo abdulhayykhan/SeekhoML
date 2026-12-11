@@ -22,7 +22,7 @@
  * the stages manually with the same controls.
  */
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { chartFitStyle } from "./chart-fit";
 import { motion, useReducedMotion } from "framer-motion";
 
@@ -191,6 +191,11 @@ export function DekhoPlayer({
     INITIAL_PROGRESS,
   );
   const [playing, setPlaying] = useState(false);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
+  const replayRef = useRef<HTMLButtonElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const forwardRef = useRef<HTMLButtonElement>(null);
   const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
   const clipId = useId();
   const { stageIndex, shrinkStep } = progress;
@@ -200,6 +205,28 @@ export function DekhoPlayer({
   // state update inside an effect.
   const atEnd = progressAtEnd(progress, stages);
   const effectivePlaying = playing && !reducedMotion && !atEnd;
+  // Audit 16: move focus to the counterpart when the focused
+  // transport button disables itself.
+  useEffect(() => {
+    const buttons = [playRef, pauseRef, replayRef, backRef, forwardRef]
+      .map((ref) => ref.current)
+      .filter(Boolean) as HTMLButtonElement[];
+    const active = document.activeElement as HTMLButtonElement | null;
+    if (active && buttons.includes(active) && active.disabled) {
+      const order =
+        active === playRef.current
+          ? [pauseRef, forwardRef, replayRef]
+          : active === pauseRef.current
+            ? [playRef, forwardRef, replayRef]
+            : active === forwardRef.current
+              ? [backRef, replayRef, playRef]
+              : [forwardRef, playRef, replayRef];
+      order
+        .map((ref) => ref.current)
+        .find((button) => button && !button.disabled)
+        ?.focus();
+    }
+  }, [effectivePlaying, atEnd, stageIndex, shrinkStep, reducedMotion]);
 
   useEffect(() => {
     if (!effectivePlaying) {
@@ -585,6 +612,7 @@ export function DekhoPlayer({
           accent="dekho"
           disabled={reducedMotion || effectivePlaying}
           onClick={handlePlay}
+          ref={playRef}
         >
           Play
         </Button>
@@ -593,10 +621,11 @@ export function DekhoPlayer({
           accent="dekho"
           disabled={!effectivePlaying}
           onClick={() => setPlaying(false)}
+          ref={pauseRef}
         >
           Pause
         </Button>
-        <Button variant="secondary" accent="dekho" onClick={handleReplay}>
+        <Button variant="secondary" accent="dekho" ref={replayRef} onClick={handleReplay}>
           Replay
         </Button>
         <Button
@@ -604,6 +633,7 @@ export function DekhoPlayer({
           accent="dekho"
           disabled={stageIndex === 0 && shrinkStep === 0}
           onClick={stepBack}
+          ref={backRef}
         >
           Step back
         </Button>
@@ -612,6 +642,7 @@ export function DekhoPlayer({
           accent="dekho"
           disabled={isAtEnd}
           onClick={stepForward}
+          ref={forwardRef}
         >
           Step forward
         </Button>

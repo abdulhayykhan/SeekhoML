@@ -128,7 +128,7 @@ export function LossChart({
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
         className="rounded-lg border border-border bg-surface px-4 py-4"
-        role="img"
+        role="region"
         aria-label={`${lossLabel} chart, no training data yet`}
       >
         <p className="text-sm font-medium text-foreground">
@@ -170,7 +170,7 @@ export function LossChart({
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
-        role="group"
+        role="region"
         aria-label={`${lossLabel} chart with ${lossHistory.length} points. ${resolvedBestLabel} ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step}. Hover or tap a point, or use the inspect slider, to read any ${stepLabel.toLowerCase()}.`}
       >
         <line

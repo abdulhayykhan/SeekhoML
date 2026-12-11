@@ -119,6 +119,32 @@ export function TrainControls({
     return () => window.clearInterval(timer);
   }, [playing, speed, disabled]);
 
+  const stepRef = useRef<HTMLButtonElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const jumpRef = useRef<HTMLButtonElement>(null);
+  // Audit 16: a button that disables itself while focused drops
+  // focus to the page. Move focus to its counterpart instead.
+  useEffect(() => {
+    const buttons = [stepRef, playRef, pauseRef, resetRef, jumpRef]
+      .map((ref) => ref.current)
+      .filter(Boolean) as HTMLButtonElement[];
+    const active = document.activeElement as HTMLButtonElement | null;
+    if (active && buttons.includes(active) && active.disabled) {
+      const order =
+        active === playRef.current
+          ? [pauseRef, resetRef, stepRef]
+          : active === pauseRef.current
+            ? [playRef, stepRef, resetRef]
+            : [resetRef, pauseRef, playRef, stepRef];
+      const target = order
+        .map((ref) => ref.current)
+        .find((button) => button && !button.disabled);
+      target?.focus();
+    }
+  }, [playing, atEnd, atStart, disabled]);
+
   const showLearningRate =
     typeof learningRate === "number" &&
     typeof onLearningRateChange === "function";
@@ -138,6 +164,7 @@ export function TrainControls({
           accent="train"
           disabled={disabled || atEnd}
           onClick={onStep}
+          ref={stepRef}
         >
           Step
         </Button>
@@ -146,6 +173,7 @@ export function TrainControls({
           accent="train"
           disabled={disabled || atEnd || playing}
           onClick={onPlay}
+          ref={playRef}
         >
           Play
         </Button>
@@ -154,6 +182,7 @@ export function TrainControls({
           accent="train"
           disabled={disabled || !playing}
           onClick={onPause}
+          ref={pauseRef}
         >
           Pause
         </Button>
@@ -162,6 +191,7 @@ export function TrainControls({
           accent="train"
           disabled={disabled || atStart}
           onClick={onReset}
+          ref={resetRef}
         >
           Reset to start
         </Button>
@@ -170,6 +200,7 @@ export function TrainControls({
           accent="train"
           disabled={disabled || atEnd}
           onClick={onJumpToEnd}
+          ref={jumpRef}
         >
           Jump to End
         </Button>
@@ -204,7 +235,43 @@ export function TrainControls({
         </div>
       </div>
       {showLearningRate ? (
-        <Slider
+        <div>
+          <div
+            role="group"
+            aria-label="Learning rate presets"
+            className="mb-2 flex flex-wrap gap-2"
+          >
+            {[0.001, 0.01, 0.05, 0.1, 0.5, 1]
+              .filter(
+                (preset) =>
+                  preset >= learningRateMin && preset <= learningRateMax,
+              )
+              .map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={learningRate === preset}
+                  aria-label={`Set learning rate to ${preset}`}
+                  disabled={disabled}
+                  onClick={() =>
+                    (onLearningRateChange as (value: number) => void)(preset)
+                  }
+                  className={`lab-btn min-h-11 ${
+                    learningRate === preset
+                      ? "lab-btn-primary"
+                      : "lab-btn-secondary"
+                  }`}
+                  style={
+                    learningRate === preset
+                      ? ({ "--btn-accent": "#fbbf24" } as React.CSSProperties)
+                      : undefined
+                  }
+                >
+                  {preset}
+                </button>
+              ))}
+          </div>
+          <Slider
           label="Learning rate"
           min={learningRateMin}
           max={learningRateMax}
@@ -212,8 +279,9 @@ export function TrainControls({
           value={learningRate as number}
           accent="train"
           disabled={disabled}
-          onChange={onLearningRateChange as (value: number) => void}
-        />
+            onChange={onLearningRateChange as (value: number) => void}
+          />
+        </div>
       ) : null}
     </div>
   );

@@ -55,7 +55,7 @@ function ComingSoon({ slug }: { slug: string }) {
   const foundation = FOUNDATIONS.find((entry) => entry.id === slug);
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
-      <Link href="/" className="text-sm font-medium text-muted hover:text-foreground">
+      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
         {"< Back to model map"}
       </Link>
       <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">

@@ -196,7 +196,7 @@ export default function Home() {
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="hover:text-foreground">
+                <Link href={link.href} className="inline-flex min-h-11 items-center hover:text-foreground">
                   {link.label}
                 </Link>
               </li>
@@ -964,20 +964,20 @@ export default function Home() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-muted hover:text-foreground"
+                className="inline-flex min-h-11 items-center text-muted hover:text-foreground"
               >
                 {link.label}
               </Link>
             ))}
             <Link
               href={FEEDBACK_URL}
-              className="text-muted hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-muted hover:text-foreground"
             >
               Feedback
             </Link>
             <Link
               href={GITHUB_URL}
-              className="text-muted hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-muted hover:text-foreground"
             >
               GitHub
             </Link>

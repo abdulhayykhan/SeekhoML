@@ -72,7 +72,7 @@ function TreeNodeView({
 
 export function TreeView({ tree, featureNames = ["x1", "x2"] }: TreeViewProps) {
   return (
-    <div data-testid="tree-view" role="tree" aria-label="Decision tree">
+    <div data-testid="tree-view" role="region" aria-label="Decision tree">
       <TreeNodeView node={tree} featureNames={featureNames} />
     </div>
   );

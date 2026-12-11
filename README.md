@@ -857,6 +857,23 @@ with interactive challenges.
   The SonarCloud quality gate is checked after the push, as for
   every push to `main`.
 
+- **Audit fix pass, group 5 (part 3, accessibility): done.**
+  Play, Pause, Step, Reset, and Jump to End in TrainControls, and
+  Play, Pause, Replay, Step back, and Step forward in DekhoPlayer,
+  move focus to the counterpart button when the focused button
+  disables itself. TreeView and LossChart use plain labelled
+  regions instead of invalid tree and image roles. Slider ids use
+  useId with no spaces and no redundant aria-label. Header, footer,
+  Back to model map, and quiz review links have 44 pixel minimum
+  touch targets. Samjho tables are focusable labelled scroll
+  regions. FormulaPanel hides the visual KaTeX from assistive
+  technology and keeps the plain text. The main learning rate
+  control has preset chips for 0.001, 0.01, 0.05, 0.1, 0.5, and 1
+  where the lab limits allow them, beside the accessible slider.
+  1044 tests in 100 files passing with typecheck, lint, and build.
+  The SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

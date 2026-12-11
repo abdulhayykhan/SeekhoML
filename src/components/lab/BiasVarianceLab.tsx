@@ -345,7 +345,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
           <StackedBar result={result} maxTotal={maxTotal} />
         </div>
         {decompositionCards(result)}
-        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface" tabIndex={0} role="region" aria-label="Bias and variance table, scrollable">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               Bias squared, variance, noise, and total at every flexibility, computed from the 8 training sets

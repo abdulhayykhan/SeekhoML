@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
 /**
  * FirstTimeGuide, Phase 6 Step 6.3.
  *
@@ -24,11 +26,17 @@ export interface KheloGuideProps {
 }
 
 export function KheloGuide({ terms, carryOver }: KheloGuideProps) {
+  // Group 4 viewport fit: the guide sits after the interactive core
+  // in every Khelo step and can be collapsed, so chart, sliders, and
+  // live value come first on one screen. It starts open, so the
+  // words are never hidden from a first-time learner who scrolls.
   return (
-    <div className="mt-5 grid gap-4 sm:grid-cols-2">
+    <details open className="lab-disclosure mt-4">
+      <summary>Words in this step and what carries over</summary>
+    <div className="mt-2 grid gap-3 sm:grid-cols-2">
       <section
         aria-label="Words in this step"
-        className="lab-glass border-2 px-4 py-4"
+        className="lab-glass border-2 px-3 py-3"
         style={{ borderColor: "#818cf8" }}
       >
         <h3 className="text-base font-semibold text-foreground">
@@ -47,7 +55,7 @@ export function KheloGuide({ terms, carryOver }: KheloGuideProps) {
       </section>
       <section
         aria-label="What carries over"
-        className="lab-glass border-2 px-4 py-4"
+        className="lab-glass border-2 px-3 py-3"
         style={{ borderColor: "#818cf8" }}
       >
         <h3 className="text-base font-semibold text-foreground">
@@ -56,6 +64,7 @@ export function KheloGuide({ terms, carryOver }: KheloGuideProps) {
         <p className="mt-2 text-sm leading-6 text-muted">{carryOver}</p>
       </section>
     </div>
+    </details>
   );
 }
 
@@ -87,6 +96,8 @@ export interface TrainGoalProps {
    */
   warning?: string;
   onResetPoints?: () => void;
+  /** True when the trained model has reached the goal, group 4. */
+  goalMet?: boolean;
 }
 
 export function TrainGoal({
@@ -96,35 +107,89 @@ export function TrainGoal({
   detail,
   warning,
   onResetPoints,
+  goalMet = false,
 }: TrainGoalProps) {
   return (
     <div
-      className="lab-glass mt-3 border-2 px-4 py-4"
-      style={{ borderColor: "#fbbf24" }}
+      className="lab-glass mt-2 border-2 px-3 py-3"
+      style={{ borderColor: goalMet ? "#4ade80" : "#fbbf24" }}
     >
-      <h3 className="text-base font-semibold text-foreground">Your goal</h3>
-      <p className="mt-1 text-base leading-7 text-foreground">{goal}</p>
-      <p className="mt-2 text-base leading-7 text-muted">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-base font-semibold text-foreground">Your goal</h3>
+        {goalMet ? <GoalMetBadge /> : null}
+      </div>
+      <p className="mt-1 text-sm leading-6 text-foreground sm:text-base">{goal}</p>
+      <p className="mt-1 text-sm leading-6 text-muted">
         {`Training uses ${plainMethodName(method)} on ${lossName}.`}
         {detail ? ` ${detail}` : ""}
       </p>
       {warning ? (
         <div
           role="alert"
-          className="mt-3 rounded-lg border-2 border-[#f87171] bg-[#f87171]/10 px-4 py-3"
+          className="mt-2 rounded-lg border-2 border-[#f87171] bg-[#f87171]/10 px-3 py-2"
         >
-          <p className="text-base leading-7 text-foreground">{warning}</p>
+          <p className="text-sm leading-6 text-foreground sm:text-base">{warning}</p>
           {onResetPoints ? (
             <button
               type="button"
               onClick={onResetPoints}
-              className="mt-3 rounded-lg border-2 border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground"
+              className="mt-2 min-h-11 rounded-lg border-2 border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground"
             >
               Reset points to the starting set
             </button>
           ) : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Explicit Goal met badge, shared by model and foundations Train steps. */
+export function GoalMetBadge() {
+  return (
+    <span className="rounded-full bg-[#4ade80] px-2.5 py-0.5 text-xs font-bold text-[#0a0f1e]">
+      Goal met
+    </span>
+  );
+}
+
+/**
+ * Reset controls with clear scope, group 4. Reset points keeps
+ * slider values, Reset all restores points and sliders. Foundations
+ * mini-labs have no points to reset, so they pass only onResetAll.
+ */
+export function KheloResetControls({
+  onResetPoints,
+  onResetAll,
+}: {
+  onResetPoints?: () => void;
+  onResetAll: () => void;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {onResetPoints ? (
+        <button
+          type="button"
+          onClick={onResetPoints}
+          className="lab-btn lab-btn-secondary"
+          style={{ "--btn-accent": "#818cf8" } as CSSProperties}
+        >
+          Reset points
+        </button>
+      ) : null}
+      <button
+        type="button"
+        onClick={onResetAll}
+        className="lab-btn lab-btn-secondary"
+          style={{ "--btn-accent": "#818cf8" } as CSSProperties}
+      >
+        Reset all
+      </button>
+      <span className="text-sm text-muted">
+        {onResetPoints
+          ? "Reset points keeps your slider values. Reset all restores points and sliders."
+          : "Reset all restores the starting slider values."}
+      </span>
     </div>
   );
 }

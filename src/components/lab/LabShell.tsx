@@ -40,6 +40,12 @@
  * incomplete, reports browser back step changes through
  * onStepChange so lastActive stays current, and refreshes saved
  * completed steps on a storage event from another tab.
+ *
+ * Audit fix pass group 4, viewport fit: the header is one compact
+ * row with a one line tagline on phones, the step panel starts
+ * higher, and Back and Next live in a sticky bar at the bottom of
+ * the viewport, so step navigation is always visible with the
+ * interactive core and never waits below the fold.
  */
 
 import { motion, MotionConfig } from "framer-motion";
@@ -284,7 +290,7 @@ export function LabShell({
       <LabSessionContext.Provider value={session}>
       <main
         ref={shellRef}
-        className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground"
+        className="mx-auto min-h-dvh w-full max-w-6xl bg-background px-3 py-3 text-foreground sm:px-5 sm:py-4"
       >
       <a
         href="#lab-content"
@@ -302,30 +308,32 @@ export function LabShell({
       {storageFailed ? <ProgressStorageNotice /> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" aria-label="SeekhoML">
-          <Logo size={28} />
+          <Logo size={24} />
         </Link>
-        <Link href="/" className="text-sm font-medium text-muted hover:text-foreground">
+        <Link href="/" className="flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
           {"< Back to model map"}
         </Link>
       </div>
       <motion.header
-        className="mt-6"
+        className="mt-2"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
-        <p className="text-sm font-semibold" style={{ color: accent.color }}>
-          {`Step ${currentIndex + 1} of 5`}
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0">
+          <p className="text-sm font-semibold" style={{ color: accent.color }}>
+            {`Step ${currentIndex + 1} of 5`}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {title}
+          </h1>
+        </div>
+        <p title={tagline} className="mt-1 max-w-2xl truncate text-sm leading-6 text-muted sm:whitespace-normal sm:text-base">
           {tagline}
         </p>
       </motion.header>
 
-      <div className="mt-8">
+      <div className="mt-3">
         <StepNav
           currentStep={currentStep}
           furthestStep={effectiveFurthestStep}
@@ -337,7 +345,7 @@ export function LabShell({
       <motion.section
         id="lab-content"
         aria-label={`${accent.label} step`}
-        className="lab-glass mt-6"
+        className="lab-glass mt-3"
         style={{ borderColor: accent.color, borderWidth: "2px" }}
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -352,7 +360,7 @@ export function LabShell({
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="mb-4 text-2xl font-bold tracking-tight"
+            className="mb-2 text-xl font-bold tracking-tight sm:text-2xl"
             style={{ color: accent.color }}
           >
             {accent.label}
@@ -362,18 +370,21 @@ export function LabShell({
       </motion.section>
 
       {currentStep === "test" && !completedSteps.includes("test") ? (
-        <p className="mt-6 text-sm leading-6 text-muted">
+        <p className="mt-3 text-sm leading-6 text-muted">
           Test Karo completes when you submit the quiz, pass a
           challenge, or give up on a challenge. Clicking Finish lab
           alone does not complete it.
         </p>
       ) : null}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div
+        data-testid="lab-step-bar"
+        className="sticky bottom-2 z-20 mt-3 flex items-center justify-between gap-2 rounded-xl border-2 border-border bg-surface/95 p-2 shadow-[4px_4px_0_0_#000000]"
+      >
         <button
           type="button"
           disabled={previous === null}
           onClick={goBack}
-          className="lab-btn lab-btn-secondary"
+          className="lab-btn lab-btn-secondary flex-1 sm:flex-none"
         >
           Back
         </button>
@@ -381,7 +392,7 @@ export function LabShell({
           <button
             type="button"
             onClick={goNext}
-            className="lab-btn lab-btn-primary"
+            className="lab-btn lab-btn-primary flex-1 sm:flex-none"
             style={{ "--btn-accent": STEP_ACCENTS[next].color } as CSSProperties}
           >
             {`Next: ${STEP_ACCENTS[next].label}`}
@@ -390,7 +401,7 @@ export function LabShell({
           <Link
             href="/"
             onClick={() => onStepComplete?.("test")}
-            className="lab-btn lab-btn-primary"
+            className="lab-btn lab-btn-primary flex-1 sm:flex-none"
             style={{ "--btn-accent": accent.color } as CSSProperties}
           >
             Finish lab

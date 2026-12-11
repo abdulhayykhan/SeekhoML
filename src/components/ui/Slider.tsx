@@ -28,7 +28,7 @@ export function Slider({
   } as CSSProperties;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-4">
         <label
           htmlFor={`slider-${label}`}
@@ -57,7 +57,7 @@ export function Slider({
         disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
       />
-      <div className="flex justify-between text-xs text-muted">
+      <div className="-mt-1 flex justify-between text-xs leading-4 text-muted">
         <span>{min}</span>
         <span>{max}</span>
       </div>

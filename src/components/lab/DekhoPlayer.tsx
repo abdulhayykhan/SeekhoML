@@ -22,7 +22,8 @@
  * the stages manually with the same controls.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { chartFitStyle } from "./chart-fit";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { Button } from "@/components/ui/Button";
@@ -70,6 +71,8 @@ export interface DekhoPlayerProps {
    * groups are different colours; without it every point is teal.
    */
   pointClasses?: readonly number[];
+  /** Legend labels for point classes, Class 0 and Class 1 by default. */
+  legendLabels?: readonly string[];
   /**
    * Text shown when there is no loss yet. "No line yet" for the
    * line labs, "No vote yet" for KNN, which has no line.
@@ -79,7 +82,7 @@ export interface DekhoPlayerProps {
 
 const PLOT_WIDTH = 560;
 const PLOT_HEIGHT = 360;
-const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
+const MARGIN = { top: 20, right: 20, bottom: 36, left: 48 };
 const TICK_MS = 1000;
 
 interface PlaybackProgress {
@@ -160,6 +163,7 @@ export function DekhoPlayer({
   curve,
   formatLine: formatLineProp,
   pointClasses,
+  legendLabels = ["Class 0", "Class 1"],
   lossEmptyText = "No line yet",
 }: DekhoPlayerProps) {
   const framerReducedMotion = useReducedMotion();
@@ -187,6 +191,8 @@ export function DekhoPlayer({
     INITIAL_PROGRESS,
   );
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
+  const clipId = useId();
   const { stageIndex, shrinkStep } = progress;
 
   // Playing only counts while there is somewhere to go: reduced motion
@@ -199,11 +205,14 @@ export function DekhoPlayer({
     if (!effectivePlaying) {
       return undefined;
     }
-    const timer = window.setInterval(() => {
-      setProgress((previous) => advanceProgress(previous, stages));
-    }, TICK_MS);
+    const timer = window.setInterval(
+      () => {
+        setProgress((previous) => advanceProgress(previous, stages));
+      },
+      TICK_MS / speed,
+    );
     return () => window.clearInterval(timer);
-  }, [effectivePlaying, stages]);
+  }, [effectivePlaying, speed, stages]);
 
   const stage = stages[stageIndex];
   if (!stage) {
@@ -214,6 +223,16 @@ export function DekhoPlayer({
     points,
     stage.id,
     shrinkStep / SHRINK_STEPS,
+  );
+
+  // Progress through the whole walkthrough, for the progress bar:
+  // finished stages plus the fraction of the current stage.
+  const stageFraction =
+    stage.id === "errors-shrink"
+      ? shrinkStep / SHRINK_STEPS
+      : Math.min(1, progress.secondsInStage / Math.max(1, stage.durationSeconds));
+  const progressPercent = Math.round(
+    ((stageIndex + (isAtEnd ? 1 : stageFraction)) / stages.length) * 100,
   );
 
   function goToStage(index: number): void {
@@ -305,15 +324,19 @@ export function DekhoPlayer({
         ? curve(errorLine)(point.x)
         : errorLine.slope * point.x + errorLine.intercept;
 
+  const legendClasses = visual.pointClasses ?? pointClasses;
+
   return (
     <div>
-      <h2 className="text-xl font-semibold">{title}</h2>
-
+      <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
+      <div className="mt-2 grid items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,1fr)]">
+      <div>
       <div
         data-testid="dekho-chart"
         role="img"
         aria-label={`${title}, stage ${stageIndex + 1} of ${stages.length}: ${stage.title}`}
-        className="mt-4 w-full max-w-full overflow-hidden rounded-lg border border-border bg-surface"
+        className="lab-chart-fit w-full max-w-full overflow-hidden rounded-lg border border-border bg-surface"
+        style={chartFitStyle("42dvh", PLOT_WIDTH, PLOT_HEIGHT)}
       >
         <svg
           viewBox={`0 0 ${PLOT_WIDTH} ${PLOT_HEIGHT}`}
@@ -342,6 +365,7 @@ export function DekhoPlayer({
             : null}
           {linePath ? (
             <motion.path
+              clipPath={`url(#${clipId})`}
               key={`line-${stage.id}-${shrinkStep}`}
               data-testid="dekho-line"
               d={linePath}
@@ -437,32 +461,94 @@ export function DekhoPlayer({
               strokeWidth={2}
             />
           ) : null}
+          <defs>
+            <clipPath id={clipId}>
+              <rect
+                x={MARGIN.left}
+                y={MARGIN.top}
+                width={innerWidth}
+                height={innerHeight}
+              />
+            </clipPath>
+          </defs>
+          {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+            const xValue = xDomain[0] + fraction * (xDomain[1] - xDomain[0]);
+            const yValue = yDomain[0] + fraction * (yDomain[1] - yDomain[0]);
+            return (
+              <g key={fraction} fontSize={11} fill="#a8b6c8">
+                <text
+                  x={xToPx(xValue)}
+                  y={PLOT_HEIGHT - 20}
+                  textAnchor="middle"
+                >
+                  {Number(xValue.toFixed(2))}
+                </text>
+                <text
+                  x={MARGIN.left - 6}
+                  y={yToPx(yValue) + 4}
+                  textAnchor="end"
+                >
+                  {Number(yValue.toFixed(2))}
+                </text>
+              </g>
+            );
+          })}
           <text
             x={MARGIN.left + innerWidth / 2}
             y={PLOT_HEIGHT - 4}
             textAnchor="middle"
             fontSize={12}
-            fill="#94a3b8"
+            fill="#a8b6c8"
           >
             x
           </text>
           <text
-            x={12}
+            x={14}
             y={MARGIN.top + innerHeight / 2}
             textAnchor="middle"
             fontSize={12}
-            fill="#94a3b8"
-            transform={`rotate(-90 12 ${MARGIN.top + innerHeight / 2})`}
+            fill="#a8b6c8"
+            transform={`rotate(-90 14 ${MARGIN.top + innerHeight / 2})`}
           >
             y
           </text>
         </svg>
       </div>
+      {legendClasses ? (
+        <ul
+          aria-label="Point classes"
+          className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground"
+        >
+          {[...new Set(legendClasses)].sort().map((classIndex) => (
+            <li key={classIndex} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rounded-full border border-white"
+                style={{
+                  background: CLUSTER_COLORS[classIndex] ?? CLUSTER_COLORS[0],
+                }}
+              />
+              <span>{legendLabels[classIndex] ?? `Class ${classIndex}`}</span>
+            </li>
+          ))}
+          {visual.testPoint ? (
+            <li className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rotate-45 border border-white bg-[#fbbf24]"
+              />
+              <span>Test point</span>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+      </div>
+      <div>
 
       {!effectivePlaying && !isAtEnd ? (
         <p
           role="status"
-          className="lab-glass mt-4 border-2 px-4 py-3 text-base font-medium leading-7 text-foreground"
+          className="rounded-lg border-2 bg-surface-raised px-3 py-2 text-sm font-medium leading-6 text-foreground"
           style={{ borderColor: STEP_ACCENTS.dekho.color }}
         >
           {reducedMotion
@@ -473,13 +559,13 @@ export function DekhoPlayer({
         </p>
       ) : null}
 
-      <h3 className="mt-4 text-lg font-semibold">{stage.title}</h3>
-      <p className="mt-1 text-base leading-7 text-muted">
+      <h3 className="mt-3 text-base font-semibold sm:text-lg">{stage.title}</h3>
+      <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
         {stage.description}
       </p>
       <p
         data-testid="dekho-mse"
-        className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
+        className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground"
       >
         {visual.mse === null
           ? `Current ${lossLabel}: ${lossEmptyText}`
@@ -489,7 +575,21 @@ export function DekhoPlayer({
               : "")}
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div
+        role="progressbar"
+        aria-label="Dekho progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressPercent}
+        className="mt-3 h-2 overflow-hidden rounded-full border border-border bg-surface"
+      >
+        <div
+          className="h-full bg-[#2dd4bf]"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button
           variant="primary"
           accent="dekho"
@@ -530,7 +630,7 @@ export function DekhoPlayer({
       <div
         role="group"
         aria-label="Dekho stages"
-        className="mt-4 flex flex-wrap items-center gap-2"
+        className="mt-3 flex flex-wrap items-center gap-2"
       >
         {stages.map((item, index) => (
           <button
@@ -552,13 +652,36 @@ export function DekhoPlayer({
           {`Stage ${stageIndex + 1} of ${stages.length}`}
         </span>
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium text-foreground">Speed</span>
+        <div role="group" aria-label="Dekho speed" className="flex gap-2">
+          {([0.5, 1, 2] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={speed === option}
+              aria-label={`${option}x`}
+              onClick={() => setSpeed(option)}
+              className={`min-h-11 rounded-lg border-2 px-3 py-2 text-sm font-semibold ${
+                speed === option
+                  ? "border-black bg-[#2dd4bf] text-[#0a0f1e]"
+                  : "border-border bg-surface-raised text-foreground"
+              }`}
+            >
+              {`${option}x`}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {reducedMotion ? (
-        <p className="mt-3 text-sm leading-6 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted">
           Reduced motion is on, so the walkthrough does not play by itself.
           Use Step forward and Step back to move through the stages.
         </p>
       ) : null}
+      </div>
+      </div>
     </div>
   );
 }

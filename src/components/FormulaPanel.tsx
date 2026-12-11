@@ -35,12 +35,12 @@ export function FormulaPanel({ latex, plain, liveValues = [] }: FormulaPanelProp
   }
 
   return (
-    <div className="rounded-lg border border-border bg-surface px-4 py-4">
+    <div className="rounded-lg border border-border bg-surface px-3 py-3">
       {rendered ? (
         <>
           <span
             data-testid="formula-katex"
-            className="block overflow-x-auto text-lg text-foreground"
+            className="block overflow-x-auto text-base text-foreground sm:text-lg"
             dangerouslySetInnerHTML={{ __html: rendered }}
           />
           <p className="mt-2 font-mono text-sm text-muted">{plain}</p>
@@ -51,14 +51,14 @@ export function FormulaPanel({ latex, plain, liveValues = [] }: FormulaPanelProp
         </p>
       )}
       {liveValues.length > 0 ? (
-        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {liveValues.map((item) => (
             <div
               key={item.key}
               className="rounded-lg border border-border bg-surface-raised px-3 py-2"
             >
               <dt className="text-xs font-medium text-muted">{item.label}</dt>
-              <dd className="mt-0.5 font-mono text-lg font-semibold text-foreground">
+              <dd className="mt-0.5 font-mono text-base font-semibold text-foreground">
                 {item.value.toFixed(2)}
               </dd>
             </div>

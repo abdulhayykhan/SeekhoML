@@ -16,7 +16,7 @@ interface CheckboxFieldProps {
 
 export function CheckboxField({ label, checked, onChange }: CheckboxFieldProps) {
   return (
-    <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
+    <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
       <input
         type="checkbox"
         checked={checked}

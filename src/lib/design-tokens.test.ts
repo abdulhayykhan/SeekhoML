@@ -96,7 +96,7 @@ describe("design tokens", () => {
     expect(GLASS_TOKENS.backgroundStrong).toContain("rgba(");
     expect(GLASS_TOKENS.border).toContain("rgba(");
     expect(GLASS_TOKENS.highlight).toContain("rgba(");
-    expect(GLASS_TOKENS.blur).toBe("16px");
+    expect(GLASS_TOKENS.blur).toBe("8px");
     expect(GLASS_TOKENS.innerGlow).toContain("inset 0 1px 0");
   });
 

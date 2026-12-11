@@ -40,7 +40,7 @@ import {
 import { LabShell } from "./LabShell";
 import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
-import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { HistoryStrip } from "./HistoryStrip";
@@ -51,7 +51,6 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
-import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import { computeHiddenLogLoss } from "@/lib/challenges/hidden-dataset-logistic";
@@ -257,6 +256,14 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     setPoints(INITIAL_POINTS);
   }
 
+  function resetAll() {
+    setPoints(INITIAL_POINTS);
+    setWeight(0);
+    setBias(0);
+    setThreshold(0.5);
+    saveSnapshot(trainStateRef.current, 0, 0);
+  }
+
   // Audit B2: moved points can overlap the classes so no boundary
   // reaches the log loss goal. Warn with the exact floor.
   const bestLogLoss = bestPossibleLogLoss(points);
@@ -451,8 +458,9 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
         title={content.dekho.title}
         stages={content.dekho.stages}
         points={INITIAL_POINTS}
-        xDomain={[0, 8]}
-        yDomain={[0, 1]}
+        xDomain={[-0.5, 8.5]}
+        yDomain={[-0.15, 1.15]}
+        pointClasses={INITIAL_POINTS.map((point) => point.y)}
         lossLabel="Log loss"
         visualState={logisticDekhoVisualState}
         curve={sigmoidCurve}
@@ -461,12 +469,74 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.khelo.title}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Drag a point to move it, or drag it across the middle to flip
           its class, and tap empty space to add a point. Move the
           boundary with the sliders and watch the log loss change as
           the curve fits the two classes better or worse.
+        </p>
+        <div className="mt-2">
+          <ScatterPlot
+            points={points}
+            xDomain={[-0.5, 8.5]}
+            yDomain={[-0.15, 1.15]}
+            pointClasses={points.map((point) => point.y)}
+            line={(x) => sigmoid(weight * x + bias)}
+            showErrors
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Slider
+            label="Weight w"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={weight}
+            accent="khelo"
+            onChange={(value) => {
+              setWeight(value);
+              saveSnapshot(trainStateRef.current, value, bias);
+            }}
+          />
+          <Slider
+            label="Bias b"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={bias}
+            accent="khelo"
+            onChange={(value) => {
+              setBias(value);
+              saveSnapshot(trainStateRef.current, weight, value);
+            }}
+          />
+        </div>
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
+          <Slider
+            label="Threshold"
+            min={0.1}
+            max={0.9}
+            step={0.05}
+            value={threshold}
+            accent="khelo"
+            onChange={setThreshold}
+          />
+        </div>
+        <KheloResetControls onResetPoints={resetPoints} onResetAll={resetAll} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Current log loss: ${logLoss.toFixed(2)}`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Accuracy at threshold ${threshold.toFixed(2)}: ${Math.round(samjho.accuracy * 100)}% (${samjho.rows.filter((row) => row.predictedClass === row.y).length} of ${samjho.rows.length} correct)`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {boundary === null
+            ? "Decision boundary: none yet, because w is 0 and every probability is 0.5."
+            : `Decision boundary: x = ${boundary.toFixed(2)}`}
         </p>
         <KheloGuide
           terms={[
@@ -494,86 +564,17 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           ]}
           carryOver="Points you move or add are used again in Samjho and Train Karo. Your weight and bias are used in Samjho and in the hidden challenge in Test Karo. Training itself starts from w = 0, b = 0, not from your Khelo boundary. The threshold only changes which class is predicted, not the training."
         />
-        <div className="mt-4">
-          <ScatterPlot
-            points={points}
-            xDomain={[0, 8]}
-            yDomain={[0, 1]}
-            line={(x) => sigmoid(weight * x + bias)}
-            showErrors
-            onPointMove={movePoint}
-            onPointAdd={addPoint}
-            ariaLabel="Training points"
-          />
-        </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Slider
-            label="Weight w"
-            min={-5}
-            max={5}
-            step={0.1}
-            value={weight}
-            accent="khelo"
-            onChange={(value) => {
-              setWeight(value);
-              saveSnapshot(trainStateRef.current, value, bias);
-            }}
-          />
-          <Slider
-            label="Bias b"
-            min={-5}
-            max={5}
-            step={0.1}
-            value={bias}
-            accent="khelo"
-            onChange={(value) => {
-              setBias(value);
-              saveSnapshot(trainStateRef.current, weight, value);
-            }}
-          />
-        </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
-          <Slider
-            label="Threshold"
-            min={0.1}
-            max={0.9}
-            step={0.05}
-            value={threshold}
-            accent="khelo"
-            onChange={setThreshold}
-          />
-        </div>
-        <div className="mt-5">
-          <Button
-            variant="secondary"
-            accent="khelo"
-            onClick={resetPoints}
-          >
-            Reset points
-          </Button>
-        </div>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Current log loss: ${logLoss.toFixed(2)}`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Accuracy at threshold ${threshold.toFixed(2)}: ${Math.round(samjho.accuracy * 100)}% (${samjho.rows.filter((row) => row.predictedClass === row.y).length} of ${samjho.rows.length} correct)`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {boundary === null
-            ? "Decision boundary: none yet, because w is 0 and every probability is 0.5."
-            : `Decision boundary: x = ${boundary.toFixed(2)}`}
-        </p>
       </div>
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.samjho.title}</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {content.samjho.sentences.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={content.samjho.formula.latex}
             plain={content.samjho.formula.plain}
@@ -590,10 +591,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Your boundary, point by point
         </h3>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
@@ -646,31 +647,32 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             </tfoot>
           </table>
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`Add the log loss of every point, then divide by the number of points. That average is the log loss: ${samjho.logLossTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.logLoss.toFixed(2)}.`}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           How the boundary moves next
         </h3>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           The gradient says which way to move w and b, and how strongly.
           Training moves against it.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Gradient for w: ${samjho.gradientWeight.toFixed(2)}`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Gradient for b: ${samjho.gradientBias.toFixed(2)}`}
         </p>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`After one step at learning rate ${learningRate}: w = ${samjho.nextWeight.toFixed(4)}, b = ${samjho.nextBias.toFixed(4)}.`}
         </p>
       </div>
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Train the boundary</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Train the boundary</h2>
         <TrainGoal
+          goalMet={trainedLoss !== null && trainedLoss < 0.2}
           goal={`Bring the log loss below 0.20 within 100 steps on the current ${points.length} points. Press Step to train one step at a time, or Play to run.`}
           warning={
             goalImpossible
@@ -682,7 +684,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           lossName={content.train.lossName}
           detail={`It starts at w = 0, b = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}
         />
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <ul className="mt-2 flex flex-wrap gap-2 text-sm leading-6 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>
               <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
@@ -691,7 +693,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5">
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -710,7 +712,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             onLearningRateChange={handleLearningRateChange}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {lossStatus.text}
         </p>
         {diverged ? (
@@ -730,15 +732,16 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           </p>
         ) : null}
         {shownMechanics ? (
-          <div className="mt-5">
+          <details className="lab-disclosure mt-2">
+            <summary>Step mechanics, forward pass to update</summary>
             <TrainMechanics
               mechanics={shownMechanics}
               completed={lastMechanics !== null}
               variant="logistic"
             />
-          </div>
+          </details>
         ) : null}
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
@@ -746,7 +749,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             lossLabel="Log loss"
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last training steps of this run, with the exact weight and bias change and log loss change each step made"
@@ -759,10 +762,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             emptyText="No training steps yet. Press Step or Play and the last five steps will appear here."
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <CostExplorer data={costExplorerData} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <CompareMode
             lossLabel="log loss"
             startLabel="w = 0, b = 0"
@@ -781,32 +784,32 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first and third challenges use your trained loss, and the hidden challenge uses the hidden loss of your Khelo boundary. Train first if you have no loss yet.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained loss yet. Train in the Train step to get one."
             : `Current loss (log loss): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
         {restored ? (
-          <p className="mt-3 text-base leading-7 text-muted">
+          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
             Your trained loss and Khelo boundary were restored from
             your last visit. Points you moved and the step by step
             history are session only and start fresh.
           </p>
         ) : null}
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Hidden dataset loss (log loss): ${hiddenLoss.toFixed(4)} from the Khelo boundary. Move the weight and bias sliders in Khelo to fit it.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
             onComplete={handleQuizComplete}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={content.challenges}
             labState={{

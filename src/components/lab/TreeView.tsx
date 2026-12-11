@@ -29,7 +29,7 @@ function TreeNodeView({
     return (
       <div
         data-testid="tree-node"
-        className="rounded-lg border-2 border-[#4ade80] bg-surface-raised px-3 py-2"
+        className="rounded-lg border-2 border-[#4ade80] bg-surface-raised px-2 py-1.5"
       >
         <p className="font-medium text-foreground">
           {`Leaf: class ${node.prediction}`}
@@ -44,7 +44,7 @@ function TreeNodeView({
   return (
     <div
       data-testid="tree-node"
-      className="rounded-lg border-2 border-[#fbbf24] bg-surface px-3 py-2"
+      className="rounded-lg border-2 border-[#fbbf24] bg-surface px-2 py-1.5"
     >
       <p className="font-medium text-foreground">
         {`${featureName} <= ${node.threshold}`}
@@ -52,7 +52,7 @@ function TreeNodeView({
       <p className="mt-1 font-mono text-sm text-foreground">
         {`${node.samples} points, entropy ${node.entropy.toFixed(2)}`}
       </p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         <div>
           <p className="mb-1 text-sm font-semibold text-muted">Left</p>
           {node.left ? (

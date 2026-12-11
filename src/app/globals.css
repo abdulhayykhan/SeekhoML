@@ -13,7 +13,7 @@
   --lab-surface-raised: #16223c;
   --lab-border: #243349;
   --lab-text: #eef2f8;
-  --lab-muted-text: #94a3b8;
+  --lab-muted-text: #a8b6c8;
   --lab-dekho: #2dd4bf;
   --lab-khelo: #818cf8;
   --lab-samjho: #a78bfa;
@@ -26,7 +26,7 @@
   --lab-chart-5: #4ade80;
   --lab-chart-6: #fb7185;
   --lab-chart-grid: #243349;
-  --lab-chart-axis: #94a3b8;
+  --lab-chart-axis: #a8b6c8;
   --lab-border-width: 2px;
   --lab-border-width-thick: 3px;
   --lab-shadow-color: #000000;
@@ -39,7 +39,7 @@
   --lab-glass-background-strong: rgba(255, 255, 255, 0.09);
   --lab-glass-border: rgba(255, 255, 255, 0.18);
   --lab-glass-highlight: rgba(255, 255, 255, 0.28);
-  --lab-glass-blur: 16px;
+  --lab-glass-blur: 8px;
   --lab-glass-inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.04);
   --lab-motion-fast: 0.15s;
   --lab-motion-base: 0.25s;
@@ -113,7 +113,7 @@ body {
     background: var(--lab-surface);
     border: var(--lab-border-width) solid var(--lab-border);
     border-radius: var(--lab-radius-card);
-    padding: 1.25rem;
+    padding: 1rem;
     box-shadow: var(--lab-shadow);
     transition:
       transform var(--lab-motion-base) var(--lab-motion-ease),
@@ -130,7 +130,7 @@ body {
     font-size: 1rem;
     font-weight: 700;
     color: var(--lab-text);
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
 
   .lab-glass {
@@ -147,7 +147,7 @@ body {
     backdrop-filter: blur(var(--lab-glass-blur)) saturate(1.4);
     border: 1px solid var(--lab-glass-border);
     border-radius: var(--lab-radius-card);
-    padding: 1.25rem;
+    padding: 1rem;
     box-shadow:
       var(--lab-glass-inner-glow),
       0 12px 32px rgba(0, 0, 0, 0.35);
@@ -184,7 +184,7 @@ body {
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--lab-radius-button);
-    padding: 0.625rem 1.25rem;
+    padding: 0.625rem 1rem;
     min-height: 2.75rem;
     font-size: 0.875rem;
     font-weight: 700;
@@ -353,6 +353,47 @@ body {
 
   .lab-motion-lift:hover {
     transform: translate(-2px, -2px);
+  }
+}
+
+/*
+ * Viewport-fit chart frame, audit fix pass group 4. The frame width
+ * is the smaller of the column width and the width that makes the
+ * chart exactly --chart-max-height tall at its aspect ratio, so the
+ * chart never fills the whole viewport height and never letterboxes
+ * inside a wider box. Controls, live values, and step navigation
+ * keep room on the same screen.
+ */
+.lab-chart-fit {
+  width: min(100%, calc(var(--chart-max-height, 40dvh) * var(--chart-aspect, 1.5556)));
+  margin-inline: auto;
+}
+
+details.lab-disclosure > summary {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lab-text);
+}
+
+@media (max-width: 640px) {
+  /*
+   * Finding 30: backdrop blur over the large lab shell panel is the
+   * most expensive paint on a phone. Drop the blur on small screens
+   * and keep the glass gradient, border, and highlight, so the look
+   * stays and scrolling stays smooth.
+   */
+  .lab-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 0.75rem;
+  }
+
+  .lab-card {
+    padding: 0.75rem;
   }
 }
 

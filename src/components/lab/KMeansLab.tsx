@@ -34,14 +34,13 @@ import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
-import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
-import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import type { StepId } from "@/lib/design-tokens";
@@ -234,6 +233,13 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     resetTraining(k, INITIAL_POINTS);
   }
 
+  function resetAll() {
+    setPoints(INITIAL_POINTS);
+    setK(2);
+    setTestPoint(INITIAL_TEST_POINT);
+    resetTraining(2, INITIAL_POINTS, INITIAL_TEST_POINT);
+  }
+
   // Audit B2 and B7: goal text follows the current K and points.
   // WCSS below 12 is impossible when even the converged WCSS at
   // this K stays at or above 12, for example 107 at K = 1.
@@ -300,8 +306,9 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
         title={content.dekho.title}
         stages={content.dekho.stages}
         points={INITIAL_POINTS}
-        xDomain={[0, 7]}
-        yDomain={[0, 7]}
+        xDomain={[-0.5, 7.5]}
+        yDomain={[-0.5, 7.5]}
+        legendLabels={["Cluster 0", "Cluster 1"]}
         lossLabel="WCSS"
         lossEmptyText="No centroids yet"
         visualState={kmeansDekhoVisualState}
@@ -309,13 +316,71 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.khelo.title}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Drag a training point to move it, or tap empty space to add a
           point. Drag the amber diamond to move the test point, and
           move the K slider to change how many clusters the points are
           grouped into. The amber squares are the centroids, and the
           points are coloured by cluster.
+        </p>
+        <div className="mt-2">
+          <ScatterPlot
+            points={points}
+            xDomain={[-0.5, 7.5]}
+            yDomain={[-0.5, 7.5]}
+            classLabels={["Cluster 0", "Cluster 1"]}
+            pointClasses={samjho.rows.map((row) => row.cluster)}
+            centroids={samjho.convergedCentroids.map(([x, y]) => ({ x, y }))}
+            testPoint={testPoint}
+            onTestPointMove={moveTestPoint}
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Slider
+            label="K"
+            min={1}
+            max={4}
+            step={1}
+            value={k}
+            accent="khelo"
+            onChange={handleKChange}
+          />
+          <Slider
+            label="Test point x"
+            min={0}
+            max={7}
+            step={0.5}
+            value={testPoint.x}
+            accent="khelo"
+            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
+          />
+        </div>
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
+          <Slider
+            label="Test point y"
+            min={0}
+            max={7}
+            step={0.5}
+            value={testPoint.y}
+            accent="khelo"
+            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
+          />
+        </div>
+        <KheloResetControls onResetPoints={resetPoints} onResetAll={resetAll} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: cluster ${samjho.testPointCluster} at K = ${k}`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`WCSS: ${samjho.convergedWcss.toFixed(2)} at K = ${k}`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {samjho.clusterSizes
+            .map((size, index) => `Cluster ${index} has ${size} points`)
+            .join(", ")}
         </p>
         <KheloGuide
           terms={[
@@ -340,78 +405,17 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
           ]}
           carryOver="Points you move or add, and your K, are used again in Train Karo and Test Karo, and changing them resets the trained centroids. The centroids shown here are the final ones for your K. Train Karo starts again from the starting centroids and moves them step by step. The test point is assigned to a cluster in Test Karo."
         />
-        <div className="mt-4">
-          <ScatterPlot
-            points={points}
-            xDomain={[0, 7]}
-            yDomain={[0, 7]}
-            pointClasses={samjho.rows.map((row) => row.cluster)}
-            centroids={samjho.convergedCentroids.map(([x, y]) => ({ x, y }))}
-            testPoint={testPoint}
-            onTestPointMove={moveTestPoint}
-            onPointMove={movePoint}
-            onPointAdd={addPoint}
-            ariaLabel="Training points"
-          />
-        </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Slider
-            label="K"
-            min={1}
-            max={4}
-            step={1}
-            value={k}
-            accent="khelo"
-            onChange={handleKChange}
-          />
-          <Slider
-            label="Test point x"
-            min={0}
-            max={7}
-            step={0.5}
-            value={testPoint.x}
-            accent="khelo"
-            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
-          />
-        </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
-          <Slider
-            label="Test point y"
-            min={0}
-            max={7}
-            step={0.5}
-            value={testPoint.y}
-            accent="khelo"
-            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
-          />
-        </div>
-        <div className="mt-5">
-          <Button variant="secondary" accent="khelo" onClick={resetPoints}>
-            Reset points
-          </Button>
-        </div>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: cluster ${samjho.testPointCluster} at K = ${k}`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`WCSS: ${samjho.convergedWcss.toFixed(2)} at K = ${k}`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {samjho.clusterSizes
-            .map((size, index) => `Cluster ${index} has ${size} points`)
-            .join(", ")}
-        </p>
       </div>
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.samjho.title}</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {content.samjho.sentences.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={content.samjho.formula.latex}
             plain={content.samjho.formula.plain}
@@ -429,13 +433,13 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Starting centroids ${formatCentroids(samjho.initialCentroids)}, WCSS ${samjho.initialWcss.toFixed(2)}. After training the centroids are ${formatCentroids(samjho.convergedCentroids)}, WCSS ${samjho.convergedWcss.toFixed(2)}.`}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Every point and its cluster
         </h3>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
@@ -468,21 +472,21 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) is assigned to cluster ${samjho.testPointCluster}, distance ${samjho.testPointDistance.toFixed(2)} from its centroid.`}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">WCSS by K</h3>
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">WCSS by K</h3>
         <div className="mt-3 space-y-3">
           {samjho.wcssByK.map((entry) => (
             <p
               key={entry.k}
-              className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
+              className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground"
             >
               {`K = ${entry.k}: WCSS ${entry.wcss.toFixed(2)}`}
             </p>
           ))}
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           The WCSS falls from 107 at K = 1 to 11 at K = 2, then only to
           8.17 at K = 3. The big fall ends at K = 2, so K = 2 is the
           elbow.
@@ -491,8 +495,9 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Move the centroids, one step at a time</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Move the centroids, one step at a time</h2>
         <TrainGoal
+          goalMet={trainedLoss !== null && trainedLoss < 12}
           goal={`At your current K = ${k}, bring the WCSS below 12, then keep stepping until the centroids settle and stop moving. On the current ${points.length} points the converged WCSS at K = ${k} is ${samjho.convergedWcss.toFixed(2)}.`}
           warning={
             goalImpossible
@@ -504,7 +509,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
           lossName={content.train.lossName}
           detail="Step runs one Lloyd iteration: every point joins its nearest centroid, then each centroid moves to the mean of its points. There is no learning rate to tune."
         />
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <ul className="mt-2 flex flex-wrap gap-2 text-sm leading-6 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>
               <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
@@ -513,7 +518,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5">
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -527,11 +532,11 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             onSpeedChange={setSpeed}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {trainStatus}
         </p>
         {shownTrainSteps.length > 0 ? (
-          <ol className="mt-5 space-y-3" aria-label="Training steps">
+          <ol className="mt-3 space-y-2" aria-label="Training steps">
             {shownTrainSteps.map((step) => (
               <li
                 key={step.step}
@@ -552,12 +557,12 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             {`Training converged at step ${trainState.step}. The centroids stopped moving and the WCSS stays ${trainedLoss?.toFixed(2)}. Press Reset to start to train again.`}
           </p>
         ) : null}
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           A larger K is not always better: at K = 4 the WCSS falls to
           5.33, but each cluster is only half a real group. Pick K at
           the elbow instead.
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
@@ -565,7 +570,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             decimals={2}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last Lloyd iterations of this run, with the exact centroid move and WCSS change each iteration made"
@@ -581,37 +586,37 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. All three challenges use the trained centroids, so train at least one step at K = 2 in the Train step first if you have no trained model yet.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained model yet. Train in the Train step to get one."
             : `Current loss (WCSS): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedPrediction === null
             ? `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: no trained model yet. Its true cluster is 1.`
             : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) assignment: cluster ${trainedPrediction} at K = ${k}. Its true cluster is 1.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`WCSS by K: ${wcssByKText}.`}
         </p>
         {restored ? (
-          <p className="mt-3 text-base leading-7 text-muted">
+          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
             Your trained WCSS and centroids were restored from your
             last visit. Points you moved and the step by step
             history are session only and start fresh.
           </p>
         ) : null}
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
             onComplete={handleQuizComplete}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={content.challenges}
             labState={{

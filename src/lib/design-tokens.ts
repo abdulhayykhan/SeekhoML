@@ -45,7 +45,7 @@ export const LAB_COLORS: LabColors = {
   surfaceRaised: "#16223c",
   border: "#243349",
   text: "#eef2f8",
-  mutedText: "#94a3b8",
+  mutedText: "#a8b6c8",
 };
 
 export interface ChartColors {
@@ -59,7 +59,7 @@ export const CHART_COLORS: ChartColors = {
   series: ["#2dd4bf", "#818cf8", "#a78bfa", "#fbbf24", "#4ade80", "#fb7185"],
   loss: "#fbbf24",
   grid: "#243349",
-  axis: "#94a3b8",
+  axis: "#a8b6c8",
 };
 
 export interface Fonts {
@@ -108,7 +108,7 @@ export const GLASS_TOKENS: GlassTokens = {
   backgroundStrong: "rgba(255, 255, 255, 0.09)",
   border: "rgba(255, 255, 255, 0.18)",
   highlight: "rgba(255, 255, 255, 0.28)",
-  blur: "16px",
+  blur: "8px",
   innerGlow:
     "inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.04)",
 };

@@ -38,7 +38,7 @@ import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
-import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { TreeView } from "./TreeView";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -46,7 +46,6 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
-import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import {
   HELD_OUT_DATASET_POINTS,
@@ -247,6 +246,16 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     resetTraining(maxDepth);
   }
 
+  function resetAll() {
+    setPoints(INITIAL_POINTS);
+    setFeature(0);
+    setThreshold(3);
+    setMaxDepth(2);
+    setTestPoint(INITIAL_TEST_POINT);
+    setNewPointClassIs1(false);
+    resetTraining(2, INITIAL_TEST_POINT);
+  }
+
   // Audit B2 and B7: goal text follows the current depth, points,
   // and test point. Error 0 is impossible when the full tree at
   // this depth still misclassifies points.
@@ -320,8 +329,8 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         title={content.dekho.title}
         stages={content.dekho.stages}
         points={INITIAL_POINTS}
-        xDomain={[0, 6]}
-        yDomain={[0, 6]}
+        xDomain={[-0.5, 6.5]}
+        yDomain={[-0.5, 6.5]}
         lossLabel="Classification error"
         lossEmptyText="No split yet"
         visualState={decisionTreeDekhoVisualState}
@@ -330,13 +339,103 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.khelo.title}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Drag a training point to move it, or tap empty space to add a
           point in the class the toggle picks. Drag the amber diamond
           to move the test point. Pick a feature and a threshold for a
           split, set the max depth, and watch the tree grow below.
         </p>
+        <div className="mt-2">
+          <ScatterPlot
+            points={points}
+            xDomain={[-0.5, 6.5]}
+            yDomain={[-0.5, 6.5]}
+            pointClasses={points.map((point) => point.class)}
+            testPoint={testPoint}
+            onTestPointMove={moveTestPoint}
+            onPointMove={movePoint}
+            onPointAdd={addPoint}
+            ariaLabel="Training points"
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Slider
+            label="Feature"
+            min={0}
+            max={1}
+            step={1}
+            value={feature}
+            accent="khelo"
+            onChange={setFeature}
+          />
+          <Slider
+            label="Threshold"
+            min={1.5}
+            max={4.5}
+            step={0.5}
+            value={threshold}
+            accent="khelo"
+            onChange={setThreshold}
+          />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Slider
+            label="Max depth"
+            min={1}
+            max={3}
+            step={1}
+            value={maxDepth}
+            accent="khelo"
+            onChange={handleMaxDepthChange}
+          />
+          <Slider
+            label="Test point x"
+            min={0}
+            max={6}
+            step={0.5}
+            value={testPoint.x}
+            accent="khelo"
+            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
+          />
+        </div>
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
+          <Slider
+            label="Test point y"
+            min={0}
+            max={6}
+            step={0.5}
+            value={testPoint.y}
+            accent="khelo"
+            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
+          />
+        </div>
+        <CheckboxField
+          label="New point class is 1"
+          checked={newPointClassIs1}
+          onChange={setNewPointClassIs1}
+        />
+        <KheloResetControls onResetPoints={resetPoints} onResetAll={resetAll} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Manual split x${feature + 1} <= ${threshold}: left ${manual.leftCounts[0]} of class 0 and ${manual.leftCounts[1]} of class 1, right ${manual.rightCounts[0]} of class 0 and ${manual.rightCounts[1]} of class 1, information gain ${manual.informationGain.toFixed(2)}`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {samjho.bestSplit
+            ? `Best split x${samjho.bestSplit.feature + 1} <= ${samjho.bestSplit.threshold}, information gain ${samjho.bestSplit.informationGain.toFixed(2)}`
+            : "No split lowers the entropy."}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.fullTreePrediction} at depth ${maxDepth}`}
+        </p>
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
+          {`Classification error: ${classificationError.toFixed(2)} at depth ${maxDepth}`}
+        </p>
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
+          The tree at max depth {maxDepth}
+        </h3>
+        <div className="mt-3">
+          <TreeView tree={fullTree} />
+        </div>
         <KheloGuide
           terms={[
             {
@@ -366,111 +465,17 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           ]}
           carryOver="Points you move or add, and your max depth, are used again in Train Karo and Test Karo, and changing them resets the trained tree. The feature and threshold manual split is only for exploring here, the tree picks its own splits when it trains. The test point is the point the trained tree labels in Test Karo."
         />
-        <div className="mt-4">
-          <ScatterPlot
-            points={points}
-            xDomain={[0, 6]}
-            yDomain={[0, 6]}
-            pointClasses={points.map((point) => point.class)}
-            testPoint={testPoint}
-            onTestPointMove={moveTestPoint}
-            onPointMove={movePoint}
-            onPointAdd={addPoint}
-            ariaLabel="Training points"
-          />
-        </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Slider
-            label="Feature"
-            min={0}
-            max={1}
-            step={1}
-            value={feature}
-            accent="khelo"
-            onChange={setFeature}
-          />
-          <Slider
-            label="Threshold"
-            min={1.5}
-            max={4.5}
-            step={0.5}
-            value={threshold}
-            accent="khelo"
-            onChange={setThreshold}
-          />
-        </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Slider
-            label="Max depth"
-            min={1}
-            max={3}
-            step={1}
-            value={maxDepth}
-            accent="khelo"
-            onChange={handleMaxDepthChange}
-          />
-          <Slider
-            label="Test point x"
-            min={0}
-            max={6}
-            step={0.5}
-            value={testPoint.x}
-            accent="khelo"
-            onChange={(value) => moveTestPoint({ ...testPoint, x: value })}
-          />
-        </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
-          <Slider
-            label="Test point y"
-            min={0}
-            max={6}
-            step={0.5}
-            value={testPoint.y}
-            accent="khelo"
-            onChange={(value) => moveTestPoint({ ...testPoint, y: value })}
-          />
-        </div>
-        <CheckboxField
-          label="New point class is 1"
-          checked={newPointClassIs1}
-          onChange={setNewPointClassIs1}
-        />
-        <div className="mt-5">
-          <Button variant="secondary" accent="khelo" onClick={resetPoints}>
-            Reset points
-          </Button>
-        </div>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Manual split x${feature + 1} <= ${threshold}: left ${manual.leftCounts[0]} of class 0 and ${manual.leftCounts[1]} of class 1, right ${manual.rightCounts[0]} of class 0 and ${manual.rightCounts[1]} of class 1, information gain ${manual.informationGain.toFixed(2)}`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {samjho.bestSplit
-            ? `Best split x${samjho.bestSplit.feature + 1} <= ${samjho.bestSplit.threshold}, information gain ${samjho.bestSplit.informationGain.toFixed(2)}`
-            : "No split lowers the entropy."}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${samjho.fullTreePrediction} at depth ${maxDepth}`}
-        </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
-          {`Classification error: ${classificationError.toFixed(2)} at depth ${maxDepth}`}
-        </p>
-        <h3 className="mt-6 text-lg font-semibold">
-          The tree at max depth {maxDepth}
-        </h3>
-        <div className="mt-3">
-          <TreeView tree={fullTree} />
-        </div>
       </div>
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.samjho.title}</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {content.samjho.sentences.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={content.samjho.formula.latex}
             plain={content.samjho.formula.plain}
@@ -488,13 +493,13 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Root: ${samjho.rootCounts[0]} of class 0 and ${samjho.rootCounts[1]} of class 1, entropy ${samjho.rootEntropy.toFixed(2)}, Gini ${samjho.rootGini.toFixed(2)}`}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Candidate splits, best first
         </h3>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
@@ -539,25 +544,25 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {samjho.leftChildSplit
             ? `The left child split is x${samjho.leftChildSplit.feature + 1} <= ${samjho.leftChildSplit.threshold}, with information gain ${samjho.leftChildSplit.informationGain.toFixed(2)} from an entropy of ${samjho.leftChildEntropy.toFixed(2)} to 0.`
             : "The left child needs no split."}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Classification error by depth
         </h3>
         <div className="mt-3 space-y-3">
           {samjho.errorByDepth.map((entry) => (
             <p
               key={entry.depth}
-              className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground"
+              className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground"
             >
               {`Depth ${entry.depth}: classification error ${entry.error.toFixed(2)}`}
             </p>
           ))}
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           Depth 0 here is one majority leaf, predicting class 1, so its
           error is 0.33. That is not the untrained starting leaf in Train
           Karo, which predicts class 0 and starts at error 0.67. A stump
@@ -569,8 +574,9 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Grow the tree, one split at a time</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Grow the tree, one split at a time</h2>
         <TrainGoal
+          goalMet={trainState.step > 0 && trainState.step >= trainSteps.totalSplits}
           goal={`Train at your current max depth of ${maxDepth}, on the current ${points.length} points. The full tree error should reach ${classificationError.toFixed(2)} and the test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) should be class ${samjho.fullTreePrediction}.`}
           warning={
             goalImpossible
@@ -582,7 +588,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           lossName={content.train.lossName}
           detail={`Step grows the tree by one split, the leaf with the best information gain, within the max depth of ${maxDepth} you set in Khelo. There is no learning rate to tune.`}
         />
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <ul className="mt-2 flex flex-wrap gap-2 text-sm leading-6 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>
               <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
@@ -591,7 +597,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5">
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -605,11 +611,11 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             onSpeedChange={setSpeed}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {trainStatus}
         </p>
         {shownTrainSteps.length > 0 ? (
-          <ol className="mt-5 space-y-3" aria-label="Training steps">
+          <ol className="mt-3 space-y-2" aria-label="Training steps">
             {shownTrainSteps.map((step) => (
               <li
                 key={step.step}
@@ -630,22 +636,22 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             {`Tree complete at depth ${maxDepth}. Every leaf is pure, so a deeper tree adds no split. Press Reset to start to grow again.`}
           </p>
         ) : null}
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           Pruning note: a max depth of 3 adds no split on this data,
           because the depth 2 tree already has pure leaves. A stump
           at depth 1 is pruned too far: it has error 0.17.
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <TreeView tree={trainState.parameters.tree} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
             lossLabel="Classification error"
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last splits grown in this run. A tree has no gradient parameters, so the strip shows each split, its depth, and the classification error change it made"
@@ -669,39 +675,39 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. All three challenges use the trained tree, so train two steps at max depth 2 in the Train step first if you have no trained tree yet.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectiveTrainedLoss === null
             ? "No trained tree yet. Train in the Train step to get one."
             : `Current loss (classification error): ${effectiveTrainedLoss.toFixed(4)} after ${effectiveStep} training steps.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectivePrediction === null
             ? `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: no trained tree yet. Its true class is 1.`
             : `Test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) prediction: class ${effectivePrediction} at depth ${maxDepth}. Its true class is 1.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {effectiveAccuracy === null
             ? "Held-out accuracy: no trained tree yet."
             : `Held-out accuracy: ${effectiveAccuracy.toFixed(2)} (${effectiveCorrect} of ${HELD_OUT_DATASET_POINTS.length}) at depth ${maxDepth}.`}
         </p>
         {restoredSnapshot ? (
-          <p className="mt-3 text-base leading-7 text-muted">
+          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
             Your trained result was restored from your last visit.
             The tree splits and step by step history are session
             only, so train again to see them.
           </p>
         ) : null}
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
             onComplete={handleQuizComplete}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={content.challenges}
             labState={{

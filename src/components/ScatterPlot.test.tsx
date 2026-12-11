@@ -9,16 +9,17 @@ const POINTS = [
   { x: 8, y: 8 },
 ];
 
-// Plot size 560 by 360, margins top 16, right 16, bottom 32, left 40.
-// x maps 0..10 onto 40..544, y maps 0..10 onto 328..16.
+// Plot size 560 by 360, margins top 20, right 20, bottom 36, left 48
+// (group 4, B10: axis labels stay inside the plot).
+// x maps 0..10 onto 48..540, y maps 0..10 onto 324..20.
 function pointPixel(x: number, y: number) {
-  return { clientX: 40 + (x / 10) * 504, clientY: 328 - (y / 10) * 312 };
+  return { clientX: 48 + (x / 10) * 492, clientY: 324 - (y / 10) * 304 };
 }
 
 // A phone width render: the container reports 320px, so the plot scales
-// to 320 by 206 and x maps 0..10 onto 40..304, y maps 0..10 onto 174..16.
+// to 320 by 206 and x maps 0..10 onto 48..300, y maps 0..10 onto 170..20.
 function narrowPointPixel(x: number, y: number) {
-  return { clientX: 40 + (x / 10) * 264, clientY: 174 - (y / 10) * 158 };
+  return { clientX: 48 + (x / 10) * 252, clientY: 170 - (y / 10) * 150 };
 }
 
 // jsdom has no ResizeObserver. This mock reports a 320px wide container
@@ -170,16 +171,16 @@ describe("ScatterPlot", () => {
     renderPlot({ line: (x) => x, showErrors: true });
     const lines = screen.getAllByTestId("scatter-error-line");
     expect(lines).toHaveLength(3);
-    // Point (2, 4): x pixel 140.8, point y pixel 203.2, line y pixel 265.6.
+    // Point (2, 4): x pixel 146.4, point y pixel 202.4, line y pixel 263.2.
     const first = lines[0];
-    expect(parseFloat(first.getAttribute("x1") ?? "")).toBeCloseTo(140.8, 5);
-    expect(parseFloat(first.getAttribute("y1") ?? "")).toBeCloseTo(203.2, 5);
-    expect(parseFloat(first.getAttribute("x2") ?? "")).toBeCloseTo(140.8, 5);
-    expect(parseFloat(first.getAttribute("y2") ?? "")).toBeCloseTo(265.6, 5);
+    expect(parseFloat(first.getAttribute("x1") ?? "")).toBeCloseTo(146.4, 5);
+    expect(parseFloat(first.getAttribute("y1") ?? "")).toBeCloseTo(202.4, 5);
+    expect(parseFloat(first.getAttribute("x2") ?? "")).toBeCloseTo(146.4, 5);
+    expect(parseFloat(first.getAttribute("y2") ?? "")).toBeCloseTo(263.2, 5);
     // Point (5, 5) sits exactly on the line y = x, so its error line
     // has zero length.
     const second = lines[1];
-    expect(parseFloat(second.getAttribute("x1") ?? "")).toBeCloseTo(292, 5);
+    expect(parseFloat(second.getAttribute("x1") ?? "")).toBeCloseTo(294, 5);
     expect(parseFloat(second.getAttribute("y1") ?? "")).toBeCloseTo(172, 5);
     expect(parseFloat(second.getAttribute("y2") ?? "")).toBeCloseTo(172, 5);
   });
@@ -239,7 +240,7 @@ describe("ScatterPlot", () => {
       { x: number; y: number },
     ];
     expect(index).toBe(1);
-    expect(point.x).toBeCloseTo(6.06, 2);
+    expect(point.x).toBeCloseTo(6.11, 2);
   });
 
   it("does not add a point when a touch is cancelled before release", () => {
@@ -345,7 +346,7 @@ describe("ScatterPlot sizing, audit B1", () => {
     const plot = renderWithObserver();
     const frame = screen.getByTestId("scatter-plot-frame");
     expect(frame.style.aspectRatio).toBe("560 / 360");
-    expect(frame.style.width).toBe("100%");
+    expect(frame.style.width).toContain("dvh");
     expect(ControllableResizeObserver.observed).toEqual([frame]);
     expect(ControllableResizeObserver.observed).not.toContain(plot);
   });

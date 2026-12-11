@@ -13,9 +13,15 @@
  * the shared helpers in src/lib/lab/loss-status.ts, reading the
  * exact history the caller plotted, so a reset or a new run can
  * never leave a stale best marker or readout behind.
+ *
+ * Audit fix pass group 4, finding 10: the svg is h-auto w-full
+ * inside a dvh-capped frame whose width follows the chart aspect
+ * ratio, so it fills the frame on phones with no letterbox bands
+ * and never takes the whole viewport height.
  */
 
 import { useId, useMemo, useState } from "react";
+import { chartFitStyle } from "@/components/lab/chart-fit";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
 import { motion } from "framer-motion";
@@ -121,7 +127,7 @@ export function LossChart({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="rounded-lg border border-border bg-surface px-4 py-6"
+        className="rounded-lg border border-border bg-surface px-4 py-4"
         role="img"
         aria-label={`${lossLabel} chart, no training data yet`}
       >
@@ -154,11 +160,16 @@ export function LossChart({
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
     >
+      <div
+        data-testid="loss-chart-frame"
+        className="lab-chart-fit"
+        style={chartFitStyle("30dvh", width, height)}
+      >
       <svg
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        className="block max-w-full rounded-lg border border-border bg-surface"
+        className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
         role="group"
         aria-label={`${lossLabel} chart with ${lossHistory.length} points. ${resolvedBestLabel} ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step}. Hover or tap a point, or use the inspect slider, to read any ${stepLabel.toLowerCase()}.`}
       >
@@ -246,6 +257,7 @@ export function LossChart({
           {lossLabel}
         </text>
       </svg>
+      </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span>
           {`${resolvedBestLabel}: ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step} (green ring)`}

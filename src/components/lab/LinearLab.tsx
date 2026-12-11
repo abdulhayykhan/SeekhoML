@@ -46,7 +46,7 @@ import {
 import { LabShell } from "./LabShell";
 import { useLabProgress } from "./use-lab-progress";
 import { DekhoPlayer } from "./DekhoPlayer";
-import { KheloGuide, TrainGoal } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { HistoryStrip } from "./HistoryStrip";
@@ -57,7 +57,6 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot, type ScatterPoint } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
-import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import { computeHiddenLoss } from "@/lib/challenges/hidden-dataset";
@@ -268,6 +267,14 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     setPoints(INITIAL_POINTS);
   }
 
+  function resetAll() {
+    setPoints(INITIAL_POINTS);
+    setShowOutlier(false);
+    setSlope(0);
+    setIntercept(0);
+    saveSnapshot(trainStateRef.current, 0, 0);
+  }
+
   // Audit B2: the outlier, or moved points, can make the MSE goal
   // impossible. Warn with the exact floor and offer a reset here.
   const bestMse = bestPossibleMse(allPoints);
@@ -468,32 +475,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">{content.khelo.title}</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.khelo.title}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Drag a point to move it, tap empty space to add a point, and move
           the line with the sliders. Watch the MSE change as the line fits
           better or worse.
         </p>
-        <KheloGuide
-          terms={[
-            { term: "Slope m", meaning: "how steep the line is." },
-            {
-              term: "Intercept c",
-              meaning: "where the line crosses the y axis, at x = 0.",
-            },
-            {
-              term: "Outlier",
-              meaning: "a point far from the other points.",
-            },
-            {
-              term: "MSE",
-              meaning:
-                "mean squared error, the average squared miss. Lower is better.",
-            },
-          ]}
-          carryOver="Points you move or add, and the outlier if you show it, are used again in Samjho and Train Karo. Your slope and intercept are used in Samjho and in the hidden challenge in Test Karo. Training itself starts from m = 0, c = 0, not from your Khelo line."
-        />
-        <div className="mt-4">
+        <div className="mt-2">
           <ScatterPlot
             points={allPoints}
             xDomain={[0, 6]}
@@ -505,7 +493,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             ariaLabel="Training points"
           />
         </div>
-        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-2 gap-3">
           <Slider
             label="Slope m"
             min={-5}
@@ -536,21 +524,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           checked={showOutlier}
           onChange={setShowOutlier}
         />
-        <div className="mt-5">
-          <Button
-            variant="secondary"
-            accent="khelo"
-            onClick={resetPoints}
-          >
-            Reset points
-          </Button>
-        </div>
+        <KheloResetControls onResetPoints={resetPoints} onResetAll={resetAll} />
         {showOutlier ? (
           <div className="mt-3 space-y-3">
-            <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+            <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
               {`MSE with outlier: ${mse.toFixed(2)}`}
             </p>
-            <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+            <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
               {`MSE without outlier: ${mseWithoutOutlier.toFixed(2)}`}
             </p>
             <p className="text-base leading-7 text-muted">
@@ -558,21 +538,40 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             </p>
           </div>
         ) : (
-          <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Current MSE: ${mse.toFixed(2)}`}
           </p>
         )}
+        <KheloGuide
+          terms={[
+            { term: "Slope m", meaning: "how steep the line is." },
+            {
+              term: "Intercept c",
+              meaning: "where the line crosses the y axis, at x = 0.",
+            },
+            {
+              term: "Outlier",
+              meaning: "a point far from the other points.",
+            },
+            {
+              term: "MSE",
+              meaning:
+                "mean squared error, the average squared miss. Lower is better.",
+            },
+          ]}
+          carryOver="Points you move or add, and the outlier if you show it, are used again in Samjho and Train Karo. Your slope and intercept are used in Samjho and in the hidden challenge in Test Karo. Training itself starts from m = 0, c = 0, not from your Khelo line."
+        />
       </div>
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">{content.samjho.title}</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">{content.samjho.title}</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {content.samjho.sentences.map((sentence) => (
             <li key={sentence}>{sentence}</li>
           ))}
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={content.samjho.formula.latex}
             plain={content.samjho.formula.plain}
@@ -589,10 +588,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           Your line, point by point
         </h3>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-2 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
@@ -641,31 +640,32 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             </tfoot>
           </table>
         </div>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`MSE is the mean of the squared errors: ${samjho.squaredErrorTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.mse.toFixed(2)}.`}
         </p>
-        <h3 className="mt-6 text-lg font-semibold">
+        <h3 className="mt-4 text-base font-semibold sm:text-lg">
           How the line moves next
         </h3>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           The gradient says which way to move m and c, and how strongly.
           Training moves against it.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Gradient for m: ${samjho.gradientSlope.toFixed(2)}`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Gradient for c: ${samjho.gradientIntercept.toFixed(2)}`}
         </p>
-        <p className="mt-3 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`After one step at learning rate ${learningRate}: m = ${samjho.nextSlope.toFixed(4)}, c = ${samjho.nextIntercept.toFixed(4)}.`}
         </p>
       </div>
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Train the line</h2>
+        <h2 className="text-lg font-semibold sm:text-xl">Train the line</h2>
         <TrainGoal
+          goalMet={trainedLoss !== null && trainedLoss < 0.05}
           goal={`Bring the MSE below 0.05 within 100 steps on the current ${allPoints.length} points${showOutlier ? ", including the outlier" : ""}. Press Step to train one step at a time, or Play to run.`}
           warning={
             goalImpossible
@@ -677,7 +677,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           lossName={content.train.lossName}
           detail={`It starts at m = 0, c = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}
         />
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <ul className="mt-2 flex flex-wrap gap-2 text-sm leading-6 text-muted">
           {content.train.updateRules.map((rule) => (
             <li key={rule.parameter}>
               <code className="rounded bg-surface-raised px-2 py-1 font-mono text-sm text-foreground">
@@ -686,7 +686,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5">
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -705,7 +705,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             onLearningRateChange={handleLearningRateChange}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {lossStatus.text}
         </p>
         {diverged ? (
@@ -724,14 +724,15 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           </p>
         ) : null}
         {shownMechanics ? (
-          <div className="mt-5">
+          <details className="lab-disclosure mt-2">
+            <summary>Step mechanics, forward pass to update</summary>
             <TrainMechanics
               mechanics={shownMechanics}
               completed={lastMechanics !== null}
             />
-          </div>
+          </details>
         ) : null}
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
@@ -739,7 +740,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             lossLabel="MSE"
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last training steps of this run, with the exact slope and intercept change and MSE change each step made"
@@ -752,10 +753,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             emptyText="No training steps yet. Press Step or Play and the last five steps will appear here."
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <CostExplorer data={costExplorerData} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <CompareMode
             lossLabel="MSE"
             startLabel="m = 0, c = 0"
@@ -774,32 +775,32 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Answer ${content.quiz.length} quiz questions, then check the ${content.challenges.length} challenges. The first and third challenges use your trained loss, and the hidden challenge uses the hidden loss of your Khelo line. Train first if you have no loss yet.`}
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {trainedLoss === null
             ? "No trained loss yet. Train in the Train step to get one."
             : `Current loss (MSE): ${trainedLoss.toFixed(4)} after ${trainState.step} training steps.`}
         </p>
         {restored ? (
-          <p className="mt-3 text-base leading-7 text-muted">
+          <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
             Your trained loss and Khelo line were restored from your
             last visit. Points you moved and the step by step history
             are session only and start fresh.
           </p>
         ) : null}
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Hidden dataset loss (MSE): ${hiddenLoss.toFixed(4)} from the Khelo line. Move the slope and intercept sliders in Khelo to fit it.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine
             questions={content.quiz}
             onComplete={handleQuizComplete}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={content.challenges}
             labState={{

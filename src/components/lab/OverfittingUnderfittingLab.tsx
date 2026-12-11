@@ -33,6 +33,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
+import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
@@ -156,11 +157,11 @@ export function OverfittingUnderfittingLab({
 
   function errorCards(currentFit: FitResult) {
     return (
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Train MSE: ${mse(currentFit.trainMse)} (8 seen points)`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Test MSE: ${mse(currentFit.testMse)} (7 held out points)${
             currentFit.degree === BEST_DEGREE ? " (lowest)" : ""
           }`}
@@ -190,13 +191,13 @@ export function OverfittingUnderfittingLab({
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <div>
-        <h2 className="text-xl font-semibold">Too simple, just right, too wiggly</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Too simple, just right, too wiggly</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           The same 8 train points and 7 held out test points, fitted
           with three polynomial degrees. Watch what happens to both
           errors as the curve gains freedom.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Dekho stages">
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Dekho stages">
           {DEKHO_STAGES.map((stage, index) => (
             <Button
               key={stage.title}
@@ -209,13 +210,13 @@ export function OverfittingUnderfittingLab({
             </Button>
           ))}
         </div>
-        <p className="mt-4 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {DEKHO_STAGES[dekhoStage].text}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           {scatter(dekhoFit, "Train and test points with the fitted curve")}
         </div>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-2 text-sm leading-5 text-muted">
           Sky points are the 8 train points. Rose points with amber
           rings are the 7 held out test points, never used for fitting.
         </p>
@@ -224,16 +225,16 @@ export function OverfittingUnderfittingLab({
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">Choose the complexity</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Choose the complexity</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Move the degree slider. Train error falls at every degree,
           but test error falls only to degree 2, then rises. That U
           shape is the whole lesson.
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           {scatter(fit, "Train and test points with the current fitted curve")}
         </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
           <Slider
             label="Polynomial degree"
             min={0}
@@ -244,11 +245,12 @@ export function OverfittingUnderfittingLab({
             onChange={setDegree}
           />
         </div>
-        <p className="mt-4 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <KheloResetControls onResetAll={() => setDegree(1)} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current degree: ${fit.degree} (${fit.zone}), ${fit.degree + 1} coefficients for 8 train points`}
         </p>
         {errorCards(fit)}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               Train and test MSE at every degree, computed from the points above
@@ -290,13 +292,13 @@ export function OverfittingUnderfittingLab({
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">One error formula, two datasets</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">One error formula, two datasets</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           <li>Underfitting: train and test error both high. The model is too simple.</li>
           <li>Good fit: test error at its lowest. The model matches the pattern.</li>
           <li>Overfitting: train error keeps falling while test error rises. The model memorises noise.</li>
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={"\\text{MSE} = \\frac{1}{n} \\sum (\\hat{y} - y)^2"}
             plain={`test MSE = ${fit.testSse.toFixed(4)} / 7 = ${mse(fit.testMse)} at degree ${fit.degree}`}
@@ -316,20 +318,25 @@ export function OverfittingUnderfittingLab({
             ]}
           />
         </div>
-        <p className="mt-4 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`At degree ${fit.degree} (${fit.zone}) the fit has ${fit.degree + 1} coefficients. Degree 2 is the good fit here: test MSE 0.0179, against 3.5648 at degree 1 and 1.1021 at degree 7.`}
         </p>
       </div>
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Raise the degree one step at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Raise the degree one step at a time</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Each step adds one coefficient and refits the 8 train
           points. The chart traces test MSE: down to degree 2, then
           back up as the curve starts memorising.
         </p>
-        <div className="mt-5">
+                {trainDegree >= 7 ? (
+          <p className="mt-2">
+<GoalMetBadge />
+          </p>
+        ) : null}
+<div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -343,11 +350,11 @@ export function OverfittingUnderfittingLab({
             onSpeedChange={setSpeed}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {trainMessages[trainDegree]}
         </p>
         {errorCards(trainFit)}
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={table
               .slice(0, trainDegree + 1)
@@ -362,7 +369,7 @@ export function OverfittingUnderfittingLab({
             }}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last degrees fitted in this run, with the coefficient count, train MSE, and the exact test MSE change each added degree made"
@@ -388,18 +395,18 @@ export function OverfittingUnderfittingLab({
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Answer 4 quiz questions, then check the challenge. The
           challenge reads the degree you set in the Khelo step.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current degree: ${fit.degree} (${fit.zone}). Train MSE ${mse(fit.trainMse)}, test MSE ${mse(fit.testMse)}.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine questions={OVERFITTING_QUIZ} onComplete={handleQuizComplete} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={[OVERFITTING_CHALLENGE]}
             labState={{

@@ -24,6 +24,7 @@
  */
 
 import { memo, useId, useMemo, useState } from "react";
+import { chartFitStyle } from "./chart-fit";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
 
@@ -165,7 +166,7 @@ export const CompareMode = memo(function CompareMode({
   return (
     <section
       aria-label="Compare two learning rates"
-      className="rounded-lg border border-border bg-surface px-4 py-5"
+      className="rounded-lg border border-border bg-surface px-3 py-3"
     >
       <h3 className="text-lg font-semibold text-foreground">
         Compare two learning rates
@@ -233,11 +234,16 @@ export const CompareMode = memo(function CompareMode({
               </span>
             ))}
           </div>
+          <div
+            data-testid="compare-chart-frame"
+            className="lab-chart-fit mt-2"
+            style={chartFitStyle("28dvh", WIDTH, HEIGHT)}
+          >
           <svg
             width={WIDTH}
             height={HEIGHT}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-            className="mt-2 block max-w-full rounded-lg border border-border bg-surface"
+            className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
             role="group"
             aria-label={`Compare chart, ${lossLabel} against training step. A is learning rate ${runs[0].learningRate}, B is learning rate ${runs[1].learningRate}. Hover or tap a point, or use the inspect slider, to read both values at a step.`}
           >
@@ -305,6 +311,7 @@ export const CompareMode = memo(function CompareMode({
               {lossLabel}
             </text>
           </svg>
+          </div>
           {chart.capped ? (
             <p className="mt-2 text-sm text-muted">
               {`The chart top is capped at ${lossLabel} ${formatCompareLoss(chart.yMax)} so the lower curve stays readable. Exact values are in the readout and summary below.`}

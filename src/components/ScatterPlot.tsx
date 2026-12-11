@@ -75,6 +75,8 @@ export interface ScatterPlotProps {
    * groups are different colours; without it every point is indigo.
    */
   pointClasses?: readonly number[];
+  /** Legend labels for point classes, Class 0 and Class 1 by default. */
+  classLabels?: readonly string[];
   /** A query point with no class yet, drawn as an amber diamond. */
   testPoint?: ScatterPoint | null;
   onTestPointMove?: (point: ScatterPoint) => void;
@@ -87,7 +89,7 @@ export interface ScatterPlotProps {
   centroids?: readonly ScatterPoint[];
 }
 
-const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
+const MARGIN = { top: 20, right: 20, bottom: 36, left: 48 };
 const HIT_RADIUS_PX = 16;
 const POINT_RADIUS_PX = 7;
 // Below this a measured width cannot be a real plot area (a collapsed
@@ -118,6 +120,7 @@ export function ScatterPlot({
   width = 560,
   height = 360,
   pointClasses,
+  classLabels = ["Class 0", "Class 1"],
   testPoint = null,
   onTestPointMove,
   highlightIndices,
@@ -547,8 +550,11 @@ export function ScatterPlot({
         data-testid="scatter-plot-frame"
         style={{
           position: "relative",
-          width: "100%",
-          maxWidth: width,
+          // Viewport fit, group 4: the frame is as wide as its
+          // column, but never taller than 38dvh at this aspect
+          // ratio, and centred when the cap makes it narrower.
+          width: `min(100%, ${width}px, calc(38dvh * ${width / height}))`,
+          marginInline: "auto",
           aspectRatio: `${width} / ${height}`,
         }}
       >
@@ -609,7 +615,7 @@ export function ScatterPlot({
             : null}
           <text
             x={MARGIN.left + innerWidth / 2}
-            y={effectiveHeight - 4}
+            y={effectiveHeight - 6}
             textAnchor="middle"
             fontSize={12}
             fill={CHART_COLORS.axis}
@@ -617,12 +623,12 @@ export function ScatterPlot({
             x
           </text>
           <text
-            x={12}
+            x={14}
             y={MARGIN.top + innerHeight / 2}
             textAnchor="middle"
             fontSize={12}
             fill={CHART_COLORS.axis}
-            transform={`rotate(-90 12 ${MARGIN.top + innerHeight / 2})`}
+            transform={`rotate(-90 14 ${MARGIN.top + innerHeight / 2})`}
           >
             y
           </text>
@@ -635,23 +641,52 @@ export function ScatterPlot({
         />
       </div>
       </div>
-      <p className="mt-2 text-sm text-muted">
+      {pointClasses ? (
+        <ul
+          aria-label="Point classes"
+          className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground"
+        >
+          {[...new Set(pointClasses)].sort().map((classIndex) => (
+            <li key={classIndex} className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rounded-full border border-white"
+                style={{
+                  background:
+                    CLUSTER_COLORS[classIndex] ?? CLUSTER_COLORS[0],
+                }}
+              />
+              <span>{classLabels[classIndex] ?? `Class ${classIndex}`}</span>
+            </li>
+          ))}
+          {testPoint ? (
+            <li className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rotate-45 border border-white bg-[#fbbf24]"
+              />
+              <span>Test point</span>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+      <p className="mt-1 text-sm leading-5 text-muted">
         <span className="font-medium text-foreground">{`${points.length} points`}</span>
         {centroids
-          ? ` ${centroids.length} centroids, drawn as amber squares.`
-          : ""}
+          ? `, ${centroids.length} centroids, drawn as amber squares.`
+          : "."}
         {testPoint
-          ? ` Test point at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}). Drag the amber diamond to move it.`
+          ? ` Test point at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}), drag the amber diamond.`
           : ""}
         {draggable
-          ? ". Drag a point to move it, or tap empty space to add a point."
-          : ". Dragging is off for this plot."}{" "}
+          ? " Drag a point, or tap empty space to add one."
+          : " Dragging is off."}{" "}
         {keyboardEnabled ? (
           <span role="status">
             {keyboardSelection.kind === "test" && testPoint
-              ? `Keyboard: test point selected at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}). Arrow keys move it, Shift plus arrow for a bigger move. Press [ or ] to choose a training point.`
+              ? `Keyboard: [ ] choose point, test point selected at (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}), arrows move it, Shift+arrow is bigger.`
               : selectedPoint
-                ? `Keyboard: point ${selectedPointIndex + 1} of ${points.length} selected at (${selectedPoint.x.toFixed(1)}, ${selectedPoint.y.toFixed(1)}). Use [ and ] to choose a point, arrow keys to move it, Shift plus arrow for a bigger move.${testPoint && onTestPointMove ? " Press T to select the test point." : ""}`
+                ? `Keyboard: [ ] choose, point ${selectedPointIndex + 1} of ${points.length} selected at (${selectedPoint.x.toFixed(1)}, ${selectedPoint.y.toFixed(1)}), arrows move it, Shift+arrow is bigger.${testPoint && onTestPointMove ? " T selects the test point." : ""}`
                 : ""}
           </span>
         ) : null}

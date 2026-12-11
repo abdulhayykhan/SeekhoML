@@ -121,6 +121,73 @@ accent colours.
   step, reachable steps, furthest visited step) live in
   `src/lib/lab/navigation.ts` and are tested without rendering.
 
+## Viewport-fit layout, audit fix pass group 4
+
+ABDI requirement: on any device size, the interactive core of a lab
+step, primary visual, main controls, key live value, and step
+navigation, fits one screen without scrolling to operate it. Long
+reading, tables, explanations, quiz review, and secondary panels may
+scroll. The contract is shared, so all 9 labs and all 5 step types
+follow it:
+
+- Shell: compact header row, one line tagline on phones, one row
+  StepNav at every width with 44px targets and readable Done badges
+  (finding 31), and Back and Next in a sticky bottom bar. Locked
+  steps use bright muted text, never half opacity, and muted text
+  and chart axes are `#a8b6c8`, AA on background, surface, and
+  raised surface (B19, ratios computed in tests).
+- Charts: the `lab-chart-fit` frame in `globals.css` sets width to
+  the smaller of the column width and the width that makes the
+  chart exactly `--chart-max-height` tall at `--chart-aspect`, so
+  aspect is preserved with no letterbox bands (finding 10). Caps:
+  Dekho 42dvh, ScatterPlot 38dvh, LossChart 30dvh, CostExplorer and
+  CompareMode 28dvh, foundations curves 32dvh. Their svgs are
+  `h-auto w-full`. ScatterPlot frames are centred and use the full
+  column width up to the cap, never a left half (B19).
+- Dekho: capped chart beside stage text, live loss, Play, Pause,
+  Replay, Step, stage dots, speed 0.5x, 1x, 2x, and a progress bar
+  on wide screens, compactly stacked on narrow ones.
+- Khelo: chart, sliders side by side, live value, and resets come
+  before the guide cards (B19). The guide is a collapsible
+  disclosure that starts open, after the core. Draggable charts
+  carry a short keyboard hint. Reset points keeps slider values
+  and says so, Reset all restores points and sliders, in model
+  labs and foundations alike.
+- Samjho: sentences stay at most 20 words, formula panels sit side
+  by side on wide screens, breakdown tables scroll inside 38dvh,
+  and the layout leaves room for live inputs in a later group.
+- Train Karo: compact goal with an explicit Goal met badge, rule
+  chips, compact TrainControls, step mechanics in a disclosure,
+  capped loss chart or compact tree, and live loss or metric.
+  History, cost, and compare stay secondary below the core.
+- Test Karo: question, options in two columns on wide screens with
+  44px targets, compact feedback, and compact challenge cards.
+  Results and review may scroll. Progress, quiz, and challenge
+  behaviour are unchanged by this group.
+- Classification charts (B10): Logistic, KNN, Decision Tree, and
+  K-Means Dekho and Khelo use padded domains, wider margins with
+  tick labels inside the plot, a visible Class 0 and Class 1 or
+  Cluster 0 and Cluster 1 legend, points inside the plot, and the
+  Dekho line clipped to the plot area. Linear keeps its standard
+  domain.
+- Glass and loading: blur is 8px, dropped on large glass panels at
+  640px and below while the gradient and border stay (finding
+  30). The LabLoader fallback is a skeleton in the compact shell
+  shape reserving nav, chart, and controls height (finding 40).
+- Verification and exception: jsdom class and style assertions in
+  `src/components/lab/audit-fixes-group4.test.tsx` cover every
+  step type in all 9 labs, dvh caps, compact nav, sticky step bar,
+  guide order, reset scope, goal met, contrast values, and the
+  loader skeleton. That is not a real browser measurement.
+  Playwright is not installed in this environment, and installing
+  it is a later audit group decision, so no real viewport height
+  claim is made from jsdom. The core is sized for typical desktop,
+  laptop, tablet, and phone heights. At 320 by 568 the chart, main
+  controls, live value, and sticky Next stay reachable together,
+  but stage descriptions, guides, tables, mechanics, history,
+  cost, compare, and quiz review may need a short scroll in some
+  steps, instead of unreadable text or targets below 44px.
+
 `src/components/lab/LinearLab.tsx` is the Linear Regression lab. It owns
 the draggable points, the slope and intercept, and the training state,
 and passes one panel per step to `LabShell`. Its Dekho panel is
@@ -951,6 +1018,16 @@ challenge pass, or give-up with old completed Test steps kept,
 known challenge counts on home cards, reset after confirm, export
 JSON shape, and home and About skip links, in
 `src/components/lab/audit-fixes-group2.test.tsx` and
-`src/lib/progress/progress.test.ts`. Run them with `npm test`. Typecheck with
+`src/lib/progress/progress.test.ts`. The audit fix pass group 3
+closed with 970 tests in 95 files. The audit fix pass group 4,
+viewport fit, closed with 1028 tests in 96 files: dvh-capped
+charts with aspect preserved, compact one row StepNav, sticky Back
+and Next, Khelo interactive content before the guide, reset scope
+labels and Reset all, Dekho speed and progress, Train Goal met,
+classification legends and padded domains, reduced glass blur,
+and the loader skeleton, for every step type in all 9 labs, in
+`src/components/lab/audit-fixes-group4.test.tsx`. Those are jsdom
+class and style assertions, not real browser viewport
+measurements. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

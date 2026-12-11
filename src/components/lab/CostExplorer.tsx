@@ -19,6 +19,7 @@
  */
 
 import { useId, useMemo, useState } from "react";
+import { chartFitStyle } from "./chart-fit";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
 
@@ -117,7 +118,7 @@ export function CostExplorer({ data }: { data: CostExplorerData }) {
   return (
     <section
       aria-label={data.title}
-      className="rounded-lg border border-border bg-surface px-4 py-4"
+      className="rounded-lg border border-border bg-surface px-3 py-3"
     >
       <h3 className="text-lg font-semibold">{data.title}</h3>
       <p className="mt-1 text-base leading-7 text-muted">
@@ -143,11 +144,16 @@ export function CostExplorer({ data }: { data: CostExplorerData }) {
           </button>
         ))}
       </div>
+      <div
+        data-testid="cost-chart-frame"
+        className="lab-chart-fit mt-3"
+        style={chartFitStyle("28dvh", WIDTH, HEIGHT)}
+      >
       <svg
         width={WIDTH}
         height={HEIGHT}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="mt-3 block max-w-full rounded-lg border border-border bg-surface"
+        className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
         role="group"
         aria-label={`${data.lossLabel} against ${parameter.label.toLowerCase()} ${parameter.symbol}. Current ${parameter.symbol} is ${parameter.current.toFixed(2)} with ${data.lossLabel} ${fmt(currentLoss)}. Hover or tap a point, or use the inspect slider, to read exact values.`}
       >
@@ -233,6 +239,7 @@ export function CostExplorer({ data }: { data: CostExplorerData }) {
           {data.lossLabel}
         </text>
       </svg>
+      </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <span>
           {`Current ${parameter.symbol} = ${parameter.current.toFixed(2)}, ${data.lossLabel} = ${fmt(currentLoss)} (amber dot)`}

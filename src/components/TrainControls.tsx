@@ -124,7 +124,7 @@ export function TrainControls({
     typeof onLearningRateChange === "function";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <div
         data-testid="train-announcement"
         aria-live="polite"
@@ -132,7 +132,7 @@ export function TrainControls({
       >
         {announcement}
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         <Button
           variant="primary"
           accent="train"
@@ -174,7 +174,7 @@ export function TrainControls({
           Jump to End
         </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium text-foreground">Speed</span>
         <div
           role="group"

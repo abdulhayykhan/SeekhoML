@@ -27,6 +27,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
+import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import {
@@ -125,12 +126,12 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <div>
-        <h2 className="text-xl font-semibold">Hold some data back</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Hold some data back</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Split first, then train. With 20 points and a 20% test share
           there are 16 train points and 4 test points.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Dekho stages">
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Dekho stages">
           {DEKHO_STAGES.map((stage, index) => (
             <Button
               key={stage.title}
@@ -143,29 +144,29 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             </Button>
           ))}
         </div>
-        <p className="mt-4 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {DEKHO_STAGES[dekhoStage].text}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <ScatterPlot
             points={points}
-            xDomain={[0, 6]}
-            yDomain={[0, 6]}
+            xDomain={[-0.5, 6.5]}
+            yDomain={[-0.5, 6.5]}
             pointClasses={pointClasses}
             highlightIndices={dekhoStage === 0 ? [] : dekhoSplit.testIndices}
             draggable={false}
             ariaLabel="Twenty points split into train and test"
           />
         </div>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-2 text-sm leading-5 text-muted">
           Sky points are class 0, rose points are class 1, and amber
           rings mark the held out test points.
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Train score: ${percent(dekhoSplit.trainAccuracy)} (${dekhoSplit.trainCorrect} of ${dekhoSplit.trainCount} seen points)`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Test score: ${percent(dekhoSplit.testAccuracy)} (${dekhoSplit.testCorrect} of ${dekhoSplit.testCount} new points)`}
           </p>
         </div>
@@ -173,24 +174,24 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">Choose the test share</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Choose the test share</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Move the slider and watch the ringed test points change. A
           bigger test set leaves fewer points to learn from. A smaller
           test set gives a score based on very few new points.
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <ScatterPlot
             points={points}
-            xDomain={[0, 6]}
-            yDomain={[0, 6]}
+            xDomain={[-0.5, 6.5]}
+            yDomain={[-0.5, 6.5]}
             pointClasses={pointClasses}
             highlightIndices={split.testIndices}
             draggable={false}
             ariaLabel="Points with the current test set ringed"
           />
         </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
           <Slider
             label="Test share percent"
             min={10}
@@ -201,17 +202,18 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             onChange={handleTestPercentChange}
           />
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <KheloResetControls onResetAll={() => handleTestPercentChange(20)} />
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Train: ${split.trainCount} points (${split.trainPercent}%)`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Test: ${split.testCount} points (${split.testPercent}%)`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Memorised train score: ${percent(split.trainAccuracy)}`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`New data test score: ${percent(split.testAccuracy)}`}
           </p>
         </div>
@@ -219,13 +221,13 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">The split in two formulas</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">The split in two formulas</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           <li>Split before training, never after.</li>
           <li>Do not look at the test set until the final score.</li>
           <li>A train score can reward memory. A test score rewards learning the pattern.</li>
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={"n_{test} = n \\times \\frac{p_{test}}{100}"}
             plain={`test count = ${split.total} x ${split.testPercent} / 100 = ${split.testCount}`}
@@ -246,20 +248,25 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <p className="mt-4 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`At this split the lookup remembers all ${split.trainCount} train labels, then guesses class ${split.majorityLabel} on new points and gets ${split.testCorrect} of ${split.testCount} right.`}
         </p>
       </div>
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">Split, memorise, predict, score</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Split, memorise, predict, score</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Step through the honest order. The split happens first, the
           lookup memorises only the train labels, and the test points
           are scored last.
         </p>
-        <div className="mt-5">
+                {trainStepCount >= 4 ? (
+          <p className="mt-2">
+<GoalMetBadge />
+          </p>
+        ) : null}
+<div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -273,16 +280,16 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             onSpeedChange={setSpeed}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {trainMessages[trainStepCount]}
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {trainStepCount >= 2
               ? `Train score so far: ${percent(split.trainAccuracy)} (${split.trainCorrect} of ${split.trainCount})`
               : "Train score so far: not scored yet"}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {trainStepCount >= 4
               ? `Test score: ${percent(split.testAccuracy)} (${split.testCorrect} of ${split.testCount})`
               : "Test score: held back until the last step"}
@@ -292,18 +299,18 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Answer 4 quiz questions, then check the challenge. The
           challenge reads the test share you set in the Khelo step.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current split: ${split.trainCount} train (${split.trainPercent}%), ${split.testCount} test (${split.testPercent}%). Test score ${percent(split.testAccuracy)}, train score ${percent(split.trainAccuracy)}.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine questions={TRAIN_TEST_QUIZ} onComplete={handleQuizComplete} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={[TRAIN_TEST_CHALLENGE]}
             labState={{

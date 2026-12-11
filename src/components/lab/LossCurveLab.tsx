@@ -30,6 +30,7 @@
  */
 
 import { useId, useRef, useState, type ReactNode } from "react";
+import { chartFitStyle } from "./chart-fit";
 
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
@@ -40,6 +41,7 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
+import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import {
@@ -145,9 +147,10 @@ function CurveChart({
   );
   return (
     <div>
+      <div className="lab-chart-fit" style={chartFitStyle("32dvh", width, height)}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="block w-full max-w-full rounded-lg border border-border bg-surface"
+        className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
         role="group"
         aria-label={`${info.title} curve, train loss and validation loss by epoch, marked at epoch ${markerEpoch} with train loss ${fmt(marker.trainLoss)} and validation loss ${fmt(marker.validationLoss)}. Hover or tap a point, or use the inspect slider, to read any epoch.`}
       >
@@ -239,22 +242,23 @@ function CurveChart({
           stroke="#38bdf8"
           strokeWidth={2.5}
         />
-        <text x={left - 6} y={y(maxLoss) + 4} fontSize={12} fill="#94a3b8" textAnchor="end">
+        <text x={left - 6} y={y(maxLoss) + 4} fontSize={12} fill="#a8b6c8" textAnchor="end">
           {maxLoss.toFixed(1)}
         </text>
-        <text x={left - 6} y={height - bottom + 4} fontSize={12} fill="#94a3b8" textAnchor="end">
+        <text x={left - 6} y={height - bottom + 4} fontSize={12} fill="#a8b6c8" textAnchor="end">
           0
         </text>
         <text
           x={(left + width - right) / 2}
           y={height - 8}
           fontSize={12}
-          fill="#94a3b8"
+          fill="#a8b6c8"
           textAnchor="middle"
         >
           Epoch 0 to 10
         </text>
       </svg>
+      </div>
       <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <li className="flex items-center gap-2">
           <span
@@ -380,23 +384,23 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
 
   function pointCards(current: CurvePoint) {
     return (
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Epoch ${current.epoch} of ${MAX_EPOCH}`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Train loss: ${fmt(current.trainLoss)}`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Validation loss: ${fmt(current.validationLoss)}`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Gap, validation minus train: ${fmt(current.gap)}`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Train change from previous epoch: ${fmtChange(current.trainChange)}`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Validation change from previous epoch: ${fmtChange(current.validationChange)}`}
         </p>
       </div>
@@ -420,15 +424,15 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <div>
-        <h2 className="text-xl font-semibold">Four shapes, four different stories</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Four shapes, four different stories</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           A loss curve plots loss against epoch. Train loss is the
           error on data the model learns from, validation loss is the
           error on held out data it has not learned from. Read the
           direction of both lines and the gap between them. Switch
           between the four shapes.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Curve shapes">
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Curve shapes">
           {CURVES.map((curve) => (
             <Button
               key={curve.id}
@@ -441,23 +445,23 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             </Button>
           ))}
         </div>
-        <p className="mt-4 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {dekhoInfo.reading}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <CurveChart curveId={dekhoCurve} upToEpoch={MAX_EPOCH} markerEpoch={MAX_EPOCH} />
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Train loss at epoch 10: ${fmt(dekhoSummary.endTrainLoss)} (from ${fmt(dekhoSummary.startTrainLoss)}, ${fmtPercent(dekhoSummary.trainPercentChange)})`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Validation loss at epoch 10: ${fmt(dekhoSummary.endValidationLoss)} (from ${fmt(dekhoSummary.startValidationLoss)}, ${fmtPercent(dekhoSummary.validationPercentChange)})`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Lowest validation loss at epoch ${dekhoSummary.bestValidationEpoch}: ${fmt(dekhoSummary.bestValidationLoss)}`}
           </p>
-          <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+          <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Validation rise from its lowest value to epoch 10: ${fmt(dekhoSummary.validationRiseFromBest)} (${fmtPercent(dekhoSummary.validationRiseFromBestPercent)})`}
           </p>
         </div>
@@ -470,14 +474,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">Switch the curve, scrub the epoch</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Switch the curve, scrub the epoch</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Choose a curve shape, then move the Epoch slider. Watch
           train loss, validation loss, the change from the previous
           epoch, and the diagnosis. On the overfitting curve, find
           where validation loss stops falling and starts rising.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Curve shapes">
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Curve shapes">
           {CURVES.map((curve) => (
             <Button
               key={curve.id}
@@ -490,10 +494,10 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             </Button>
           ))}
         </div>
-        <div className="mt-4">
+        <div className="mt-2">
           <CurveChart curveId={curveId} upToEpoch={MAX_EPOCH} markerEpoch={epoch} />
         </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
           <Slider
             label="Epoch"
             min={0}
@@ -504,12 +508,13 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             onChange={setEpoch}
           />
         </div>
-        <p className="mt-4 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <KheloResetControls onResetAll={() => { chooseCurve("falling"); setEpoch(0); }} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current curve: ${info.title}, epoch ${epoch}`}
         </p>
         {pointCards(point)}
         {diagnosisCard(diagnosis.headline, diagnosis.explanation, diagnosis.nextAction)}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               {`Train and validation loss at every epoch for the ${info.title} curve, computed from its formula`}
@@ -548,14 +553,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">Each shape is one simple formula</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Each shape is one simple formula</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           <li>One epoch is one full pass through the training data. Loss is an average error, lower is better, and its direction over epochs tells you what to do next.</li>
           <li>Train loss can fall just by memorising. Validation loss uses held out data, data the model never trained on, so it is the honest check.</li>
           <li>The change from the previous epoch shows the direction right now: negative is falling, positive is rising.</li>
           <li>A growing gap between validation and train loss is the overfitting signal.</li>
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={"L_{\\text{train}}(e) \\text{ and } L_{\\text{val}}(e), \\quad \\Delta L(e) = L(e) - L(e-1)"}
             plain={`train loss at epoch ${epoch} = ${info.trainFormula.replaceAll("e", String(epoch))} = ${fmt(point.trainLoss)} on the ${info.title} curve`}
@@ -583,7 +588,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <p className="mt-4 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`Change from previous epoch at epoch ${epoch}: train ${fmtChange(point.trainChange)}, validation ${fmtChange(point.validationChange)}. Switch the curve or move the Epoch slider in Khelo and these numbers follow. On the overfitting curve the validation change turns positive at epoch 6, one epoch after the lowest validation loss at epoch 5.`}
         </p>
         {diagnosisCard(diagnosis.headline, diagnosis.explanation, diagnosis.nextAction)}
@@ -591,11 +596,16 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">One epoch at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">One epoch at a time</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Step through the ${info.title} curve you chose in Khelo, one epoch at a time. The chart grows epoch by epoch and the diagnosis updates with it. On the overfitting curve, watch what happens after epoch 5.`}
         </p>
-        <div className="mt-5">
+                {trainEpoch >= MAX_EPOCH ? (
+          <p className="mt-2">
+<GoalMetBadge />
+          </p>
+        ) : null}
+<div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -609,14 +619,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             onSpeedChange={setSpeed}
           />
         </div>
-        <p className="mt-5 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {`Epoch ${trainEpoch} of ${MAX_EPOCH} on the ${info.title} curve.${
             trainEpoch === MAX_EPOCH
               ? " That is the last epoch. Reset to start to run it again, or choose another curve in Khelo."
               : " Press Step or Play for the next epoch."
           }`}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <CurveChart curveId={curveId} upToEpoch={trainEpoch} markerEpoch={trainEpoch} />
         </div>
         {pointCards(trainPoint)}
@@ -625,7 +635,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
           trainDiagnosis.explanation,
           trainDiagnosis.nextAction,
         )}
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={trainHistory}
             currentStep={trainEpoch}
@@ -635,7 +645,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             firstStep={0}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last epochs of the chosen curve in this run. There are no model parameters in this mini-lab, so the strip shows validation loss and the gap beside the train loss change"
@@ -662,19 +672,19 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Answer 4 quiz questions, then check the challenge. The
           challenge reads the curve and epoch you set in the Khelo
           step.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current choice from Khelo: ${info.title} curve at epoch ${epoch}. Train loss ${fmt(point.trainLoss)}, validation loss ${fmt(point.validationLoss)}.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine questions={LOSS_CURVE_QUIZ} onComplete={handleQuizComplete} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={[LOSS_CURVE_CHALLENGE]}
             labState={{

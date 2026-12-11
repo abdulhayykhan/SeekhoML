@@ -225,7 +225,7 @@ export function ChallengePanel({
   ).length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="lab-card">
         <h3 className="lab-card-title">Challenges</h3>
         <p className="text-base font-semibold text-foreground">
@@ -253,7 +253,7 @@ export function ChallengePanel({
             transition={{ duration: 0.25, ease: "easeOut" }}
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h4 className="text-lg font-bold text-foreground">
+              <h4 className="text-base font-bold text-foreground">
                 {challenge.title}
               </h4>
               {state.passed ? (
@@ -269,7 +269,7 @@ export function ChallengePanel({
                 </span>
               ) : null}
             </div>
-            <p className="mt-2 text-base leading-7 text-muted">
+            <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
               {challenge.description}
             </p>
             <p className="mt-3 text-base text-foreground">
@@ -291,7 +291,7 @@ export function ChallengePanel({
                 }}
                 tabIndex={-1}
                 role="status"
-                className={`mt-3 rounded-lg border px-4 py-3 text-base leading-7 ${
+                className={`mt-3 rounded-lg border px-3 py-2 text-base leading-7 ${
                   state.passed ? "" : "text-foreground"
                 }`}
                 style={
@@ -308,7 +308,7 @@ export function ChallengePanel({
               </p>
             ) : null}
             {showHint ? (
-              <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 text-base leading-7 text-foreground">
+              <p className="mt-3 rounded-lg border border-border bg-surface-raised px-3 py-2 text-base leading-7 text-foreground">
                 <span className="font-semibold">Hint: </span>
                 {challenge.hint}
               </p>
@@ -320,7 +320,7 @@ export function ChallengePanel({
                 }}
                 data-testid="challenge-solution"
                 tabIndex={-1}
-                className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3"
+                className="mt-3 rounded-lg border border-border bg-surface-raised px-3 py-2"
               >
                 <p className="font-bold text-foreground">Solution</p>
                 <p className="mt-1 text-base leading-7 text-foreground">
@@ -333,7 +333,7 @@ export function ChallengePanel({
               </div>
             ) : null}
             {state.givenUp ? (
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   variant="primary"
                   accent="test"
@@ -344,7 +344,7 @@ export function ChallengePanel({
                 </Button>
               </div>
             ) : (
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   variant="primary"
                   accent="test"

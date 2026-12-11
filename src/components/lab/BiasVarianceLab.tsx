@@ -25,6 +25,7 @@
  */
 
 import { useRef, useState, type ReactNode } from "react";
+import { chartFitStyle } from "./chart-fit";
 
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
@@ -36,6 +37,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
+import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
@@ -91,9 +93,10 @@ function PredictionDots({ result }: { result: Decomposition }) {
   const x = (index: number) =>
     left + ((index + 0.5) / result.predictions.length) * (width - left - right);
   return (
+    <div className="lab-chart-fit" style={chartFitStyle("32dvh", width, height)}>
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="block w-full max-w-full rounded-lg border border-border bg-surface"
+      className="block h-auto w-full max-w-full rounded-lg border border-border bg-surface"
       role="img"
       aria-label={`Predictions at x = 0 from 8 training sets at flexibility ${result.flexibility}, mean prediction ${fmt(result.meanPrediction)}, true value 0`}
     >
@@ -141,12 +144,13 @@ function PredictionDots({ result }: { result: Decomposition }) {
         x={(left + width - right) / 2}
         y={height - 8}
         fontSize={12}
-        fill="#94a3b8"
+        fill="#a8b6c8"
         textAnchor="middle"
       >
         one dot per training set, prediction at x = 0
       </text>
     </svg>
+      </div>
   );
 }
 
@@ -155,7 +159,7 @@ function StackedBar({ result, maxTotal }: { result: Decomposition; maxTotal: num
   const segments = [
     { label: "Bias squared", value: result.biasSquared, color: "#fb7185" },
     { label: "Variance", value: result.variance, color: "#38bdf8" },
-    { label: "Irreducible noise", value: result.noise, color: "#94a3b8" },
+    { label: "Irreducible noise", value: result.noise, color: "#a8b6c8" },
   ];
   return (
     <div>
@@ -254,17 +258,17 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
 
   function decompositionCards(current: Decomposition) {
     return (
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Bias squared: ${fmt(current.biasSquared)} (mean prediction ${fmt(current.meanPrediction)}, true value 0)`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Variance: ${fmt(current.variance)} across 8 training sets`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Irreducible noise: ${fmt(current.noise)} at every flexibility`}
         </p>
-        <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Total expected squared error: ${fmt(current.total)}${
             current.flexibility === BEST_FLEXIBILITY ? " (lowest)" : ""
           }`}
@@ -276,8 +280,8 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
   const steps: Record<StepId, ReactNode> = {
     dekho: (
       <div>
-        <h2 className="text-xl font-semibold">Steady but wrong, or jumpy but centred</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Steady but wrong, or jumpy but centred</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           The true pattern is f(x) = x / 2 and we predict at x = 0,
           where the true value is 0. Eight possible training sets each
           have 5 noisy points at x = 1 to 5. The model averages the
@@ -285,7 +289,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
           uses only the nearest one. Watch the prediction dots and
           the stacked total.
         </p>
-        <div className="mt-4 flex flex-wrap gap-3" role="group" aria-label="Dekho stages">
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Dekho stages">
           {DEKHO_STAGES.map((stage, index) => (
             <Button
               key={stage.title}
@@ -298,13 +302,13 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             </Button>
           ))}
         </div>
-        <p className="mt-4 text-base leading-7 text-foreground" role="status">
+        <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
           {DEKHO_STAGES[dekhoStage].text}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <PredictionDots result={dekhoResult} />
         </div>
-        <div className="mt-4">
+        <div className="mt-2">
           <StackedBar result={dekhoResult} maxTotal={maxTotal} />
         </div>
         {decompositionCards(dekhoResult)}
@@ -312,16 +316,16 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     ),
     khelo: (
       <div>
-        <h2 className="text-xl font-semibold">Choose the flexibility</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Choose the flexibility</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Move the flexibility slider. Bias squared falls at every
           step and variance rises at every step, while noise stays
           fixed. The total is lowest in the middle, at flexibility 3.
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <PredictionDots result={result} />
         </div>
-        <div className="mt-5 sm:max-w-[calc(50%-0.625rem)]">
+        <div className="mt-2 sm:max-w-[calc(50%-0.625rem)]">
           <Slider
             label="Flexibility"
             min={1}
@@ -332,14 +336,15 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             onChange={setFlexibility}
           />
         </div>
-        <p className="mt-4 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <KheloResetControls onResetAll={() => setFlexibility(1)} />
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current flexibility: ${result.flexibility} (${result.zone}), averaging ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}`}
         </p>
-        <div className="mt-4">
+        <div className="mt-2">
           <StackedBar result={result} maxTotal={maxTotal} />
         </div>
         {decompositionCards(result)}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="mt-3 max-h-[38dvh] overflow-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="px-4 py-3 text-left font-medium text-foreground">
               Bias squared, variance, noise, and total at every flexibility, computed from the 8 training sets
@@ -387,13 +392,13 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     ),
     samjho: (
       <div>
-        <h2 className="text-xl font-semibold">Expected error has three parts</h2>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Expected error has three parts</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           <li>Bias: how far the mean prediction sits from the true value. Too simple means high bias.</li>
           <li>Variance: how much the prediction jumps between training sets. Too flexible means high variance.</li>
           <li>Irreducible noise: noise in the new observation itself. No model can remove it.</li>
         </ul>
-        <div className="mt-5 space-y-4">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <FormulaPanel
             latex={"\\mathbb{E}[(y - \\hat{y})^2] = \\text{Bias}^2 + \\text{Variance} + \\sigma^2"}
             plain={`total = ${fmt(result.biasSquared)} + ${fmt(result.variance)} + ${fmt(result.noise)} = ${fmt(result.total)} at flexibility ${result.flexibility}`}
@@ -413,18 +418,23 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             ]}
           />
         </div>
-        <p className="mt-4 text-base leading-7 text-muted">
+        <p className="mt-2 text-sm leading-6 text-muted sm:text-base">
           {`At flexibility ${result.flexibility} (${result.zone}) the model averages ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}. Flexibility 3 is balanced here: total 6.3333, against 7.0500 at flexibility 1 and 8.2500 at flexibility 5. Move the slider in Khelo and these numbers follow.`}
         </p>
       </div>
     ),
     train: (
       <div>
-        <h2 className="text-xl font-semibold">One training set at a time</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">One training set at a time</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Each step draws the next of the 8 training sets and predicts at x = 0 with your flexibility ${flexibility} choice from Khelo, averaging ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}. The running bias squared, variance, and total settle on the exact values after all 8 sets.`}
         </p>
-        <div className="mt-5">
+                {setsSeen >= 8 ? (
+          <p className="mt-2">
+<GoalMetBadge />
+          </p>
+        ) : null}
+<div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}
@@ -440,14 +450,14 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
         </div>
         {running && currentSet ? (
           <>
-            <p className="mt-5 text-base leading-7 text-foreground" role="status">
+            <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
               {`Step ${setsSeen} of 8: training set ${setsSeen} at flexibility ${flexibility} (${result.zone}). Ringed points are the ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"} being averaged, and the line is the true pattern f(x) = x / 2.${
                 setsSeen === TRAINING_SETS.length
                   ? " All 8 sets seen, so the running values are the exact decomposition."
                   : ""
               }`}
             </p>
-            <div className="mt-4">
+            <div className="mt-2">
               <ScatterPlot
                 points={currentSet.points}
                 xDomain={[-0.5, 5.5]}
@@ -461,28 +471,28 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
                 ariaLabel={`Training set ${setsSeen} points with the true pattern line`}
               />
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
                 {`Prediction at x = 0 from this set: ${fmt(running.predictions[setsSeen - 1])}`}
               </p>
-              <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+              <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
                 {`Running mean prediction: ${fmt(running.meanPrediction)} over ${setsSeen} set${setsSeen === 1 ? "" : "s"}`}
               </p>
-              <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+              <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
                 {`Running bias squared: ${fmt(running.biasSquared)}, running variance: ${fmt(running.variance)}`}
               </p>
-              <p className="rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+              <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
                 {`Running total: ${fmt(running.total)} (bias squared + variance + noise ${fmt(running.noise)})`}
               </p>
             </div>
           </>
         ) : (
-          <p className="mt-5 text-base leading-7 text-foreground" role="status">
+          <p className="mt-2 text-sm leading-6 text-foreground sm:text-base" role="status">
             Step 0 of 8: no training sets yet. Press Step or Play to
             draw the first training set.
           </p>
         )}
-        <div className="mt-5">
+        <div className="mt-3">
           <LossChart
             lossHistory={runningTotals}
             currentStep={setsSeen}
@@ -502,7 +512,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             }}
           />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <HistoryStrip
             title="History strip"
             caption="Last training sets drawn at the current flexibility, with the running mean prediction and the exact running total change each set made"
@@ -528,18 +538,18 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     ),
     test: (
       <div>
-        <h2 className="text-xl font-semibold">Test what you learned</h2>
-        <p className="mt-2 text-base leading-7 text-muted">
+        <h2 className="text-lg font-semibold sm:text-xl">Test what you learned</h2>
+        <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           Answer 4 quiz questions, then check the challenge. The
           challenge reads the flexibility you set in the Khelo step.
         </p>
-        <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
+        <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current flexibility: ${result.flexibility} (${result.zone}). Bias squared ${fmt(result.biasSquared)}, variance ${fmt(result.variance)}, total ${fmt(result.total)}.`}
         </p>
-        <div className="mt-5">
+        <div className="mt-3">
           <QuizEngine questions={BIAS_VARIANCE_QUIZ} onComplete={handleQuizComplete} />
         </div>
-        <div className="mt-5">
+        <div className="mt-3">
           <ChallengePanel
             challenges={[BIAS_VARIANCE_CHALLENGE]}
             labState={{

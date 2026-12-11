@@ -455,23 +455,23 @@ export function QuizEngine({
           ref={questionRef}
           data-testid="quiz-question"
           tabIndex={-1}
-          className="mt-3 text-lg font-semibold leading-8 text-foreground"
+          className="mt-2 text-base font-semibold leading-7 text-foreground sm:text-lg"
         >
           {question.question}
         </p>
-        <div className="mt-4 grid gap-3" role="group" aria-label="Answer options">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Answer options">
           {question.options.map((option, optionIndex) => {
             const isSelected = selectedOption === optionIndex;
             const isCorrectOption =
               optionIndex === question.correctOptionIndex;
             let optionClass =
-              "w-full rounded-lg border-2 border-border bg-surface-raised px-4 py-3 text-left text-base font-medium text-foreground transition hover:border-[#4ade80]";
+              "min-h-11 w-full rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-left text-base font-medium text-foreground transition hover:border-[#4ade80]";
             if (answered && isCorrectOption) {
               optionClass =
-                "w-full rounded-lg border-2 px-4 py-3 text-left text-base font-medium text-foreground transition";
+                "min-h-11 w-full rounded-lg border-2 px-3 py-2 text-left text-base font-medium text-foreground transition";
             } else if (answered && isSelected && !isCorrectOption) {
               optionClass =
-                "w-full rounded-lg border-2 px-4 py-3 text-left text-base font-medium text-foreground transition";
+                "min-h-11 w-full rounded-lg border-2 px-3 py-2 text-left text-base font-medium text-foreground transition";
             }
             return (
               <button
@@ -500,7 +500,7 @@ export function QuizEngine({
         {answered ? (
           <motion.div
             role="status"
-            className="mt-4 rounded-lg border px-4 py-3"
+            className="mt-3 rounded-lg border px-3 py-2"
             style={
               isCorrect
                 ? {
@@ -525,16 +525,16 @@ export function QuizEngine({
             <p className="mt-2 text-sm font-semibold text-foreground">
               Feedback on your answer
             </p>
-            <p className="mt-1 text-base leading-7 text-foreground">
+            <p className="mt-1 text-sm leading-6 text-foreground sm:text-base">
               {question.optionFeedback[selectedOption]}
             </p>
-            <p className="mt-2 text-base leading-7 text-muted">
+            <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
               {question.explanation}
             </p>
           </motion.div>
         ) : null}
         {answered ? (
-          <div className="mt-5">
+          <div className="mt-3">
             <Button ref={nextButtonRef} variant="primary" accent="test" onClick={goNext}>
               {isLastQuestion ? "See results" : "Next question"}
             </Button>

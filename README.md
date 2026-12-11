@@ -746,6 +746,69 @@ with interactive challenges.
   typecheck, lint, and build. The SonarCloud quality gate is
   checked after the push, as for every push to `main`.
 
+- **Audit fix pass, group 4, viewport fit: done.** ABDI asked that
+  everything adjust on one screen on any device size, because the
+  Linear Dekho chart filled the whole viewport and Play, the stage
+  text, and Next sat below the fold. The lab shell is now compact:
+  one header row, a one line tagline on phones, the five steps in
+  one compact row at every width instead of five stacked rows
+  (finding 31, about 380px before), and Back and Next in a sticky
+  bar that stays visible at the bottom of the viewport. Locked
+  steps keep AA contrast with bright muted text instead of half
+  opacity, and muted text and chart axes moved to `#a8b6c8`
+  (finding B19). Every chart is capped in dvh with its aspect
+  ratio preserved through the shared `lab-chart-fit` frame, so a
+  chart is never taller than its share of the screen and never
+  letterboxes: Dekho 42dvh, scatter 38dvh, loss 30dvh, cost and
+  compare 28dvh, foundations curves 32dvh, and LossChart,
+  CostExplorer, and CompareMode svgs are `h-auto w-full` inside
+  those frames (finding 10). Before and after, per step type, in
+  all 9 labs: Dekho before was a full width chart, then hint,
+  stage text, loss, and controls stacked below it, after is the
+  capped chart beside stage text, live loss, Play, Pause, Replay,
+  Step, stage dots, a new 0.5x, 1x, 2x speed control, and a
+  progress bar on wide screens, compactly stacked on narrow ones.
+  Khelo before put two guide cards above the chart, after puts
+  chart, sliders side by side, live value, and resets first, with
+  the guide after the core in a collapsible card that starts open
+  (B19), a short keyboard hint beside draggable charts, and Reset
+  all beside Reset points, labelled so it is clear Reset points
+  keeps slider values and Reset all restores points and sliders.
+  Samjho before stacked two formula panels and a long table,
+  after puts the formulas side by side on wide screens with the
+  breakdown table scrolling inside a 38dvh box, ready for live
+  inputs in a later group. Train Karo before stacked goal, rules,
+  controls, mechanics, and chart, after has a compact goal with
+  an explicit Goal met badge, rule chips, compact controls, step
+  mechanics in a disclosure, and the capped loss chart or tree
+  with the live metric. Test Karo before stacked tall options,
+  after has options in two columns on wide screens with 44px
+  targets, compact feedback, and compact challenge cards, while
+  results and review may scroll. Classification Dekho and Khelo
+  charts use padded domains, wider margins with tick labels
+  inside the plot, and a visible Class 0 and Class 1 legend, so
+  points sit inside the plot instead of on its edge (B10).
+  Glass blur is 8px instead of 16px and is dropped on the large
+  shell panel on small screens, keeping the glass gradient and
+  border (finding 30). The lab loading fallback is a skeleton in
+  the same compact shell shape, reserving nav, chart, and
+  controls height (finding 40). Honest limit: layout is proved
+  by jsdom class and style assertions for every step type in all
+  9 labs in `src/components/lab/audit-fixes-group4.test.tsx`, not
+  by a real browser measurement, because Playwright is not
+  installed in this environment and that decision belongs to a
+  later audit group. The core is sized for typical desktop,
+  laptop, tablet, and phone heights. On a very small phone such
+  as 320 by 568, the chart, main controls, live value, and the
+  sticky Next bar stay reachable together, but stage
+  descriptions, guide cards, tables, mechanics, history, cost,
+  compare, and quiz review are secondary and may need a short
+  scroll in some steps, rather than shrinking text below readable
+  size or touch targets below 44px. 1028 tests in 96
+  files passing with typecheck, lint, and build. The SonarCloud
+  quality gate is checked after the push, as for every push to
+  `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -1358,7 +1421,13 @@ The lab works on phone widths: the root viewport is `device-width` with
 initial scale 1, and `ScatterPlot` measures its container with a
 `ResizeObserver` so it shrinks to fit. Touch drag uses pointer events with
 pointer capture, a 16 rendered pixel touch hit radius, and a cancelled
-touch resets the drag instead of adding a point on release.
+touch resets the drag instead of adding a point on release. Every lab
+step is viewport fit: the interactive core, primary visual, main
+controls, key live value, and step navigation, is sized to one screen
+with dvh-capped charts, a compact one row step nav, and a sticky Back
+and Next bar, while long reading, tables, and review may scroll. See
+the group 4 note in Status for the per step before and after and the
+320 by 568 exception.
 
 ## How to add a model
 

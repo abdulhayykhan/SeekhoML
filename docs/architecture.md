@@ -308,7 +308,16 @@ by the lab panels:
 - `QuizEngine.tsx`: exam-style quiz with per-option feedback, keeps
   the best score. After answering it shows feedback on the picked
   option above the explanation, and the review screen repeats that
-  feedback for wrong answers.
+  feedback for wrong answers. The results screen also groups answers
+  by topic with a correct count per topic, marks missed topics, and
+  gives every missed question a Review link to the lab step that
+  teaches its topic (Phase 5 Step 5.4). The mapping lives in
+  `src/lib/content/quiz-review.ts`, keyed by lab and question id and
+  resolved from the current pathname, so no lab component passes its
+  id in and no question content carries a review step. A
+  data-driven test proves all 56 questions map to exactly one step
+  with no stale entries, and a perfect score shows no missed topics
+  and no review links.
 - `ChallengePanel.tsx`: interactive challenges with a named check
   function, run against the live lab state. The header summarises
   the passed count. The hint appears only after two failed
@@ -639,7 +648,9 @@ with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
 tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
 77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
 files, all passing. Phase 5 Step 5.1 closed with 760 tests in
-81 files, and Phase 5 Step 5.2 closed with 766 tests in 82 files. The Phase 4 gate passed with the same 742
+81 files, Phase 5 Step 5.2 closed with 766 tests in 82 files,
+Phase 5 Step 5.3 closed with 788 tests in 83 files, and Phase 5
+Step 5.4 closed with 818 tests in 84 files. The Phase 4 gate passed with the same 742
 tests in 80 files, and set `testTimeout: 20000` in
 `vitest.config.mts`: the heaviest jsdom lab tests click through
 dozens of training steps and take over 4 seconds when workers

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QuizEngine } from "./QuizEngine";
@@ -252,5 +252,84 @@ describe("QuizEngine", () => {
 
     expect(screen.getByText("No quiz questions yet.")).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
+  });
+});
+
+describe("QuizEngine results topic breakdown, Phase 5 Step 5.4", () => {
+  const MAPPED_QUESTIONS: QuizQuestion[] = [
+    { ...SAMPLE_QUESTIONS[0], id: "definition", topic: "Line basics" },
+    { ...SAMPLE_QUESTIONS[1], id: "formula-use", topic: "Line basics" },
+  ];
+
+  function finishQuiz(answers: string[]) {
+    window.history.pushState(null, "", "/models/linear?step=test");
+    const onComplete = vi.fn();
+    render(
+      <QuizEngine questions={MAPPED_QUESTIONS} onComplete={onComplete} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: answers[0] }));
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByRole("button", { name: answers[1] }));
+    fireEvent.click(screen.getByRole("button", { name: "See results" }));
+    return onComplete;
+  }
+
+  it("groups topics, marks missed topics, and links each missed question to its teaching step", () => {
+    const onComplete = finishQuiz([
+      "One straight line that best fits the points",
+      "6",
+    ]);
+
+    const breakdown = screen.getByTestId("quiz-topic-breakdown");
+    expect(within(breakdown).getByText("Line basics")).toBeInTheDocument();
+    expect(
+      within(breakdown).getByText("1 of 2 correct"),
+    ).toBeInTheDocument();
+    expect(within(breakdown).getByText("Missed")).toBeInTheDocument();
+    const reviewLink = within(breakdown).getByRole("link", {
+      name: "Review question 2 in Samjho",
+    });
+    expect(reviewLink).toHaveAttribute(
+      "href",
+      "/models/linear?step=samjho",
+    );
+    expect(
+      within(breakdown).queryByRole("link", {
+        name: "Review question 1 in Dekho",
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("1 out of 2 correct")).toBeInTheDocument();
+    expect(screen.getByText(/Time taken:/)).toBeInTheDocument();
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete.mock.calls[0][0]).toMatchObject({
+      score: 1,
+      total: 2,
+      percentage: 50,
+    });
+  });
+
+  it("shows no missed topics and no review links on a perfect score", () => {
+    finishQuiz(["One straight line that best fits the points", "7"]);
+
+    const breakdown = screen.getByTestId("quiz-topic-breakdown");
+    expect(
+      within(breakdown).getByText("2 of 2 correct"),
+    ).toBeInTheDocument();
+    expect(within(breakdown).getByText("All correct")).toBeInTheDocument();
+    expect(
+      screen.getByText("No missed topics. Every topic is correct."),
+    ).toBeInTheDocument();
+    expect(within(breakdown).queryByText("Missed")).not.toBeInTheDocument();
+    expect(within(breakdown).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText("2 out of 2 correct")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+  });
+
+  it("keeps retake working after the breakdown shows", () => {
+    finishQuiz(["One curved boundary between two classes", "6"]);
+    expect(screen.getByTestId("quiz-topic-breakdown")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retake quiz" }));
+    expect(screen.getByText("Question 1 of 2")).toBeInTheDocument();
+    expect(screen.queryByTestId("quiz-results")).not.toBeInTheDocument();
   });
 });

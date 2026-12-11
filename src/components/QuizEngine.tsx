@@ -7,10 +7,13 @@
  * of four options, sees Correct or Incorrect with feedback on the
  * option they picked and the explanation, and only then moves on.
  * After the last question the results screen shows the score out of
- * the total, the percentage, and the time taken, plus a review of
- * every question with the learner answer, the correct answer, the
- * explanation, and, for wrong answers, the feedback on the option
- * they picked.
+ * the total, the percentage, and the time taken, plus a per-topic
+ * breakdown with missed topics marked and a review link for every
+ * missed question back to the lab step that teaches its topic
+ * (Phase 5 Step 5.4, mapping in src/lib/content/quiz-review.ts),
+ * and a review of every question with the learner answer, the
+ * correct answer, the explanation, and, for wrong answers, the
+ * feedback on the option they picked.
  *
  * Results are reported through onAnswer and onComplete callbacks only.
  * This component never writes to storage: the lab saves the reported
@@ -22,6 +25,12 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "./ui/Button";
 import type { QuizQuestion } from "@/lib/content/model-content";
+import {
+  reviewHref,
+  reviewStepFor,
+  topicBreakdown,
+} from "@/lib/content/quiz-review";
+import { STEP_ACCENTS } from "@/lib/design-tokens";
 
 export interface QuizAnswer {
   questionId: string;
@@ -51,6 +60,97 @@ function formatTimeTaken(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${minutes}m ${seconds}s`;
+}
+
+/**
+ * Per-topic results breakdown, Phase 5 Step 5.4. Topics group in
+ * first-appearance order with a correct count each. A missed topic
+ * is marked in rose and lists one review link per missed question,
+ * jumping to the exact lab step that teaches that topic on the
+ * current lab path. A perfect score marks nothing missed and shows
+ * no review links.
+ */
+function TopicBreakdown({
+  questions,
+  result,
+}: {
+  questions: QuizQuestion[];
+  result: QuizResult;
+}) {
+  const breakdown = topicBreakdown(questions, result.answers);
+  const pathname =
+    typeof window === "undefined" ? "" : window.location.pathname;
+  const anyMissed = breakdown.some((entry) => entry.missed);
+  return (
+    <div className="mt-6">
+      <h4 className="text-base font-bold text-foreground">
+        Topic breakdown
+      </h4>
+      {anyMissed ? null : (
+        <p className="mt-1 text-sm text-muted">
+          No missed topics. Every topic is correct.
+        </p>
+      )}
+      <ul data-testid="quiz-topic-breakdown" className="mt-3 space-y-3">
+        {breakdown.map((entry) => {
+          const missedQuestions = questions
+            .map((question, index) => ({ question, index }))
+            .filter(
+              ({ question, index }) =>
+                question.topic === entry.topic &&
+                result.answers[index]?.correct !== true,
+            );
+          return (
+            <li
+              key={entry.topic}
+              className="rounded-lg border px-4 py-3"
+              style={{
+                borderColor: entry.missed ? "#fb7185" : "#4ade80",
+                background: entry.missed
+                  ? "rgba(251, 113, 133, 0.08)"
+                  : "rgba(74, 222, 128, 0.08)",
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">
+                  {entry.topic}
+                </span>
+                <span className="text-sm font-semibold text-muted">
+                  {`${entry.correct} of ${entry.total} correct`}
+                </span>
+                <span
+                  className="text-sm font-bold"
+                  style={{ color: entry.missed ? "#fb7185" : "#4ade80" }}
+                >
+                  {entry.missed ? "Missed" : "All correct"}
+                </span>
+              </div>
+              {entry.missed ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {missedQuestions.map(({ question, index }) => {
+                    const href = reviewHref(pathname, question.id);
+                    const step = reviewStepFor(pathname, question.id);
+                    if (href === null || step === null) {
+                      return null;
+                    }
+                    return (
+                      <a
+                        key={question.id}
+                        href={href}
+                        className="rounded-lg border-2 border-border bg-surface-raised px-3 py-2 text-sm font-semibold text-foreground transition hover:border-[#a78bfa]"
+                      >
+                        {`Review question ${index + 1} in ${STEP_ACCENTS[step].label}`}
+                      </a>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 export function QuizEngine({
@@ -157,6 +257,7 @@ export function QuizEngine({
         <p className="mt-2 text-base text-muted">
           {`Time taken: ${formatTimeTaken(result.timeTakenSeconds)}`}
         </p>
+        <TopicBreakdown questions={questions} result={result} />
         <div className="mt-5 flex flex-wrap gap-3">
           <Button
             variant="primary"

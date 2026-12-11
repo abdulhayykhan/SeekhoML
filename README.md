@@ -387,6 +387,26 @@ Live site: https://seekhoml.vercel.app/
   either. 788 tests in 83 files passing with typecheck, lint, and
   build. The SonarCloud quality gate is checked after the push, as
   for every push to `main`.
+- **Phase 5 Step 5.4: done.** Quiz results with a topic breakdown:
+  the results screen still shows the score, percentage, and time
+  taken, and now groups answers by topic with a correct count per
+  topic. Missed topics are marked in rose, all-correct topics in
+  green, and a perfect score shows no missed topics. Every missed
+  question carries a Review link that jumps back to the exact lab
+  step that teaches its topic, preserving the current lab path and
+  setting only the step search param, for example
+  `/models/linear?step=samjho` or
+  `/foundations/bias-variance?step=train`. The topic to step mapping
+  lives in `src/lib/content/quiz-review.ts`, keyed by lab and
+  question id, so no lab component and no question content changed.
+  Data-driven tests in `src/lib/content/quiz-review.test.ts` prove
+  all 56 questions across the 5 model labs and 4 Foundations
+  mini-labs map to exactly one of dekho, khelo, samjho, train, or
+  test with no stale entries, and pin the review step for
+  representative questions from every lab. Score, time, retake, and
+  progress callbacks are unchanged. 818 tests in 84 files passing
+  with typecheck, lint, and build. The SonarCloud quality gate is
+  checked after the push, as for every push to `main`.
 
 ## The five steps
 

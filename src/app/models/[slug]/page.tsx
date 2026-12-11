@@ -2,11 +2,12 @@
  * Model lab route, Phase 1 Step 1.3.
  *
  * /models/[slug] loads the LabShell through the LinearLab,
- * LogisticLab, or KnnLab client component. Only Linear Regression,
- * Logistic Regression, and K-Nearest Neighbours have labs in this
- * step, using their real titles, taglines, and content from
- * content/models/linear.json, content/models/logistic.json, and
- * content/models/knn.json, with the shared lab components wired
+ * LogisticLab, DecisionTreeLab, or KnnLab client component. Only
+ * Linear Regression, Logistic Regression, Decision Tree, and
+ * K-Nearest Neighbours have labs in this step, using their real
+ * titles, taglines, and content from content/models/linear.json,
+ * content/models/logistic.json, content/models/decision-tree.json,
+ * and content/models/knn.json, with the shared lab components wired
  * into the Khelo, Samjho, and Train panels. Any other slug shows a
  * Coming soon page instead of a crash or a broken lab. The current
  * step comes from the ?step= search param and defaults to Dekho when
@@ -18,6 +19,7 @@ import Link from "next/link";
 
 import { LinearLab } from "@/components/lab/LinearLab";
 import { LogisticLab } from "@/components/lab/LogisticLab";
+import { DecisionTreeLab } from "@/components/lab/DecisionTreeLab";
 import { KnnLab } from "@/components/lab/KnnLab";
 import { MODEL_MAP } from "@/lib/home/model-map";
 import { parseStepParam } from "@/lib/lab/navigation";
@@ -83,6 +85,9 @@ export default async function LabPage({ params, searchParams }: LabPageProps) {
   }
   if (slug === "logistic") {
     return <LogisticLab initialStep={initialStep as StepId} />;
+  }
+  if (slug === "decision-tree") {
+    return <DecisionTreeLab initialStep={initialStep as StepId} />;
   }
   if (slug === "knn") {
     return <KnnLab initialStep={initialStep as StepId} />;

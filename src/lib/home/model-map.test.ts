@@ -31,15 +31,19 @@ describe("home model map", () => {
     ]);
   });
 
-  it("marks Linear Regression, Logistic Regression, and K-Nearest Neighbours as available", () => {
+  it("marks Linear Regression, Logistic Regression, Decision Tree, and K-Nearest Neighbours as available", () => {
     expect(MODEL_MAP.filter((model) => model.available)).toEqual([
       expect.objectContaining({ id: "linear" }),
       expect.objectContaining({ id: "logistic" }),
+      expect.objectContaining({ id: "decision-tree" }),
       expect.objectContaining({ id: "knn" }),
     ]);
     for (const model of MODEL_MAP.filter(
       (item) =>
-        item.id !== "linear" && item.id !== "logistic" && item.id !== "knn",
+        item.id !== "linear" &&
+        item.id !== "logistic" &&
+        item.id !== "decision-tree" &&
+        item.id !== "knn",
     )) {
       expect(model.available).toBe(false);
     }

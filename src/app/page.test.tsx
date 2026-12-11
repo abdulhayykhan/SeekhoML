@@ -268,8 +268,8 @@ describe("SeekhoML home page", () => {
   it("links the Linear and Logistic Regression cards to their labs, and the rest stay Coming soon", () => {
     render(<Home />);
 
-    expect(screen.getAllByText("Available")).toHaveLength(3);
-    expect(screen.getAllByText("Coming soon")).toHaveLength(4);
+    expect(screen.getAllByText("Available")).toHaveLength(4);
+    expect(screen.getAllByText("Coming soon")).toHaveLength(2);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })
       .closest("article");
@@ -302,7 +302,18 @@ describe("SeekhoML home page", () => {
       name: "Open lab",
     });
     expect(openKnnLab).toHaveAttribute("href", "/models/knn");
-    for (const title of ["Decision Tree", "K-Means"]) {
+    const treeCard = screen
+      .getByRole("heading", { name: "Decision Tree" })
+      .closest("article");
+    expect(treeCard).not.toBeNull();
+    expect(
+      within(treeCard as HTMLElement).queryByText("Coming soon"),
+    ).toBeNull();
+    const openTreeLab = within(treeCard as HTMLElement).getByRole("link", {
+      name: "Open lab",
+    });
+    expect(openTreeLab).toHaveAttribute("href", "/models/decision-tree");
+    for (const title of ["K-Means"]) {
       const card = screen
         .getByRole("heading", { name: title })
         .closest("article");
@@ -317,10 +328,14 @@ describe("SeekhoML home page", () => {
     expect(labHrefs).toContain("/models/linear");
     expect(labHrefs).toContain("/models/logistic");
     expect(labHrefs).toContain("/models/knn");
+    expect(labHrefs).toContain("/models/decision-tree");
     for (const href of labHrefs) {
-      expect(["/models/linear", "/models/logistic", "/models/knn"]).toContain(
-        href,
-      );
+      expect([
+        "/models/linear",
+        "/models/logistic",
+        "/models/decision-tree",
+        "/models/knn",
+      ]).toContain(href);
     }
   });
 

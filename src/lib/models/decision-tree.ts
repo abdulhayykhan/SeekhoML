@@ -386,8 +386,8 @@ function requireTargets(dataset: Dataset): void {
 }
 
 function requireParameters(parameters: DecisionTreeParameters): void {
-  if (!Number.isInteger(parameters.maxDepth) || parameters.maxDepth < 1) {
-    throw new Error("Max depth must be at least 1");
+  if (!Number.isInteger(parameters.maxDepth) || parameters.maxDepth < 0) {
+    throw new Error("Max depth must be at least 0");
   }
 }
 

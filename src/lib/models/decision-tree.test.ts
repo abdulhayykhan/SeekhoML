@@ -201,13 +201,13 @@ describe("Decision Tree model module", () => {
     ).toThrow("Decision Tree expects two input features per point");
   });
 
-  it("rejects a max depth below 1", () => {
-    const state = createDecisionTreeState({ maxDepth: 0 });
+  it("rejects a max depth below 0", () => {
+    const state = createDecisionTreeState({ maxDepth: -1 });
     expect(() => decisionTree.predict(state, [1, 1])).toThrow(
-      "Max depth must be at least 1",
+      "Max depth must be at least 0",
     );
     expect(() => decisionTree.trainStep(state, LAB_DATASET)).toThrow(
-      "Max depth must be at least 1",
+      "Max depth must be at least 0",
     );
   });
 

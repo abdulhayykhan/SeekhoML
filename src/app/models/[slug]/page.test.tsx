@@ -92,13 +92,27 @@ describe("lab route", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a Coming soon page for another model slug, not a crash", async () => {
+  it("renders the Decision Tree lab with its real title and tagline", async () => {
     await renderLab("decision-tree");
+
+    expect(
+      screen.getByRole("heading", { name: "Decision Tree" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Split the data with a short series of yes or no questions."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a Coming soon page for another model slug, not a crash", async () => {
+    await renderLab("kmeans");
 
     expect(
       screen.getByRole("heading", { name: /Coming soon/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Decision Tree/)).toBeInTheDocument();
+    expect(screen.getByText(/K-Means/)).toBeInTheDocument();
     expect(
       screen.queryByRole("navigation", { name: "Lab steps" }),
     ).not.toBeInTheDocument();

@@ -2,10 +2,11 @@
  * Home page model map data, Phase 1 Step 1.1.
  *
  * The five MVP models in map order, plus the four foundations mini-labs.
- * Linear Regression, Logistic Regression, and K-Nearest Neighbours are
- * marked available, and only they link to a lab page, at
- * /models/linear, /models/logistic, and /models/knn. The other models
- * stay Coming soon until their labs are built.
+ * Linear Regression, Logistic Regression, Decision Tree, and
+ * K-Nearest Neighbours are marked available, and only they link to
+ * a lab page, at /models/linear, /models/logistic,
+ * /models/decision-tree, and /models/knn. The other model stays
+ * Coming soon until its lab is built.
  */
 
 import type { ModelId } from "../models/types";
@@ -40,7 +41,7 @@ export const MODEL_MAP: readonly ModelMapEntry[] = [
     title: "Decision Tree",
     tagline: "Split the data with a short series of yes or no questions.",
     type: "Classification",
-    available: false,
+    available: true,
   },
   {
     id: "knn",

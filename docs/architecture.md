@@ -19,7 +19,7 @@ Progress is stored in the browser localStorage.
 | ----- | ---------- |
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
-| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, and `knn` have labs; other slugs show a Coming soon page |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, and `knn` have labs; other slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -118,6 +118,27 @@ a live vote tally, with the voting steps from
 `src/lib/lab/train-knn.ts`. There is no `TrainMechanics` view,
 because there is no gradient step to show.
 
+`src/components/lab/DecisionTreeLab.tsx` is the Decision Tree lab,
+built from the same template in Phase 3. It owns the training
+points with their classes, the feature and threshold the learner
+picks for a manual split, the max depth, the draggable test point,
+and the training state, and passes one panel per step to
+`LabShell`. Its Dekho panel reuses `DekhoPlayer` with the tree
+visual state from `src/lib/lab/dekho-decision-tree.ts`: the first
+split at x1 <= 3 drops the error from 0.67 to 0.17, the second
+split at x2 <= 3 on the left side drops it to 0.00, and the
+pruning stage shows that a deeper tree adds no split. Its Khelo
+panel uses the shared ScatterPlot with class colours and a
+draggable test point, plus a TreeView of the full tree at the
+chosen max depth, and its Samjho numbers come from
+`src/lib/lab/samjho-decision-tree.ts`. Its Train panel reuses
+`TrainControls` without a learning rate, because a tree has no
+learning rate, and grows the tree one split at a time with the
+entropy and information gain of each split, with the steps from
+`src/lib/lab/train-decision-tree.ts`, a live loss chart, a
+TreeView of the trained tree, and a pruning note. There is no
+`TrainMechanics` view, because there is no gradient step to show.
+
 ## Shared lab components
 
 In `src/components/`, each component covers one lab concern and is used
@@ -146,6 +167,7 @@ by the lab panels:
 - `src/components/lab/TrainMechanics.tsx`: the step-by-step view of one
   gradient descent step, in order, with the parameter update
   highlighted when the step just ran.
+- `src/components/lab/TreeView.tsx`: renders a decision tree as nested boxes, a split node with its feature and threshold and its left and right children, and a leaf with its predicted class, point count, and class mix.
 - `QuizEngine.tsx`: exam-style quiz, keeps the best score.
 - `ChallengePanel.tsx`: interactive challenges with a named check
   function.
@@ -189,6 +211,19 @@ classification error. Its lab dataset is ten points in two features,
 five of class 0 and five of class 1, with one class 1 point at
 (3, 3) on its own. The parameters hold K and the stored training
 points, because `predict()` needs the stored points to vote with.
+
+`src/lib/models/decision-tree.ts` is the fourth module, Phase 3:
+Decision Tree, greedy splitting on information gain, with max
+depth default 2. `trainStep()` grows the tree one split at a time:
+it splits the impure leaf with the best information gain, within
+the max depth, and returns the new tree with the current
+classification error. Its lab dataset is twelve points in two
+features, four of class 0 and eight of class 1, with two class 1
+points low on the left at (1, 4) and (2, 5). The root split is
+x1 <= 3 with information gain 0.4591, and the left child split is
+x2 <= 3, which makes both leaves pure. The parameters hold the
+max depth and the learned tree, because `predict()` walks the
+tree from the root to a leaf.
 
 ## Content format
 
@@ -265,6 +300,23 @@ model module from the current K and shown live in the Test step.
 The accuracy is 0.875 at K = 1 and 1.0 at K = 3, so the challenge
 fails at K = 1 and passes at K = 3. Neither challenge gates on the
 step count, because choosing K is not training.
+
+The Decision Tree challenges follow a different pattern, Phase 3,
+because both read the trained tree, not a slider. The prediction
+challenge `classify-test-point-at-depth-2` targets class 1 for
+the test point (1.5, 4.5), checked by `checkPredictionCorrect`
+against the prediction of the trained tree: it is null before any
+training step, class 0 after one step, and class 1 after two
+steps at max depth 2. The accuracy challenge
+`reach-tree-accuracy-above-0-90` targets held-out accuracy at
+least 0.90, checked by `checkAccuracyAboveTarget` against the
+accuracy of the trained tree on the eight held-out points in
+`src/lib/challenges/held-out-decision-tree.ts`, computed through
+the Decision Tree model module and shown live in the Test step.
+The accuracy is 0.75 after one step and 1.0 after two steps, so
+both challenges fail after one step and pass after two. The
+check messages for the tree challenge ids talk about training
+the tree to depth 2 instead of choosing K.
 
 ## Testing
 

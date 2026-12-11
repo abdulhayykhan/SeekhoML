@@ -27,11 +27,11 @@ wrong.
 
 ## Khelo controls
 
-- `feature`: **Feature**, slider, range 0 to 1, step 1, default 0.
-- `threshold`: **Threshold**, slider, range 1.5 to 4.5, step 0.5, default 3.
-- `max-depth`: **Max depth**, slider, range 1 to 3, step 1, default 2.
-- `test-x`: **Test point x**, slider, range 0 to 6, step 0.5, default 1.5.
-- `test-y`: **Test point y**, slider, range 0 to 6, step 0.5, default 4.5.
+- `feature`: **Feature**, slider, range 0 to 1, step 1, default 0
+- `threshold`: **Threshold**, slider, range 1.5 to 4.5, step 0.5, default 3
+- `max-depth`: **Max depth**, slider, range 1 to 3, step 1, default 2
+- `test-x`: **Test point x**, slider, range 0 to 6, step 0.5, default 1.5
+- `test-y`: **Test point y**, slider, range 0 to 6, step 0.5, default 4.5
 - `new-point-class`: **New point class is 1**, toggle, default off.
 - `add-point`: **Add a point by dragging**, drag.
 

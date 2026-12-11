@@ -113,7 +113,15 @@ Live site: https://seekhoml.vercel.app/
   from 0.6667 to 0.1667 after the first split and to 0.00 after
   the second, and a third step changes nothing. The test point
   (1.5, 4.5) is class 1: it is predicted class 0 at depth 1 and
-  class 1 at depth 2. The lab is not built yet.
+  class 1 at depth 2. The lab is built from that spec: the Dekho
+  player shows the two splits and the pruning stage, Khelo has a
+  feature and threshold picker, a max depth slider, and a TreeView
+  of the full tree, Samjho shows a candidate split table sorted by
+  information gain and the error by depth, Train Karo grows the
+  tree one split at a time with the entropy and information gain
+  of each split and a pruning note, and Test Karo has the 6 quiz
+  questions and 2 challenges, with both challenges checked
+  against the trained tree.
 
 ## The five steps
 
@@ -136,14 +144,15 @@ visited steps and a lab link can open directly on a later step.
 ## Models
 
 The MVP set is five models. Linear Regression, Logistic Regression,
-and K-Nearest Neighbours have labs so far. The other two show a
-Coming soon page at their lab URL until their labs are built.
+Decision Tree, and K-Nearest Neighbours have labs so far. The
+other one shows a Coming soon page at its lab URL until its lab
+is built.
 
 | Model | Lab |
 | ----- | --- |
 | Linear Regression | Live at `/models/linear` |
 | Logistic Regression | Live at `/models/logistic` |
-| Decision Tree | Coming soon |
+| Decision Tree | Live at `/models/decision-tree` |
 | K-Nearest Neighbours | Live at `/models/knn` |
 | K-Means | Coming soon |
 
@@ -200,12 +209,14 @@ SeekhoML
 ├── content/
 │   ├── models/linear.json      # Linear Regression content file
 │   ├── models/logistic.json    # Logistic Regression content file
+│   ├── models/decision-tree.json # Decision Tree content file
 │   ├── models/knn.json         # K-Nearest Neighbours content file
 │   └── specs/
 │       ├── TEMPLATE.md         # Blank spec sheet form
 │       ├── README.md           # Spec sheet rules
 │       ├── linear.md           # Completed Linear Regression spec
 │       ├── logistic.md         # Completed Logistic Regression spec
+│       ├── decision-tree.md    # Completed Decision Tree spec
 │       └── knn.md              # Completed K-Nearest Neighbours spec
 ├── public/
 │   ├── apple-icon.svg
@@ -231,6 +242,8 @@ SeekhoML
     │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
     │   │   ├── LinearLab.tsx    # Linear Regression lab panels
     │   │   ├── LogisticLab.tsx  # Logistic Regression lab panels
+    │   │   ├── DecisionTreeLab.tsx # Decision Tree lab panels
+    │   │   ├── TreeView.tsx     # Decision Tree view
     │   │   └── KnnLab.tsx       # K-Nearest Neighbours lab panels
     │   └── ui/                  # Button, Card, Slider
     └── lib/
@@ -239,6 +252,7 @@ SeekhoML
         │   ├── types.ts         # Shared ModelModule interface
         │   ├── linear.ts        # Linear Regression reference module
         │   ├── logistic.ts      # Logistic Regression module
+        │   ├── decision-tree.ts # Decision Tree module
         │   └── knn.ts           # K-Nearest Neighbours module
         ├── content/model-content.ts   # Content format parser
         ├── specs/model-spec.ts        # Spec parser and cross-check
@@ -249,10 +263,13 @@ SeekhoML
         ├── lab/dekho.ts         # Dekho stage maths and line fit
         ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
         ├── lab/dekho-knn.ts       # Dekho stage maths and neighbour links
+        ├── lab/dekho-decision-tree.ts # Dekho stage maths and tree splits
         ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
         ├── lab/samjho-knn.ts      # KNN Samjho live numbers
+        ├── lab/samjho-decision-tree.ts # Decision Tree Samjho live numbers
         ├── lab/train-logistic.ts  # Logistic Train mechanics
         ├── lab/train-knn.ts       # KNN voting steps
+        ├── lab/train-decision-tree.ts # Decision Tree training steps
         ├── progress/progress.ts # localStorage progress
         └── challenges/challenge-checks.ts
 ```
@@ -448,6 +465,69 @@ template with KNN maths:
   challenges are provably passable at K = 3 and provably fail at
   K = 1. A larger K is not always better: at K = 5 the lone class
   1 point (3, 3) is outvoted and the training error rises to 0.10.
+
+## Decision Tree lab
+
+The fourth lab, at `/models/decision-tree`, built from the Linear
+Regression template with Decision Tree maths:
+
+- **Data:** twelve points in two features: (1, 1), (1, 2), (2, 1),
+  (2, 2) of class 0, (1, 4), (2, 5) of class 1, (4, 1), (4, 2),
+  (5, 1), (5, 2), (4, 4), (5, 5) of class 1. The model is a tree
+  grown by greedy splitting on information gain, with max depth
+  default 2, range 1 to 3. There is no learning rate: trainStep
+  splits the leaf with the best information gain, one split per
+  step, starting from a single leaf that predicts class 0.
+- **Dekho:** 4 stages in the shared animated player (`DekhoPlayer`,
+  with the stage maths in `src/lib/lab/dekho-decision-tree.ts`):
+  the twelve points appear, a first split at x1 <= 3 drops the
+  error from 0.67 to 0.17, a second split at x2 <= 3 on the left
+  side makes both leaves pure and drops the error to 0.00, then a
+  pruning stage shows that a deeper tree adds no split. The player
+  draws the two classes in different colours and the test point
+  (1.5, 4.5) as an amber diamond once the tree is complete.
+- **Khelo:** 7 controls: feature slider, threshold slider, max
+  depth slider, test point x and y sliders, a toggle for the class
+  of a new point, drag to add a point. The shared ScatterPlot draws
+  the points in class colours and the test point as a draggable
+  amber diamond, and a TreeView shows the full tree at the chosen
+  max depth. The panel shows the manual split the learner picked
+  with its information gain, the best split for comparison, the
+  test point prediction, and the classification error.
+- **Samjho:** the two live formulas (entropy and classification
+  error) plus a candidate split table sorted best first (split,
+  left and right class counts, information gain, Gini gain), the
+  left child split, and the classification error at depths 0, 1,
+  2, and 3. All numbers come from the same shared state and the
+  same model module as Khelo and Train, so the panels can never
+  disagree.
+- **Train Karo:** Step, Play, Pause, Reset, and a speed control,
+  with no learning rate slider, because there is no learning rate
+  in a decision tree. Step grows the tree by one split, showing
+  the feature, threshold, depth, entropy, information gain, Gini
+  gain, and the error after the split, with a live loss curve, a
+  TreeView of the trained tree, and a pruning note. At max depth
+  2 the first split is x1 <= 3 with information gain 0.46 and the
+  second is x2 <= 3 with information gain 0.92, and the error
+  falls from 0.67 to 0.17 to 0.00.
+- **Quiz:** 6 questions with four options each, in `QuizEngine`.
+- **Challenges:** `classify-test-point-at-depth-2` (predict the
+  test point (1.5, 4.5) correctly at depth 2, target class 1, max
+  5 steps) and `reach-tree-accuracy-above-0-90` (reach held-out
+  accuracy at least 0.90, target 0.9, max 10 steps). Both are
+  checked against the trained tree, computed through the Decision
+  Tree model module in
+  `src/lib/challenges/held-out-decision-tree.ts`. The held-out set
+  is eight points, shown live in the Test step but never rendered:
+  accuracy is 0.75 (6 of 8) at depth 1 and 1.0 (8 of 8) at depth
+  2, so both challenges fail after one training step and pass
+  after two, and fail with no trained tree at all.
+- **Challenge target note:** the test point is class 1, predicted
+  class 0 at depth 1 and class 1 at depth 2, so both challenges
+  are provably passable after two training steps at max depth 2
+  and provably fail after one step. A deeper tree is not always
+  better: at max depth 3 no new split is added, because every leaf
+  is already pure.
 
 ## Progress
 

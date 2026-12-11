@@ -255,6 +255,30 @@ Live site: https://seekhoml.vercel.app/
   the cap is stated. 710 tests in 74 files passing with typecheck,
   lint, and build. The SonarCloud quality gate is checked after the
   push, as for every push to `main`.
+- **Phase 4 Step 4.4: done.** Compare mode in the Linear Regression
+  and Logistic Regression Train steps. Pick two learning rates with
+  sliders or presets, for example 0.01 against 0.5, and run both
+  side by side from the same start on the current points, step by
+  step through the shared model module, to the same 100 step limit
+  as the main run or the step that diverges. Two labelled curves
+  share one chart with a legend, a final loss, step count, and
+  status per setting, and a plain English takeaway generated from
+  the actual numbers: which diverged, which ended lower, and which
+  fell faster. Hover, tap, or the inspect slider reads both values
+  at any step, with an ended curve held at its final value and
+  labelled. It is a separate sandbox run: it never changes the
+  trained model, the challenge trained loss, or saved progress,
+  and there is no apply button. Changing a rate or the points
+  clears the old run. When a diverged curve would flatten the
+  chart, the chart top is capped and the cap is stated. Compare
+  mode starts with the gradient labs because they are the labs
+  with a step by step loss run driven by one setting; KNN,
+  Decision Tree, and K-Means choose K or depth before the run
+  instead of stepping through it, so their compare view needs
+  different axes and words and is not faked here. 725 tests in 77
+  files passing with typecheck, lint, and build. The SonarCloud
+  quality gate is checked after the push, as for every push to
+  `main`.
 
 ## The five steps
 

@@ -38,6 +38,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
@@ -51,6 +52,7 @@ import { Slider } from "@/components/ui/Slider";
 import { parseModelContent } from "@/lib/content/model-content";
 import { computeHiddenLoss } from "@/lib/challenges/hidden-dataset";
 import type { StepId } from "@/lib/design-tokens";
+import { runCompare } from "@/lib/lab/compare";
 import { linearCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeSamjhoNumbers } from "@/lib/lab/samjho";
 import {
@@ -589,6 +591,36 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         </div>
         <div className="mt-5">
           <CostExplorer data={costExplorerData} />
+        </div>
+        <div className="mt-5">
+          <CompareMode
+            lossLabel="MSE"
+            startLabel="m = 0, c = 0"
+            learningRateMin={content.train.learningRateMin}
+            learningRateMax={content.train.learningRateMax}
+            learningRateStep={0.001}
+            defaultRateA={0.01}
+            defaultRateB={0.5}
+            presets={[0.01, 0.05, 0.5]}
+            cap={TRAIN_STEP_CAP}
+            runKey={allPoints.map((point) => `${point.x},${point.y}`).join("|")}
+            onRun={(rateA, rateB) => {
+              const initial = createLinearRegressionState({
+                slope: 0,
+                intercept: 0,
+              });
+              return runCompare({
+                initialState: initial,
+                initialLoss: linearRegression.loss(initial, dataset),
+                trainStep: (state, rate) =>
+                  linearRegression.trainStep(state, dataset, {
+                    learningRate: rate,
+                  }),
+                learningRates: [rateA, rateB],
+                cap: TRAIN_STEP_CAP,
+              });
+            }}
+          />
         </div>
       </div>
     ),

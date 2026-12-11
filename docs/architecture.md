@@ -226,6 +226,28 @@ by the lab panels:
   slice and clear the inspected value. The chart top is capped
   when far values would flatten the bowl, and the cap is stated in
   text under the chart.
+- `src/components/lab/CompareMode.tsx` and
+  `src/lib/lab/compare.ts`: compare mode, Phase 4 Step 4.4, in the
+  Linear Regression and Logistic Regression Train steps. The
+  learner picks two learning rates with sliders or presets and
+  runs both side by side from the same start (m = 0, c = 0 or
+  w = 0, b = 0) on the current points, step by step through the
+  shared model module, to the same 100 step cap as the main run
+  or the first step that grows the loss, which marks that curve
+  diverged. Two labelled curves share one chart with a legend, a
+  summary line per setting (final loss, steps run, status), and a
+  takeaway generated from the actual numbers. Hover, tap, or the
+  inspect slider reads both values at a step; an ended curve holds
+  its final value and is labelled ended. It is a sandbox: fresh
+  states only, no write to the trained state, challenge loss, or
+  progress, and no apply step. Changing a rate or the points
+  clears the run. The chart top is capped at the lower of the two
+  peaks when a diverged curve would flatten the other, and the
+  cap is stated. Only the gradient labs have compare mode for
+  now, because they are the labs with a step by step loss run
+  driven by one setting; KNN, Decision Tree, and K-Means choose K
+  or depth before the run, so a compare view there needs
+  different axes and words and is future work, not faked.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
@@ -535,7 +557,8 @@ Tests use Vitest + Testing Library and live next to the code they cover
 (`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
 Phase 3 closed with 646 tests in 68 files, Phase 4 Step 4.1
 closed with 665 tests in 69 files, Phase 4 Step 4.2 closed
-with 694 tests in 71 files, and Phase 4 Step 4.3 closed with 710
-tests in 74 files, all passing. Run them with `npm test`. Typecheck with
+with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
+tests in 74 files, and Phase 4 Step 4.4 closed with 725 tests in
+77 files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

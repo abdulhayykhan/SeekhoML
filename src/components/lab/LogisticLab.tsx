@@ -32,6 +32,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
@@ -50,6 +51,7 @@ import {
   logisticDekhoVisualState,
   sigmoidCurve,
 } from "@/lib/lab/dekho-logistic";
+import { runCompare } from "@/lib/lab/compare";
 import { logisticCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeLogisticSamjhoNumbers } from "@/lib/lab/samjho-logistic";
 import {
@@ -595,6 +597,36 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
         </div>
         <div className="mt-5">
           <CostExplorer data={costExplorerData} />
+        </div>
+        <div className="mt-5">
+          <CompareMode
+            lossLabel="log loss"
+            startLabel="w = 0, b = 0"
+            learningRateMin={content.train.learningRateMin}
+            learningRateMax={content.train.learningRateMax}
+            learningRateStep={0.01}
+            defaultRateA={0.01}
+            defaultRateB={0.5}
+            presets={[0.01, 0.1, 0.5, 2]}
+            cap={TRAIN_STEP_CAP}
+            runKey={points.map((point) => `${point.x},${point.y}`).join("|")}
+            onRun={(rateA, rateB) => {
+              const initial = createLogisticRegressionState({
+                weight: 0,
+                bias: 0,
+              });
+              return runCompare({
+                initialState: initial,
+                initialLoss: logisticRegression.loss(initial, dataset),
+                trainStep: (state, rate) =>
+                  logisticRegression.trainStep(state, dataset, {
+                    learningRate: rate,
+                  }),
+                learningRates: [rateA, rateB],
+                cap: TRAIN_STEP_CAP,
+              });
+            }}
+          />
         </div>
       </div>
     ),

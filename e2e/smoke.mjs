@@ -6,7 +6,7 @@
  * environment and adding it would be a large dev dependency, so
  * this script uses the Chromium binary that is already present.
  * Set CHROME_PATH to point at a Chromium or Chrome binary if it is
- * not on the PATH and not at the known local path.
+ * not at a known install path.
  *
  * Run against a local production build:
  *   npm run build
@@ -53,14 +53,13 @@ const LABS = [
 function findChrome() {
   const candidates = [
     process.env.CHROME_PATH,
-    "/opt/meta-chromium/chrome",
-    "google-chrome",
-    "chromium",
-    "chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/opt/google/chrome/chrome",
   ].filter(Boolean);
   for (const candidate of candidates) {
-    if (candidate.includes("/") && existsSync(candidate)) return candidate;
-    if (!candidate.includes("/")) return candidate;
+    if (existsSync(candidate)) return candidate;
   }
   throw new Error("No Chromium binary found, set CHROME_PATH");
 }
@@ -203,11 +202,18 @@ async function visit(cdp, viewport, path, { waitForStepBar = false } = {}) {
 async function main() {
   let server = null;
   if (!process.env.BASE_URL) {
-    server = spawn(
-      "npm",
-      ["run", "start", "--", "-p", "3100"],
-      { stdio: "ignore", detached: true },
+    const nextBin = join(
+      process.cwd(),
+      "node_modules",
+      "next",
+      "dist",
+      "bin",
+      "next",
     );
+    server = spawn(process.execPath, [nextBin, "start", "-p", "3100"], {
+      stdio: "ignore",
+      detached: true,
+    });
   }
   const profile = mkdtempSync(join(tmpdir(), "seekhoml-smoke-"));
   const chrome = spawn(

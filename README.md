@@ -942,7 +942,7 @@ with interactive challenges.
   DevTools protocol with no new dependency, because Playwright is
   not installed here and would be a large dev dependency. Run
   `npm run build`, then `node e2e/smoke.mjs`, with `CHROME_PATH`
-  set if Chromium is not on the PATH. It checks home and About
+  set if Chromium is not at a known install path. It checks home and About
   for horizontal scroll at 320x568, 390x844, 768x1024, 1280x720,
   and 1366x768, all 9 labs for horizontal scroll and chart aspect
   at 320 and 390 widths, the Dekho step bar inside the viewport

@@ -192,6 +192,67 @@ describe("runChallengeCheck", () => {
   });
 });
 
+describe("decision tree challenges", () => {
+  const treeAccuracy: Challenge = {
+    ...ACCURACY_CHALLENGE,
+    id: "reach-tree-accuracy-above-0-90",
+    target: 0.9,
+    targetLabel: "Held-out accuracy at least 0.90",
+  };
+  const treePrediction: Challenge = {
+    ...PREDICTION_CHALLENGE,
+    id: "classify-test-point-at-depth-2",
+    target: 1,
+    targetLabel: "Test point predicted class 1",
+  };
+
+  it("fails the tree accuracy challenge at depth 1 and passes at depth 2", () => {
+    const failed = runChallengeCheck(treeAccuracy, {
+      loss: 0.1667,
+      accuracy: 0.75,
+      stepCount: 1,
+    });
+    expect(failed.passed).toBe(false);
+    expect(failed.message).toMatch(/Train another step/);
+    const passed = runChallengeCheck(treeAccuracy, {
+      loss: 0,
+      accuracy: 1,
+      stepCount: 2,
+    });
+    expect(passed.passed).toBe(true);
+  });
+
+  it("fails the tree prediction challenge at depth 1 and passes at depth 2", () => {
+    const failed = runChallengeCheck(treePrediction, {
+      loss: 0.1667,
+      prediction: 0,
+      stepCount: 1,
+    });
+    expect(failed.passed).toBe(false);
+    expect(failed.message).toMatch(/Train another step/);
+    const passed = runChallengeCheck(treePrediction, {
+      loss: 0,
+      prediction: 1,
+      stepCount: 2,
+    });
+    expect(passed.passed).toBe(true);
+  });
+
+  it("says no accuracy or prediction yet for the tree challenges before training", () => {
+    expect(
+      runChallengeCheck(treeAccuracy, { loss: null, stepCount: 0 }).message,
+    ).toMatch(/Train two steps/);
+    expect(
+      runChallengeCheck(treePrediction, { loss: null, stepCount: 0 }).message,
+    ).toMatch(/Train two steps/);
+  });
+
+  it("explains the tree challenges in their solutions", () => {
+    expect(challengeSolution(treeAccuracy)).toMatch(/depth 2 tree gets 1.0/);
+    expect(challengeSolution(treePrediction)).toMatch(/\(1.5, 4.5\)/);
+  });
+});
+
 describe("challengeSolution", () => {
   it("explains how to reach a loss target", () => {
     expect(challengeSolution(LOSS_CHALLENGE)).toMatch(

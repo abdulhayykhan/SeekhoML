@@ -33,6 +33,21 @@ import {
   knn,
   sortedNeighbours,
 } from "../models/knn";
+import {
+  HELD_OUT_DATASET as TREE_HELD_OUT_DATASET,
+  computeHeldOutAccuracy as computeTreeHeldOutAccuracy,
+  computeTestPointPrediction as computeTreeTestPointPrediction,
+  trainTreeForDepth,
+} from "../challenges/held-out-decision-tree";
+import {
+  LAB_DATASET as TREE_LAB_DATASET,
+  bestSplit,
+  candidateSplits,
+  createDecisionTreeState,
+  decisionTree,
+  entropy,
+  giniImpurity,
+} from "../models/decision-tree";
 import type { Dataset } from "../models/types";
 import {
   SPEC_SECTIONS,
@@ -443,6 +458,97 @@ describe("knn spec", () => {
     const state3 = createKnnState({ k: 3, trainingData: KNN_LAB_DATASET });
     expect(knn.predict(state3, [3, 3])).toBe(1);
     expect(markdown).toContain("rises from 0.00 to 0.10");
+  });
+});
+
+describe("decision tree spec", () => {
+  it("parses with no errors and names the model", () => {
+    const spec = parseModelSpec(readSpec("decision-tree.md"));
+    expect(spec.modelId).toBe("decision-tree");
+    expect(spec.title).toBe("Decision Tree");
+    expect(spec.tagline).toBe(
+      "Split the data with a short series of yes or no questions.",
+    );
+    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    expect(spec.dekhoStages).toHaveLength(4);
+    expect(spec.kheloControls.map((control) => control.id)).toEqual([
+      "feature",
+      "threshold",
+      "max-depth",
+      "test-x",
+      "test-y",
+      "new-point-class",
+      "add-point",
+    ]);
+    expect(spec.trainMethod).toBe("greedy-splitting");
+    expect(spec.trainLossName).toBe("Classification error");
+    expect(spec.defaultLearningRate).toBe(1);
+    expect(spec.quiz).toHaveLength(6);
+    expect(spec.challenges.map((item) => item.id)).toEqual([
+      "classify-test-point-at-depth-2",
+      "reach-tree-accuracy-above-0-90",
+    ]);
+    expect(spec.challenges.map((item) => item.check)).toEqual([
+      "checkPredictionCorrect",
+      "checkAccuracyAboveTarget",
+    ]);
+  });
+
+  it("states the worked numbers the model module itself computes", () => {
+    const markdown = readSpec("decision-tree.md");
+    expect(entropy([4, 8])).toBeCloseTo(0.9183, 4);
+    expect(giniImpurity([4, 8])).toBeCloseTo(0.4444, 4);
+    expect(entropy([4, 2])).toBeCloseTo(0.9183, 4);
+    expect(markdown).toContain("0.9183");
+    expect(markdown).toContain("0.4444");
+    const splits = candidateSplits(TREE_LAB_DATASET);
+    expect(splits[0].feature).toBe(0);
+    expect(splits[0].threshold).toBe(3);
+    expect(splits[0].informationGain).toBeCloseTo(0.4591, 4);
+    const worse = splits.find(
+      (split) => split.feature === 1 && split.threshold === 3,
+    );
+    expect(worse?.informationGain).toBeCloseTo(0.2516, 4);
+    expect(bestSplit(TREE_LAB_DATASET)?.informationGain).toBeCloseTo(
+      0.4591,
+      4,
+    );
+    expect(markdown).toContain("0.4591");
+    expect(markdown).toContain("0.2516");
+    // First step: error falls from 0.6667 to 0.1667, second to 0.
+    const state = createDecisionTreeState({ maxDepth: 2 });
+    const first = decisionTree.trainStep(state, TREE_LAB_DATASET);
+    expect(first.previousLoss).toBeCloseTo(0.6667, 4);
+    expect(first.loss).toBeCloseTo(0.1667, 4);
+    const second = decisionTree.trainStep(first.state, TREE_LAB_DATASET);
+    expect(second.loss).toBe(0);
+    expect(markdown).toContain("0.6667");
+    expect(markdown).toContain("0.1667");
+    expect(markdown).toContain("2 / 12 = 0.1667");
+  });
+
+  it("defines the held-out dataset and shows depth 2 reaches accuracy 0.90", () => {
+    const markdown = readSpec("decision-tree.md");
+    expect(markdown).toContain("(1.5, 1.5, 0)");
+    expect(markdown).toContain("(1.5, 4.5, 1)");
+    expect(markdown).toContain("(4.5, 4.5, 1)");
+    expect(computeTreeHeldOutAccuracy(trainTreeForDepth(1, TREE_LAB_DATASET))).toBeCloseTo(0.75, 10);
+    expect(computeTreeHeldOutAccuracy(trainTreeForDepth(2, TREE_LAB_DATASET))).toBe(1);
+    expect(computeTreeHeldOutAccuracy(trainTreeForDepth(2, TREE_LAB_DATASET))).toBeGreaterThanOrEqual(0.9);
+    expect(computeTreeTestPointPrediction(trainTreeForDepth(1, TREE_LAB_DATASET))).toBe(0);
+    expect(computeTreeTestPointPrediction(trainTreeForDepth(2, TREE_LAB_DATASET))).toBe(1);
+    expect(markdown).toContain("0.75 at depth 1");
+    expect(markdown).toContain("1.0 at depth 2");
+    expect(TREE_HELD_OUT_DATASET).toHaveLength(8);
+  });
+
+  it("shows a stump is too shallow and a deeper tree adds nothing", () => {
+    const markdown = readSpec("decision-tree.md");
+    const stump = trainTreeForDepth(1, TREE_LAB_DATASET);
+    expect(decisionTree.loss(stump, TREE_LAB_DATASET)).toBeCloseTo(0.1667, 4);
+    const deep = trainTreeForDepth(3, TREE_LAB_DATASET);
+    expect(decisionTree.loss(deep, TREE_LAB_DATASET)).toBe(0);
+    expect(markdown).toContain("adds no split");
   });
 });
 

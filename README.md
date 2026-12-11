@@ -101,6 +101,20 @@ Live site: https://seekhoml.vercel.app/
   prediction and the accuracy challenge checked against the
   held-out accuracy at the current K.
 
+  Decision Tree spec and model module done: the spec is checked
+  against the model module with real arithmetic, and the held-out
+  dataset is defined (eight points, accuracy 0.75 at depth 1 and
+  1.0 at depth 2). The lab dataset is twelve points in two
+  features, four of class 0 and eight of class 1, with two class 1
+  points low on the left at (1, 4) and (2, 5). The root split is
+  x1 <= 3 with information gain 0.4591, ahead of x2 <= 3 with
+  0.2516, and the left child split is x2 <= 3, which makes both
+  leaves pure. The tree grows one split per step: the error falls
+  from 0.6667 to 0.1667 after the first split and to 0.00 after
+  the second, and a third step changes nothing. The test point
+  (1.5, 4.5) is class 1: it is predicted class 0 at depth 1 and
+  class 1 at depth 2. The lab is not built yet.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

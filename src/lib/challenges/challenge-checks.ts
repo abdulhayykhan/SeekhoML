@@ -23,6 +23,11 @@
  * the prediction of one named test point in `labState.prediction`
  * against the expected class in the challenge target. Neither is
  * gated on the step count, because choosing K is not training.
+ * Decision Tree, Phase 3, reuses both checks with its own challenge
+ * ids, `classify-test-point-at-depth-2` and
+ * `reach-tree-accuracy-above-0-90`: the messages for those ids talk
+ * about training the tree to depth 2 instead of choosing K, because
+ * the tree prediction and accuracy only exist after training.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -131,7 +136,9 @@ function checkAccuracy(
     return {
       passed: false,
       message:
-        "No accuracy yet. Choose K in the Khelo step, then try again.",
+        challenge.id === "reach-tree-accuracy-above-0-90"
+          ? "No accuracy yet. Train two steps at max depth 2 in the Train step, then try again."
+          : "No accuracy yet. Choose K in the Khelo step, then try again.",
     };
   }
   if (accuracy >= challenge.target) {
@@ -142,7 +149,10 @@ function checkAccuracy(
   }
   return {
     passed: false,
-    message: `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Try another K.`,
+    message:
+      challenge.id === "reach-tree-accuracy-above-0-90"
+        ? `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Train another step at max depth 2.`
+        : `Not yet. Current accuracy ${accuracy.toFixed(2)} is below the target ${challenge.target} on the held-out set. Try another K.`,
   };
 }
 
@@ -165,7 +175,9 @@ function checkPrediction(
     return {
       passed: false,
       message:
-        "No prediction yet. Move the test point and choose K in the Khelo step, then try again.",
+        challenge.id === "classify-test-point-at-depth-2"
+          ? "No prediction yet. Train two steps at max depth 2 in the Train step, then try again."
+          : "No prediction yet. Move the test point and choose K in the Khelo step, then try again.",
     };
   }
   if (prediction === challenge.target) {
@@ -176,7 +188,10 @@ function checkPrediction(
   }
   return {
     passed: false,
-    message: `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
+    message:
+      challenge.id === "classify-test-point-at-depth-2"
+        ? `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Train another step at max depth 2.`
+        : `Not yet. The test point is predicted class ${prediction}, but its true class is ${challenge.target}. Try another K.`,
   };
 }
 
@@ -213,8 +228,14 @@ export function challengeSolution(challenge: Challenge): string {
     case "checkFitHiddenDataset":
       return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
     case "checkAccuracyAboveTarget":
+      if (challenge.id === "reach-tree-accuracy-above-0-90") {
+        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0.`;
+      }
       return `To reach ${challenge.targetLabel}, try another K in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. K = 1 is noisy and K = 3 votes with more neighbours.`;
     case "checkPredictionCorrect":
+      if (challenge.id === "classify-test-point-at-depth-2") {
+        return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step with the test point at (1.5, 4.5). At depth 1 the stump predicts class 0, and at depth 2 the tree predicts class 1.`;
+      }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     default:
       return "This challenge opens with a later model, so there is no solution to show yet.";

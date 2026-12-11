@@ -666,8 +666,18 @@ tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
 77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
 files, all passing. Phase 5 Step 5.1 closed with 760 tests in
 81 files, Phase 5 Step 5.2 closed with 766 tests in 82 files,
-Phase 5 Step 5.3 closed with 788 tests in 83 files, and Phase 5
-Step 5.4 closed with 818 tests in 84 files. The Phase 4 gate passed with the same 742
+Phase 5 Step 5.3 closed with 788 tests in 83 files, Phase 5
+Step 5.4 closed with 818 tests in 84 files, and Phase 5 Step 5.5
+closed with 837 tests in 85 files. The Phase 5 gate passed with
+the same 837 tests in 85 files: 56 quiz questions in total, 8 per
+model lab and 4 per Foundations mini-lab, each with checked answers
+and 4 specific per-option feedback strings, 224 in total, and 19
+challenges in total, 15 model challenges and 4 Foundations
+challenges, each auto-checked with hint timing and solution view
+covered, plus the results topic breakdown, review links to the
+teaching step, saved progress including old data with no activity
+dates, the overall progress ring, the challenge total out of 19,
+and the day streak. The Phase 4 gate passed with the same 742
 tests in 80 files, and set `testTimeout: 20000` in
 `vitest.config.mts`: the heaviest jsdom lab tests click through
 dozens of training steps and take over 4 seconds when workers

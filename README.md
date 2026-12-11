@@ -433,6 +433,21 @@ Live site: https://seekhoml.vercel.app/
   and the summary stacks on phone widths. 837 tests in 85 files
   passing with typecheck, lint, and build. The SonarCloud quality
   gate is checked after the push, as for every push to `main`.
+- **Phase 5: done, gate passed.** All five model labs and all four
+  Foundations mini-labs verified through all five steps. The question
+  bank holds 56 questions in total, 8 per model lab and 4 per
+  Foundations mini-lab, each with a checked answer and specific
+  per-option feedback, 224 feedback strings in total. All 19
+  challenges, 15 model challenges and 4 Foundations challenges,
+  auto-check against the live lab state, with the hint after two
+  failed attempts and the solution view after passing or giving up.
+  Quiz results break down by topic, and every missed question has a
+  Review link that jumps to the lab step that teaches its topic.
+  Progress saved before the day streak existed, with no activity
+  dates, still reads back with its steps, best quiz scores, and
+  passed challenges intact, and the home page shows the overall
+  progress ring, the challenge total out of 19, and the day streak.
+  837 tests in 85 files passing with typecheck, lint, and build.
 
 ## The five steps
 

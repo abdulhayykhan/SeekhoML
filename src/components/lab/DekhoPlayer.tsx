@@ -519,7 +519,7 @@ export function DekhoPlayer({
           aria-label="Point classes"
           className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground"
         >
-          {[...new Set(legendClasses)].sort().map((classIndex) => (
+          {[...new Set(legendClasses)].sort((a, b) => a - b).map((classIndex) => (
             <li key={classIndex} className="flex items-center gap-2">
               <span
                 aria-hidden="true"

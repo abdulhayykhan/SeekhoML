@@ -646,7 +646,7 @@ export function ScatterPlot({
           aria-label="Point classes"
           className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground"
         >
-          {[...new Set(pointClasses)].sort().map((classIndex) => (
+          {[...new Set(pointClasses)].sort((a, b) => a - b).map((classIndex) => (
             <li key={classIndex} className="flex items-center gap-2">
               <span
                 aria-hidden="true"

@@ -37,12 +37,22 @@ describe("foundations route", () => {
     expect(screen.getByText("Step 2 of 5")).toBeInTheDocument();
   });
 
-  it("shows Coming soon for a later mini-lab slug", async () => {
+  it("renders the Bias and Variance mini-lab", async () => {
     await renderFoundation("bias-variance");
+    expect(
+      screen.getByRole("heading", { name: "Bias and Variance" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows Coming soon for a later mini-lab slug", async () => {
+    await renderFoundation("loss-curve");
     expect(
       screen.getByRole("heading", { name: /Coming soon/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Bias and Variance/)).toBeInTheDocument();
+    expect(screen.getByText(/How to Read a Loss Curve/)).toBeInTheDocument();
   });
 
   it("shows Coming soon for an unknown slug instead of crashing", async () => {

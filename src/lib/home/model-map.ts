@@ -7,8 +7,9 @@
  * /models/knn, and /models/kmeans. The Train / Test Split mini-lab
  * is available at /foundations/train-test-split and the
  * Overfitting vs Underfitting mini-lab at
- * /foundations/overfitting-underfitting. The other two foundations
- * mini-labs arrive in later steps and stay unlinked.
+ * /foundations/overfitting-underfitting, and the Bias and Variance
+ * mini-lab at /foundations/bias-variance. The remaining foundations
+ * mini-lab arrives in a later step and stays unlinked.
  */
 
 import type { FoundationId } from "../foundations/foundations";
@@ -89,7 +90,7 @@ export const FOUNDATIONS: readonly FoundationEntry[] = [
     title: "Bias and Variance",
     description:
       "See the trade-off between a model that is too simple and one that is too jumpy.",
-    available: false,
+    available: true,
   },
   {
     id: "loss-curve",

@@ -2,15 +2,17 @@
  * Foundations mini-lab route, Phase 3.
  *
  * /foundations/[slug] loads a foundations mini-lab through the shared
- * LabShell. Train / Test Split and Overfitting vs Underfitting have
- * mini-labs. The other two foundations slugs and any unknown slug
- * show a Coming soon page instead of a crash. The current step comes from the ?step= search
- * param and defaults to Dekho when it is missing or invalid.
+ * LabShell. Train / Test Split, Overfitting vs Underfitting, and
+ * Bias and Variance have mini-labs. The remaining foundations slug
+ * and any unknown slug show a Coming soon page instead of a crash.
+ * The current step comes from the ?step= search param and defaults
+ * to Dekho when it is missing or invalid.
  */
 
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BiasVarianceLab } from "@/components/lab/BiasVarianceLab";
 import { OverfittingUnderfittingLab } from "@/components/lab/OverfittingUnderfittingLab";
 import { TrainTestSplitLab } from "@/components/lab/TrainTestSplitLab";
 import { FOUNDATION_IDS } from "@/lib/foundations/foundations";
@@ -87,6 +89,9 @@ export default async function FoundationPage({
   }
   if (slug === "overfitting-underfitting") {
     return <OverfittingUnderfittingLab initialStep={initialStep as StepId} />;
+  }
+  if (slug === "bias-variance") {
+    return <BiasVarianceLab initialStep={initialStep as StepId} />;
   }
   return <ComingSoon slug={slug} />;
 }

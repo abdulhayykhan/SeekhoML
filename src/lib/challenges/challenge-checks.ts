@@ -292,6 +292,9 @@ export function challengeSolution(challenge: Challenge): string {
       }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     case "checkValueEqualsTarget":
+      if (challenge.id === "choose-flexibility-with-lowest-total-error") {
+        return `To reach ${challenge.targetLabel}, set the Flexibility slider in the Khelo step to 3. Flexibility 1 has high bias with total 7.05 and flexibility 5 has high variance with total 8.25, while flexibility 3 is balanced with the lowest total, 6.3333.`;
+      }
       if (challenge.id === "choose-degree-with-lowest-test-error") {
         return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
       }

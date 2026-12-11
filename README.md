@@ -161,8 +161,21 @@ Live site: https://seekhoml.vercel.app/
   at degree 1 (underfitting), lowest at degree 2 with 0.0179 (good
   fit), then rising at every higher degree to 1.1021 at degree 7
   (overfitting, memorising the train points). The home card links
-  to the mini-lab and shows progress. The other two mini-labs are
-  not started.
+  to the mini-lab and shows progress.
+
+  Foundations mini-lab 3, Bias and Variance, is done: a short
+  five-step mini-lab at `/foundations/bias-variance` built on one
+  true pattern, f(x) = x / 2, a fixed test input x = 0, and 8
+  possible training sets of 5 noisy points each. The model averages
+  the k nearest points, and the flexibility slider (1 to 5) moves
+  from averaging all 5 points to using only the nearest one.
+  Expected squared error equals bias squared plus variance plus
+  irreducible noise exactly: 7.05 at flexibility 1 (bias squared
+  2.25, variance 0.8, noise 4), lowest at flexibility 3 with
+  6.3333 (1 + 1.3333 + 4, balanced), and 8.25 at flexibility 5
+  (bias squared 0.25, variance 4, noise 4). The home card links to
+  the mini-lab and shows progress. The last mini-lab is not
+  started.
 
 ## The five steps
 
@@ -216,9 +229,20 @@ them. Degree 0 and 1 underfit (test MSE 3.5625 and 3.5648), degree
 2 is the good fit with the lowest test MSE, 0.0179, and degree 3
 and above overfit, up to degree 7 with train MSE exactly 0 and
 test MSE 1.1021. Test Karo has a 4 question quiz and one challenge,
-choose the degree with the lowest test error. The other two
-foundations mini-labs arrive in later steps; their slugs and any
-unknown `/foundations/[slug]` show a Coming soon page.
+choose the degree with the lowest test error. Bias and Variance is
+live at `/foundations/bias-variance`: a short five-step mini-lab
+where 8 training sets are sampled from the true pattern f(x) = x / 2
+with +2 or -2 noise, the model predicts at x = 0 by averaging the
+nearest points, and the flexibility slider runs from averaging all
+5 points (flexibility 1, high bias) to using only the nearest point
+(flexibility 5, high variance). Bias squared falls from 2.25 to
+0.25 while variance rises from 0.8 to 4, irreducible noise stays 4,
+and the total expected squared error is lowest at flexibility 3
+with 6.3333, against 7.05 at flexibility 1 and 8.25 at flexibility
+5. Test Karo has a 4 question quiz and one challenge, choose the
+flexibility with the lowest total error. The last foundations
+mini-lab arrives in a later step; its slug and any unknown
+`/foundations/[slug]` show a Coming soon page.
 
 ## Home page
 

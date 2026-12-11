@@ -21,7 +21,7 @@ Progress is stored in the browser localStorage.
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
-| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split` and `overfitting-underfitting` have mini-labs; the other two foundations slugs and unknown slugs show a Coming soon page |
+| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, and `bias-variance` have mini-labs; the remaining foundations slug and unknown slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -252,8 +252,32 @@ x^2), then rising at every higher degree to 1.1021 at degree 7
 `choose-degree-with-lowest-test-error` is checked by
 `checkValueEqualsTarget` against the live degree and passes only
 at degree 2. The home foundations card links to the mini-lab and
-shows its progress; the other two cards stay unlinked until their
-mini-labs arrive.
+shows its progress.
+
+`src/components/lab/BiasVarianceLab.tsx` is the third mini-lab, at
+`/foundations/bias-variance`, reusing `LabShell`, `ScatterPlot`,
+`Slider`, `FormulaPanel`, `LossChart`, `TrainControls`,
+`QuizEngine`, and `ChallengePanel` in short form, with prediction
+dots and a stacked bias squared, variance, and noise bar drawn
+from the computed decomposition. Its maths and content live in
+`src/lib/foundations/bias-variance.ts`: true pattern f(x) = x / 2,
+fixed test input x = 0 with true value 0, and 8 training sets of
+5 points at x = 1 to 5, each the true value plus +2 or -2 noise
+in balanced, orthogonal patterns. The model predicts at x = 0 by
+averaging the k nearest points, and flexibility 1 to 5 moves k
+from 5 down to 1. Mean prediction falls from 1.5 to 0.5, so bias
+squared falls from 2.25 to 0.25, while prediction variance rises
+from 0.8 to 4 (exactly 4/k) and irreducible noise stays 4.
+Expected squared error equals bias squared plus variance plus
+noise exactly at every flexibility: 7.05, 6.5625, 6.3333
+(lowest, flexibility 3, balanced), 6.5625, 8.25. Train Karo steps
+through the 8 training sets and the running decomposition settles
+on the exact total. The challenge
+`choose-flexibility-with-lowest-total-error` is checked by
+`checkValueEqualsTarget` against the live flexibility and passes
+only at flexibility 3. The home foundations card links to the
+mini-lab and shows its progress; the last card stays unlinked
+until its mini-lab arrives.
 
 ## Model interface
 

@@ -559,6 +559,20 @@ Live site: https://seekhoml.vercel.app/
   returning HTTP 200 on the live site, 46 of 46 URLs. The plan
   done line about a first-time user finishing a lab unaided is
   not claimed as proven, because no real user was observed.
+- **Phase 7 Step 7.1: done.** Launch readiness for the production
+  site at https://seekhoml.vercel.app/ : shared site constants in
+  `src/lib/site.ts` (live URL, repository, feedback route, lab
+  paths), launch metadata in the root layout (canonical base, title
+  template, Open Graph and Twitter share cards), a 1200 by 630 share
+  image at `public/og-image.svg` in the locked step colours, a
+  sitemap listing the home page, all 5 model labs, and all 4
+  foundations mini-labs, and robots rules that allow crawling,
+  keep the design system reference out of search results, and name
+  the sitemap. Checks live in `src/app/launch-metadata.test.ts`.
+  No lab content, quiz answer, challenge target, or saved progress
+  format changed. 891 tests in 91 files passing with typecheck,
+  lint, and build. The SonarCloud quality gate is checked after
+  the push, as for every push to `main`.
 
 ## The five steps
 

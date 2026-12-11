@@ -22,6 +22,9 @@ Progress is stored in the browser localStorage.
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
 | `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, `bias-variance`, and `loss-curve` have mini-labs; unknown slugs show a Coming soon page |
+| `/sitemap.xml` | Sitemap from `src/app/sitemap.ts`: home, all 5 model labs, all 4 foundations mini-labs |
+| `/robots.txt` | Robots rules from `src/app/robots.ts`: crawl allowed, `/design-system` kept out, sitemap named |
+| `/og-image.svg` | 1200 by 630 share image from `public/og-image.svg`, five step colours on dark navy |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -32,8 +35,12 @@ foundations route does the same with `FOUNDATION_IDS` from
 
 ## App Router layout
 
-- `src/app/layout.tsx` sets the title, description, icons (`/icon.svg`
-  and `/apple-icon.svg`), the Geist fonts, and the viewport
+- `src/lib/site.ts` holds the shared public constants: live URL,
+  repository and feedback URLs, and the model and foundations lab
+  paths, so metadata, sitemap, robots, footer, and About agree.
+- `src/app/layout.tsx` sets the launch metadata (canonical base,
+  title template, Open Graph and Twitter cards with `/og-image.svg`),
+  icons (`/icon.svg` and `/apple-icon.svg`), the Geist fonts, and the viewport
   (`device-width`, initial scale 1) for phone rendering. It imports the
   KaTeX CSS and `globals.css`.
 - `src/app/globals.css` holds the design tokens as CSS variables and the
@@ -792,6 +799,9 @@ with the same 886 tests in 90 files, typecheck, lint, and build
 passing, banned checks 0, and home plus all 9 labs at all 5
 steps returning HTTP 200 live, 46 of 46 URLs. No real user was
 observed in Phase 6, so a first-time user finishing a lab
-unaided is not claimed as proven. Run them with `npm test`. Typecheck with
+unaided is not claimed as proven. Phase 7 Step 7.1 closed with
+891 tests in 91 files: launch metadata, sitemap, robots, share
+image, and shared site constants, in
+`src/app/launch-metadata.test.ts`. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

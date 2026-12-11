@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="SeekhoML">
+  <rect width="1200" height="630" fill="#0a0f1e"/>
+  <rect x="48" y="48" width="1104" height="534" rx="36" fill="#ffffff" fill-opacity="0.06" stroke="#eef2f8" stroke-opacity="0.35" stroke-width="3"/>
+  <rect x="56" y="56" width="1104" height="534" rx="36" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="3"/>
+  <g>
+    <line x1="150" y1="470" x2="520" y2="170" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+    <polygon points="560,140 532,196 492,164" fill="#ffffff"/>
+    <circle cx="180" cy="440" r="34" fill="#2dd4bf"/>
+    <circle cx="270" cy="368" r="34" fill="#818cf8"/>
+    <circle cx="360" cy="296" r="34" fill="#a78bfa"/>
+    <circle cx="450" cy="224" r="34" fill="#fbbf24"/>
+    <circle cx="520" cy="168" r="34" fill="#4ade80"/>
+  </g>
+  <text x="640" y="270" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="700" fill="#ffffff">Seekho<tspan fill="#2dd4bf">ML</tspan></text>
+  <text x="644" y="348" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#cbd5e1">See it. Play with it. Train it yourself.</text>
+  <text x="644" y="412" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#94a3b8">Dekho, Khelo, Samjho, Train Karo, Test Karo</text>
+</svg>

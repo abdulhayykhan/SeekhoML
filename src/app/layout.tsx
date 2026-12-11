@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 
 import { MotionProvider } from "@/components/MotionProvider";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,10 +16,50 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Launch metadata, Phase 7 Step 7.1: canonical base, share cards,
+// and search fields all read the shared site constants, so a shared
+// link shows the same name, line, and image everywhere.
 export const metadata: Metadata = {
-  title: "SeekhoML",
-  description:
-    "Learn core machine learning by seeing it, playing with it, and training it yourself.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "SeekhoML, learn core machine learning by doing",
+    template: "%s | SeekhoML",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "machine learning",
+    "interactive learning",
+    "linear regression",
+    "logistic regression",
+    "decision tree",
+    "knn",
+    "k-means",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: "SeekhoML, learn core machine learning by doing",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    images: [
+      {
+        url: "/og-image.svg",
+        width: 1200,
+        height: 630,
+        alt: "SeekhoML, see it, play with it, train it yourself",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SeekhoML, learn core machine learning by doing",
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.svg"],
+  },
   icons: {
     icon: "/icon.svg",
     apple: "/apple-icon.svg",

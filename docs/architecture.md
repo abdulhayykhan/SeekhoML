@@ -20,6 +20,7 @@ Progress is stored in the browser localStorage.
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
+| `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 

@@ -175,6 +175,9 @@ The MVP set is five models. All five models have labs.
 | K-Nearest Neighbours | Live at `/models/knn` |
 | K-Means | Live at `/models/kmeans` |
 
+The guessed hyphenated URL `/models/k-means` permanently redirects to
+`/models/kmeans`, so it never lands on the Coming soon page.
+
 The home page also lists four foundations mini-labs: Train / Test Split,
 Overfitting vs Underfitting, Bias and Variance, and How to Read a Loss Curve.
 

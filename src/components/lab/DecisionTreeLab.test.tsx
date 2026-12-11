@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DecisionTreeLab } from "./DecisionTreeLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+  answerQuizCorrectly,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 const CORRECT_ANSWERS = [
   "It follows yes or no splits from the root to a leaf, then predicts the leaf class",
@@ -17,26 +18,8 @@ const CORRECT_ANSWERS = [
   "1.0",
 ];
 
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
-
-function answerQuizCorrectly() {
-  for (const answer of CORRECT_ANSWERS) {
-    fireEvent.click(screen.getByRole("button", { name: answer }));
-    const nextButton = screen.getByRole("button", {
-      name: /Next question|See results/i,
-    });
-    fireEvent.click(nextButton);
-  }
-}
-
 describe("DecisionTreeLab wiring, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the ScatterPlot, the test point, and the manual split in the Khelo panel", () => {
     render(<DecisionTreeLab initialStep={"khelo" as StepId} />);
@@ -226,15 +209,12 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
 });
 
 describe("DecisionTreeLab progress saving, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("saves the best quiz score and the test step when the quiz finishes", () => {
     render(<DecisionTreeLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
 
     expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
     expect(savedProgress()["decision-tree"]).toEqual({
@@ -247,7 +227,7 @@ describe("DecisionTreeLab progress saving, Phase 3", () => {
   it("keeps the best quiz score when a later retake scores lower", () => {
     render(<DecisionTreeLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
     fireEvent.click(screen.getByRole("button", { name: "Retake quiz" }));
     fireEvent.click(
       screen.getByRole("button", {

@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { LinearLab } from "./LinearLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+  answerQuizCorrectly,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 const CORRECT_ANSWERS = [
   "One straight line that best fits the points",
@@ -17,26 +18,8 @@ const CORRECT_ANSWERS = [
   "The loss grows and the line diverges",
 ];
 
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
-
-function answerQuizCorrectly() {
-  for (const answer of CORRECT_ANSWERS) {
-    fireEvent.click(screen.getByRole("button", { name: answer }));
-    const nextButton = screen.getByRole("button", {
-      name: /Next question|See results/i,
-    });
-    fireEvent.click(nextButton);
-  }
-}
-
 describe("LinearLab wiring, Step 1.3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
   it("shows the ScatterPlot and live MSE in the Khelo panel", () => {
     render(<LinearLab initialStep={"khelo" as StepId} />);
 
@@ -119,10 +102,7 @@ describe("LinearLab wiring, Step 1.3", () => {
 });
 
 describe("LinearLab Khelo playground, Step 2.3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows one vertical error line per point in the Khelo panel", () => {
     render(<LinearLab initialStep={"khelo" as StepId} />);
@@ -194,10 +174,7 @@ describe("LinearLab Khelo playground, Step 2.3", () => {
 });
 
 describe("LinearLab Samjho live numbers, Step 2.4", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows a per-point breakdown table with a live MSE total for the current line", () => {
     render(<LinearLab initialStep={"samjho" as StepId} />);
@@ -282,15 +259,12 @@ describe("LinearLab Samjho live numbers, Step 2.4", () => {
 });
 
 describe("LinearLab progress saving, Step 1.5", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("saves the best quiz score and the test step when the quiz finishes", () => {
     render(<LinearLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
 
     expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
     expect(savedProgress().linear).toEqual({
@@ -303,7 +277,7 @@ describe("LinearLab progress saving, Step 1.5", () => {
   it("keeps the best quiz score when a later retake scores lower", () => {
     render(<LinearLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
     fireEvent.click(screen.getByRole("button", { name: "Retake quiz" }));
     fireEvent.click(
       screen.getByRole("button", {

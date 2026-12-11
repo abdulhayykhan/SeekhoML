@@ -221,8 +221,10 @@ export function decompositionTable(): Decomposition[] {
 }
 
 /** The flexibility with the lowest total, computed from the table. */
-export const BEST_FLEXIBILITY: number = decompositionTable().reduce(
+const DECOMPOSITION_TABLE = decompositionTable();
+export const BEST_FLEXIBILITY: number = DECOMPOSITION_TABLE.reduce(
   (best, entry) => (entry.total < best.total ? entry : best),
+  DECOMPOSITION_TABLE[0],
 ).flexibility;
 
 export const BIAS_VARIANCE_QUIZ: QuizQuestion[] = [

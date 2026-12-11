@@ -2,14 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  async redirects() {
-    return [
+  redirects() {
+    return Promise.resolve([
       {
         source: "/models/k-means",
         destination: "/models/kmeans",
         permanent: true,
       },
-    ];
+    ]);
   },
   cacheComponents: true,
   partialPrefetching: true,

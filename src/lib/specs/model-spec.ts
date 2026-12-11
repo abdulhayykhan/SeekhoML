@@ -137,10 +137,10 @@ function parseSections(markdown: string): {
     }
   };
   for (const line of lines) {
-    const heading = line.match(/^## (.+?)\s*$/);
-    if (heading) {
+    const heading = line.startsWith("## ") ? line.slice(3).trim() : "";
+    if (heading.length > 0) {
       flush();
-      current = heading[1];
+      current = heading;
       if (order.includes(current)) {
         errors.push(`${current}: duplicate section`);
       } else {
@@ -210,7 +210,7 @@ function parseDekho(
   const stages: SpecDekhoStage[] = [];
   for (const line of body.split("\n")) {
     const match = line.match(
-      /^\s*(?:\d+\.|-)\s+\*\*(.+?)\*\*\s+\((\d+)s\):\s+(.+)$/,
+      /^\s*(?:\d+\.|-)\s+\*\*([^*]+)\*\*\s+\((\d+)s\):\s+(.+)$/,
     );
     if (match) {
       stages.push({

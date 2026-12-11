@@ -267,7 +267,7 @@ export function QuizEngine({
                 }
               >
                 <span aria-hidden="true" className="mr-2 font-bold text-muted">
-                  {String.fromCharCode(65 + optionIndex)}
+                  {String.fromCodePoint(65 + optionIndex)}
                 </span>
                 {option}
               </button>

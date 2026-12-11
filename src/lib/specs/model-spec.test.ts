@@ -88,6 +88,59 @@ function removeSection(markdown: string, section: string): string {
   return [...lines.slice(0, start), ...lines.slice(end)].join("\n");
 }
 
+/**
+ * Parse a spec sheet and check it names the model it belongs to.
+ * Returns the parsed spec so a test can add model-specific checks.
+ */
+function expectSpecIdentity(
+  file: string,
+  modelId: string,
+  title: string,
+  tagline: string,
+) {
+  const spec = parseModelSpec(readSpec(file));
+  expect(spec.modelId).toBe(modelId);
+  expect(spec.title).toBe(title);
+  expect(spec.tagline).toBe(tagline);
+  expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+  return spec;
+}
+
+/**
+ * Cross-check a spec sheet against its content file on every section:
+ * Dekho stages, Khelo controls, formulas, learning rate, quiz topics
+ * and answers, and challenge ids and targets must all agree.
+ */
+function expectSpecMatchesContent(file: string, contentJson: unknown) {
+  const content = parseModelContent(contentJson);
+  const spec = parseModelSpec(readSpec(file));
+  expect(validateSpecAgainstContent(spec, content)).toEqual([]);
+  expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
+    content.dekho.stages.map((stage) => stage.title),
+  );
+  expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
+    content.dekho.stages.map((stage) => stage.durationSeconds),
+  );
+  expect(spec.kheloControls.map((control) => control.id)).toEqual(
+    content.khelo.controls.map((control) => control.id),
+  );
+  expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
+  expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
+  expect(spec.defaultLearningRate).toBe(content.train.defaultLearningRate);
+  expect(spec.quiz.map((item) => item.topic)).toEqual(
+    content.quiz.map((item) => item.topic),
+  );
+  expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
+    content.quiz.map((item) => item.options[item.correctOptionIndex]),
+  );
+  expect(spec.challenges.map((item) => item.id)).toEqual(
+    content.challenges.map((item) => item.id),
+  );
+  expect(spec.challenges.map((item) => item.target)).toEqual(
+    content.challenges.map((item) => item.target),
+  );
+}
+
 // A perfect line, y = 2x + 1, so the correct answers are known exactly.
 const PERFECT_LINE: Dataset = [
   { x: [0], y: 1 },
@@ -136,47 +189,16 @@ describe("spec sheet template", () => {
 
 describe("linear regression spec", () => {
   it("parses with no errors and names the model", () => {
-    const spec = parseModelSpec(readSpec("linear.md"));
-    expect(spec.modelId).toBe("linear");
-    expect(spec.title).toBe("Linear Regression");
-    expect(spec.tagline).toBe("Fit one straight line through the points.");
-    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    expectSpecIdentity(
+      "linear.md",
+      "linear",
+      "Linear Regression",
+      "Fit one straight line through the points.",
+    );
   });
 
   it("matches the linear content file on every section", () => {
-    const content = parseModelContent(linearContent);
-    const spec = parseModelSpec(readSpec("linear.md"));
-    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
-    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
-      content.dekho.stages.map((stage) => stage.title),
-    );
-    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
-      content.dekho.stages.map((stage) => stage.durationSeconds),
-    );
-    expect(spec.kheloControls.map((control) => control.id)).toEqual(
-      content.khelo.controls.map((control) => control.id),
-    );
-    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
-    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
-    expect(spec.defaultLearningRate).toBe(
-      content.train.defaultLearningRate,
-    );
-    expect(
-      spec.quiz.map((item) => item.topic),
-    ).toEqual(content.quiz.map((item) => item.topic));
-    expect(
-      spec.quiz.map((item) => item.correctAnswer),
-    ).toEqual(
-      content.quiz.map(
-        (item) => item.options[item.correctOptionIndex],
-      ),
-    );
-    expect(spec.challenges.map((item) => item.id)).toEqual(
-      content.challenges.map((item) => item.id),
-    );
-    expect(spec.challenges.map((item) => item.target)).toEqual(
-      content.challenges.map((item) => item.target),
-    );
+    expectSpecMatchesContent("linear.md", linearContent);
   });
 
   it("states the worked numbers the model module itself computes", () => {
@@ -251,47 +273,16 @@ describe("linear regression spec", () => {
 
 describe("logistic regression spec", () => {
   it("parses with no errors and names the model", () => {
-    const spec = parseModelSpec(readSpec("logistic.md"));
-    expect(spec.modelId).toBe("logistic");
-    expect(spec.title).toBe("Logistic Regression");
-    expect(spec.tagline).toBe("Draw a boundary that separates two classes.");
-    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    expectSpecIdentity(
+      "logistic.md",
+      "logistic",
+      "Logistic Regression",
+      "Draw a boundary that separates two classes.",
+    );
   });
 
   it("matches the logistic content file on every section", () => {
-    const content = parseModelContent(logisticContent);
-    const spec = parseModelSpec(readSpec("logistic.md"));
-    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
-    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
-      content.dekho.stages.map((stage) => stage.title),
-    );
-    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
-      content.dekho.stages.map((stage) => stage.durationSeconds),
-    );
-    expect(spec.kheloControls.map((control) => control.id)).toEqual(
-      content.khelo.controls.map((control) => control.id),
-    );
-    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
-    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
-    expect(spec.defaultLearningRate).toBe(
-      content.train.defaultLearningRate,
-    );
-    expect(
-      spec.quiz.map((item) => item.topic),
-    ).toEqual(content.quiz.map((item) => item.topic));
-    expect(
-      spec.quiz.map((item) => item.correctAnswer),
-    ).toEqual(
-      content.quiz.map(
-        (item) => item.options[item.correctOptionIndex],
-      ),
-    );
-    expect(spec.challenges.map((item) => item.id)).toEqual(
-      content.challenges.map((item) => item.id),
-    );
-    expect(spec.challenges.map((item) => item.target)).toEqual(
-      content.challenges.map((item) => item.target),
-    );
+    expectSpecMatchesContent("logistic.md", logisticContent);
   });
 
   it("states the worked numbers the model module itself computes", () => {
@@ -365,11 +356,12 @@ describe("logistic regression spec", () => {
 
 describe("knn spec", () => {
   it("parses with no errors and names the model", () => {
-    const spec = parseModelSpec(readSpec("knn.md"));
-    expect(spec.modelId).toBe("knn");
-    expect(spec.title).toBe("K-Nearest Neighbours");
-    expect(spec.tagline).toBe("Let the nearest points vote on the answer.");
-    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    const spec = expectSpecIdentity(
+      "knn.md",
+      "knn",
+      "K-Nearest Neighbours",
+      "Let the nearest points vote on the answer.",
+    );
     expect(spec.dekhoStages).toHaveLength(4);
     expect(spec.kheloControls.map((control) => control.id)).toEqual([
       "k",
@@ -393,37 +385,7 @@ describe("knn spec", () => {
   });
 
   it("matches the knn content file on every section", () => {
-    const content = parseModelContent(knnContent);
-    const spec = parseModelSpec(readSpec("knn.md"));
-    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
-    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
-      content.dekho.stages.map((stage) => stage.title),
-    );
-    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
-      content.dekho.stages.map((stage) => stage.durationSeconds),
-    );
-    expect(spec.kheloControls.map((control) => control.id)).toEqual(
-      content.khelo.controls.map((control) => control.id),
-    );
-    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
-    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
-    expect(spec.defaultLearningRate).toBe(
-      content.train.defaultLearningRate,
-    );
-    expect(spec.quiz.map((item) => item.topic)).toEqual(
-      content.quiz.map((item) => item.topic),
-    );
-    expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
-      content.quiz.map(
-        (item) => item.options[item.correctOptionIndex],
-      ),
-    );
-    expect(spec.challenges.map((item) => item.id)).toEqual(
-      content.challenges.map((item) => item.id),
-    );
-    expect(spec.challenges.map((item) => item.target)).toEqual(
-      content.challenges.map((item) => item.target),
-    );
+    expectSpecMatchesContent("knn.md", knnContent);
   });
 
   it("states the worked numbers the model module itself computes", () => {
@@ -473,13 +435,12 @@ describe("knn spec", () => {
 
 describe("decision tree spec", () => {
   it("parses with no errors and names the model", () => {
-    const spec = parseModelSpec(readSpec("decision-tree.md"));
-    expect(spec.modelId).toBe("decision-tree");
-    expect(spec.title).toBe("Decision Tree");
-    expect(spec.tagline).toBe(
+    const spec = expectSpecIdentity(
+      "decision-tree.md",
+      "decision-tree",
+      "Decision Tree",
       "Split the data with a short series of yes or no questions.",
     );
-    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
     expect(spec.dekhoStages).toHaveLength(4);
     expect(spec.kheloControls.map((control) => control.id)).toEqual([
       "feature",
@@ -564,47 +525,18 @@ describe("decision tree spec", () => {
 
 describe("decision tree spec cross-check", () => {
   it("matches the decision tree content file on every section", () => {
-    const content = parseModelContent(decisionTreeContent);
-    const spec = parseModelSpec(readSpec("decision-tree.md"));
-    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
-    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
-      content.dekho.stages.map((stage) => stage.title),
-    );
-    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
-      content.dekho.stages.map((stage) => stage.durationSeconds),
-    );
-    expect(spec.kheloControls.map((control) => control.id)).toEqual(
-      content.khelo.controls.map((control) => control.id),
-    );
-    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
-    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
-    expect(spec.defaultLearningRate).toBe(
-      content.train.defaultLearningRate,
-    );
-    expect(spec.quiz.map((item) => item.topic)).toEqual(
-      content.quiz.map((item) => item.topic),
-    );
-    expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
-      content.quiz.map(
-        (item) => item.options[item.correctOptionIndex],
-      ),
-    );
-    expect(spec.challenges.map((item) => item.id)).toEqual(
-      content.challenges.map((item) => item.id),
-    );
-    expect(spec.challenges.map((item) => item.target)).toEqual(
-      content.challenges.map((item) => item.target),
-    );
+    expectSpecMatchesContent("decision-tree.md", decisionTreeContent);
   });
 });
 
 describe("kmeans spec", () => {
   it("parses with no errors and names the model", () => {
-    const spec = parseModelSpec(readSpec("kmeans.md"));
-    expect(spec.modelId).toBe("kmeans");
-    expect(spec.title).toBe("K-Means");
-    expect(spec.tagline).toBe("Group points around shared centres.");
-    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    const spec = expectSpecIdentity(
+      "kmeans.md",
+      "kmeans",
+      "K-Means",
+      "Group points around shared centres.",
+    );
     expect(spec.dekhoStages).toHaveLength(4);
     expect(spec.kheloControls.map((control) => control.id)).toEqual([
       "k",
@@ -627,37 +559,7 @@ describe("kmeans spec", () => {
   });
 
   it("matches the kmeans content file on every section", () => {
-    const content = parseModelContent(kmeansContent);
-    const spec = parseModelSpec(readSpec("kmeans.md"));
-    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
-    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
-      content.dekho.stages.map((stage) => stage.title),
-    );
-    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
-      content.dekho.stages.map((stage) => stage.durationSeconds),
-    );
-    expect(spec.kheloControls.map((control) => control.id)).toEqual(
-      content.khelo.controls.map((control) => control.id),
-    );
-    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
-    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
-    expect(spec.defaultLearningRate).toBe(
-      content.train.defaultLearningRate,
-    );
-    expect(spec.quiz.map((item) => item.topic)).toEqual(
-      content.quiz.map((item) => item.topic),
-    );
-    expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
-      content.quiz.map(
-        (item) => item.options[item.correctOptionIndex],
-      ),
-    );
-    expect(spec.challenges.map((item) => item.id)).toEqual(
-      content.challenges.map((item) => item.id),
-    );
-    expect(spec.challenges.map((item) => item.target)).toEqual(
-      content.challenges.map((item) => item.target),
-    );
+    expectSpecMatchesContent("kmeans.md", kmeansContent);
   });
 
   it("states the worked numbers the model module itself computes", () => {

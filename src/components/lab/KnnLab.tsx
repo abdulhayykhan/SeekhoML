@@ -69,6 +69,7 @@ import {
 } from "@/lib/progress/progress";
 
 import knnContentJson from "../../../content/models/knn.json";
+import { CheckboxField } from "./CheckboxField";
 
 const INITIAL_POINTS: KnnLabPoint[] = LAB_DATASET.map((point) => ({
   x: point.x[0],
@@ -286,15 +287,11 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
             }}
           />
         </div>
-        <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
-          <input
-            type="checkbox"
-            checked={newPointClassIs1}
-            onChange={(event) => setNewPointClassIs1(event.target.checked)}
-            className="h-5 w-5 accent-[#818cf8]"
-          />
-          New point class is 1
-        </label>
+        <CheckboxField
+          label="New point class is 1"
+          checked={newPointClassIs1}
+          onChange={setNewPointClassIs1}
+        />
         <div className="mt-5">
           <Button variant="secondary" accent="khelo" onClick={resetPoints}>
             Reset points

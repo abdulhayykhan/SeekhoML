@@ -4,20 +4,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { LogisticLab } from "./LogisticLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
-
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 describe("LogisticLab Train Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the mechanics of the first step before it runs", () => {
     render(<LogisticLab initialStep={"train" as StepId} />);
@@ -58,10 +50,7 @@ describe("LogisticLab Train Karo, Phase 3", () => {
 });
 
 describe("LogisticLab Test Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the real quiz and challenges in the Test panel", () => {
     render(<LogisticLab initialStep={"test" as StepId} />);

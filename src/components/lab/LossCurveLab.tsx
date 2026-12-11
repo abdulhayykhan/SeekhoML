@@ -200,7 +200,7 @@ function CurveChart({
             className="inline-block h-3 w-3 rounded-sm border border-black"
             style={{ backgroundColor: "#fbbf24" }}
           />
-          Train loss
+          <span>Train loss</span>
         </li>
         <li className="flex items-center gap-2">
           <span
@@ -208,7 +208,7 @@ function CurveChart({
             className="inline-block h-3 w-3 rounded-sm border border-black"
             style={{ backgroundColor: "#38bdf8" }}
           />
-          Validation loss
+          <span>Validation loss</span>
         </li>
         <li>{`Ringed points: epoch ${markerEpoch}`}</li>
       </ul>

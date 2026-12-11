@@ -4,26 +4,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { KnnLab } from "./KnnLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
-
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
-
-function goToTestFromKhelo() {
-  fireEvent.click(screen.getByRole("button", { name: /Next: Samjho/i }));
-  fireEvent.click(screen.getByRole("button", { name: /Next: Train Karo/i }));
-  fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
-}
+  goToTestFromKhelo,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 describe("KnnLab Train Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("flips the prediction to class 0 when the third neighbour is revealed", () => {
     render(<KnnLab initialStep={"train" as StepId} />);
@@ -77,10 +64,7 @@ describe("KnnLab Train Karo, Phase 3", () => {
 });
 
 describe("KnnLab Test Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the real quiz and challenges in the Test panel", () => {
     render(<KnnLab initialStep={"test" as StepId} />);

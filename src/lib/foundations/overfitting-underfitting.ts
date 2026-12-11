@@ -196,8 +196,10 @@ export function fitTable(): FitResult[] {
 }
 
 /** The degree with the lowest test MSE, computed from the table. */
-export const BEST_DEGREE: number = fitTable().reduce((best, fit) =>
-  fit.testMse < best.testMse ? fit : best,
+const FIT_TABLE = fitTable();
+export const BEST_DEGREE: number = FIT_TABLE.reduce(
+  (best, fit) => (fit.testMse < best.testMse ? fit : best),
+  FIT_TABLE[0],
 ).degree;
 
 export const OVERFITTING_QUIZ: QuizQuestion[] = [

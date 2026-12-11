@@ -74,6 +74,7 @@ import type { Dataset } from "@/lib/models/types";
 import type { ModelId } from "@/lib/models/types";
 
 import linearContentJson from "../../../content/models/linear.json";
+import { CheckboxField } from "./CheckboxField";
 
 const INITIAL_POINTS: ScatterPoint[] = [
   { x: 0, y: 1 },
@@ -352,15 +353,11 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             onChange={setIntercept}
           />
         </div>
-        <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-base text-foreground">
-          <input
-            type="checkbox"
-            checked={showOutlier}
-            onChange={(event) => setShowOutlier(event.target.checked)}
-            className="h-5 w-5 accent-[#818cf8]"
-          />
-          Add an outlier point
-        </label>
+        <CheckboxField
+          label="Add an outlier point"
+          checked={showOutlier}
+          onChange={setShowOutlier}
+        />
         <div className="mt-5">
           <Button
             variant="secondary"

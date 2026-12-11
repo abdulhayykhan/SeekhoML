@@ -4,9 +4,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { LinearLab } from "./LinearLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+  answerQuizCorrectly,
+  checkChallenge,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 const CORRECT_ANSWERS = [
   "One straight line that best fits the points",
@@ -16,21 +18,6 @@ const CORRECT_ANSWERS = [
   "m increases",
   "The loss grows and the line diverges",
 ];
-
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
-
-function answerQuizCorrectly() {
-  for (const answer of CORRECT_ANSWERS) {
-    fireEvent.click(screen.getByRole("button", { name: answer }));
-    const nextButton = screen.getByRole("button", {
-      name: /Next question|See results/i,
-    });
-    fireEvent.click(nextButton);
-  }
-}
 
 function goBackToKhelo() {
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
@@ -57,17 +44,8 @@ function setKheloLine(slope: string, intercept: string) {
   });
 }
 
-function checkChallenge(title: string) {
-  fireEvent.click(
-    screen.getByRole("button", { name: `Check ${title}` }),
-  );
-}
-
 describe("LinearLab Test Karo, Step 2.6", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("fails the hidden challenge on the visible fit and passes it on m = 1, c = 1", () => {
     render(<LinearLab initialStep={"test" as StepId} />);
@@ -112,7 +90,7 @@ describe("LinearLab Test Karo, Step 2.6", () => {
     expect(screen.getByText(/Step 52, MSE 0.0498/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
     expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
 
     checkChallenge("Reach MSE below 0.05");

@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { KnnLab } from "./KnnLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
+  answerQuizCorrectly,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 const CORRECT_ANSWERS = [
   "The majority class of its K nearest neighbours",
@@ -17,26 +18,8 @@ const CORRECT_ANSWERS = [
   "0.875",
 ];
 
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
-
-function answerQuizCorrectly() {
-  for (const answer of CORRECT_ANSWERS) {
-    fireEvent.click(screen.getByRole("button", { name: answer }));
-    const nextButton = screen.getByRole("button", {
-      name: /Next question|See results/i,
-    });
-    fireEvent.click(nextButton);
-  }
-}
-
 describe("KnnLab wiring, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the ScatterPlot, the test point, and the live vote in the Khelo panel", () => {
     render(<KnnLab initialStep={"khelo" as StepId} />);
@@ -219,15 +202,12 @@ describe("KnnLab wiring, Phase 3", () => {
 });
 
 describe("KnnLab progress saving, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("saves the best quiz score and the test step when the quiz finishes", () => {
     render(<KnnLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
 
     expect(screen.getByText("6 out of 6 correct")).toBeInTheDocument();
     expect(savedProgress().knn).toEqual({
@@ -240,7 +220,7 @@ describe("KnnLab progress saving, Phase 3", () => {
   it("keeps the best quiz score when a later retake scores lower", () => {
     render(<KnnLab initialStep={"test" as StepId} />);
 
-    answerQuizCorrectly();
+    answerQuizCorrectly(CORRECT_ANSWERS);
     fireEvent.click(screen.getByRole("button", { name: "Retake quiz" }));
     fireEvent.click(
       screen.getByRole("button", {

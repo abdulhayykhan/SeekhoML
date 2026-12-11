@@ -194,7 +194,12 @@ Live site: https://seekhoml.vercel.app/
   built. The Phase 3 gate passed: all five MVP model labs and all
   four Foundations mini-labs verified through all five steps,
   progress persistence verified, and 646 tests in 68 files passing
-  with typecheck, lint, and build.
+  with typecheck, lint, and build. SonarCloud analyses every push to
+  `main` and its quality gate must pass, with duplication on new code
+  at 3 percent or less and reliability rating A. Test files are
+  excluded from duplication detection only, in
+  `.sonarcloud.properties`; they are still analysed for reliability,
+  and no production file is excluded. See `docs/contributing.md`.
 
 ## The five steps
 

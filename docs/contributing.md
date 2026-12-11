@@ -17,6 +17,23 @@ starts: run the same four checks, re-check every lab step on desktop and
 phone width, re-check saved progress after a refresh, and re-check that
 every challenge is passable.
 
+## SonarCloud quality gate
+
+SonarCloud analyses every push to `main`. The quality gate must pass:
+duplication on new code at 3 percent or less, and reliability rating A
+on new code. Check the SonarCloud result after every push to `main`,
+the same way the Vercel deployment is checked, and fix a failing gate
+before starting the next step.
+
+Test files are excluded from duplication (copy-paste) detection in
+`.sonarcloud.properties`, because lab tests repeat the same arrange,
+act, assert shape by design and shared setup already lives in
+`src/test/lab-test-helpers.ts`. That exclusion covers duplication
+only: test files are still analysed for reliability and every other
+rule, and no production file is excluded from duplication detection.
+`sonar-project.properties` carries the same exclusion for a future
+CI-based scanner run.
+
 ## Banned checks
 
 These are never acceptable as verification:

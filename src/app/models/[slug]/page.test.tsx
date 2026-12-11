@@ -1,32 +1,26 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+
+import {
+  expectComingSoonRoute,
+  expectLabRoute,
+  renderLabRoute,
+} from "@/test/lab-test-helpers";
 
 import LabPage from "./page";
 
-async function renderLab(
-  slug: string,
-  step?: string,
-) {
-  const element = await LabPage({
-    params: Promise.resolve({ slug }),
-    searchParams: Promise.resolve(step ? { step } : {}),
-  });
-  return render(element);
+function renderLab(slug: string, step?: string) {
+  return renderLabRoute(LabPage, slug, step);
 }
 
 describe("lab route", () => {
   it("renders the Linear Regression lab with its real title and tagline", async () => {
     await renderLab("linear");
 
-    expect(
-      screen.getByRole("heading", { name: "Linear Regression" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Fit one straight line through the points."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Lab steps" }),
-    ).toBeInTheDocument();
+    expectLabRoute(
+      "Linear Regression",
+      "Fit one straight line through the points.",
+    );
   });
 
   it("renders the Dekho panel first, with the real Dekho stages", async () => {
@@ -67,67 +61,42 @@ describe("lab route", () => {
   it("renders the Logistic Regression lab with its real title and tagline", async () => {
     await renderLab("logistic");
 
-    expect(
-      screen.getByRole("heading", { name: "Logistic Regression" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Draw a boundary that separates two classes."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Lab steps" }),
-    ).toBeInTheDocument();
+    expectLabRoute(
+      "Logistic Regression",
+      "Draw a boundary that separates two classes.",
+    );
   });
 
   it("renders the K-Nearest Neighbours lab with its real title and tagline", async () => {
     await renderLab("knn");
 
-    expect(
-      screen.getByRole("heading", { name: "K-Nearest Neighbours" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Let the nearest points vote on the answer."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Lab steps" }),
-    ).toBeInTheDocument();
+    expectLabRoute(
+      "K-Nearest Neighbours",
+      "Let the nearest points vote on the answer.",
+    );
   });
 
   it("renders the Decision Tree lab with its real title and tagline", async () => {
     await renderLab("decision-tree");
 
-    expect(
-      screen.getByRole("heading", { name: "Decision Tree" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Split the data with a short series of yes or no questions."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Lab steps" }),
-    ).toBeInTheDocument();
+    expectLabRoute(
+      "Decision Tree",
+      "Split the data with a short series of yes or no questions.",
+    );
   });
 
   it("renders the K-Means lab with its real title and tagline", async () => {
     await renderLab("kmeans");
 
-    expect(
-      screen.getByRole("heading", { name: "K-Means" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Group points around shared centres."),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "Lab steps" }),
-    ).toBeInTheDocument();
+    expectLabRoute(
+      "K-Means",
+      "Group points around shared centres.",
+    );
   });
 
   it("shows a Coming soon page for an unknown slug", async () => {
     await renderLab("not-a-model");
 
-    expect(
-      screen.getByRole("heading", { name: /Coming soon/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("navigation", { name: "Lab steps" }),
-    ).not.toBeInTheDocument();
+    expectComingSoonRoute();
   });
 });

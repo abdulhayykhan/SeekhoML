@@ -4,14 +4,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DecisionTreeLab } from "./DecisionTreeLab";
 import type { StepId } from "@/lib/design-tokens";
 import {
-  PROGRESS_STORAGE_KEY,
-  type ProgressStore,
-} from "@/lib/progress/progress";
-
-function savedProgress(): ProgressStore {
-  const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
-  return raw ? (JSON.parse(raw) as ProgressStore) : {};
-}
+  goToTestFromTrain,
+  resetLabTestState,
+  savedProgress,
+} from "@/test/lab-test-helpers";
 
 function trainTwoSteps() {
   const stepButton = screen.getByRole("button", { name: "Step" });
@@ -19,15 +15,8 @@ function trainTwoSteps() {
   fireEvent.click(stepButton);
 }
 
-function goToTestFromTrain() {
-  fireEvent.click(screen.getByRole("button", { name: /Next: Test Karo/i }));
-}
-
 describe("DecisionTreeLab Train Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("has no learning rate slider, because a tree has no gradient step", () => {
     render(<DecisionTreeLab initialStep={"train" as StepId} />);
@@ -65,10 +54,7 @@ describe("DecisionTreeLab Train Karo, Phase 3", () => {
 });
 
 describe("DecisionTreeLab Test Karo, Phase 3", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    window.history.pushState({}, "", "/");
-  });
+  beforeEach(resetLabTestState);
 
   it("shows the real quiz and challenges in the Test panel", () => {
     render(<DecisionTreeLab initialStep={"test" as StepId} />);

@@ -495,7 +495,7 @@ export function ScatterPlot({
           ref={canvasRef}
           width={effectiveWidth}
           height={effectiveHeight}
-          aria-hidden="true"
+          role="presentation"
           style={{ position: "absolute", inset: 0 }}
         />
       </div>

@@ -573,6 +573,25 @@ Live site: https://seekhoml.vercel.app/
   format changed. 891 tests in 91 files passing with typecheck,
   lint, and build. The SonarCloud quality gate is checked after
   the push, as for every push to `main`.
+- **Phase 7 Step 7.2: done.** Analytics, feedback, and About.
+  Vercel Web Analytics is wired in the root layout through
+  `@vercel/analytics`, page views only, no custom events and no
+  paid plan. Collection needs analytics enabled for the project
+  in the Vercel dashboard, Analytics tab, Enable, so analytics is
+  not claimed live until that is done and data is seen. The About
+  page at `/about` states what SeekhoML is, the five steps, and
+  what is inside, 5 model labs, 4 foundations mini-labs, 56 quiz
+  questions, and 19 challenges, with no invented users or results.
+  Feedback links in the home footer, the About page, and the home
+  navigation About entry point to the repository issue tracker,
+  https://github.com/abdulhayykhan/SeekhoML/issues , an existing
+  public channel. The sitemap now lists 11 URLs including
+  `/about`. Checks live in `src/app/about/page.test.tsx` and
+  `src/app/launch-metadata.test.ts`. No lab content, quiz answer,
+  challenge target, or saved progress format changed. 896 tests
+  in 92 files passing with typecheck, lint, and build. The
+  SonarCloud quality gate is checked after the push, as for every
+  push to `main`.
 
 ## The five steps
 
@@ -691,6 +710,7 @@ Files:
 - **ML:** Models written in plain TypeScript and run in the browser, no
   black-box libraries, no backend ML in V1
 - **Tests:** Vitest 5.1.2 + Testing Library
+- **Analytics:** Vercel Web Analytics through `@vercel/analytics`, page views only. Collection needs analytics enabled for the project in the Vercel dashboard.
 - **Deployment:** Vercel only (free tier). No custom build config needed.
   Every push to `main` auto-deploys.
 

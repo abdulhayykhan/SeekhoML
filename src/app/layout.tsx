@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
+import { Analytics } from "@vercel/analytics/next";
+
 import { MotionProvider } from "@/components/MotionProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -82,6 +84,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <MotionProvider>{children}</MotionProvider>
+        {/* Vercel Web Analytics, Phase 7 Step 7.2. Page views only,
+            no custom events. Collection starts once analytics is
+            enabled for the project in the Vercel dashboard. */}
+        <Analytics />
       </body>
     </html>
   );

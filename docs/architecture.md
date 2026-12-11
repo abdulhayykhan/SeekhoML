@@ -22,7 +22,8 @@ Progress is stored in the browser localStorage.
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
 | `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, `bias-variance`, and `loss-curve` have mini-labs; unknown slugs show a Coming soon page |
-| `/sitemap.xml` | Sitemap from `src/app/sitemap.ts`: home, all 5 model labs, all 4 foundations mini-labs |
+| `/about` | About page: what SeekhoML is, the five steps, what is inside, feedback link to the repository issue tracker |
+| `/sitemap.xml` | Sitemap from `src/app/sitemap.ts`: home, About, all 5 model labs, all 4 foundations mini-labs |
 | `/robots.txt` | Robots rules from `src/app/robots.ts`: crawl allowed, `/design-system` kept out, sitemap named |
 | `/og-image.svg` | 1200 by 630 share image from `public/og-image.svg`, five step colours on dark navy |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
@@ -802,6 +803,11 @@ observed in Phase 6, so a first-time user finishing a lab
 unaided is not claimed as proven. Phase 7 Step 7.1 closed with
 891 tests in 91 files: launch metadata, sitemap, robots, share
 image, and shared site constants, in
-`src/app/launch-metadata.test.ts`. Run them with `npm test`. Typecheck with
+`src/app/launch-metadata.test.ts`. Phase 7 Step 7.2 closed with
+896 tests in 92 files: the About page, feedback links to the
+repository issue tracker, and Vercel Web Analytics wiring in the
+root layout, in `src/app/about/page.test.tsx`. Analytics
+collection needs the project analytics enabled in the Vercel
+dashboard, so it is not claimed live from code alone. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

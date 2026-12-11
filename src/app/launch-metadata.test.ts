@@ -20,11 +20,12 @@ describe("Phase 7 launch metadata", () => {
     expect(FEEDBACK_URL).toBe(`${GITHUB_URL}/issues`);
   });
 
-  it("sitemap lists home, all 5 model labs, and all 4 mini-labs once", () => {
+  it("sitemap lists home, About, all 5 model labs, and all 4 mini-labs once", () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls).toHaveLength(10);
-    expect(new Set(urls).size).toBe(10);
+    expect(urls).toHaveLength(11);
+    expect(new Set(urls).size).toBe(11);
     expect(urls[0]).toBe(SITE_URL);
+    expect(urls).toContain(`${SITE_URL}/about`);
     for (const labPath of [...MODEL_PATHS, ...FOUNDATION_PATHS]) {
       expect(urls).toContain(`${SITE_URL}${labPath}`);
     }

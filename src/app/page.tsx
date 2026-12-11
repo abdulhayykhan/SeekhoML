@@ -25,6 +25,7 @@ import { FAQS, FEATURES, HERO_FACTS, HOW_IT_WORKS } from "@/lib/home/landing";
 import { ALL_LAB_IDS, overallProgress } from "@/lib/home/overall-progress";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
 import { labStepHref } from "@/lib/lab/navigation";
+import { ABOUT_PATH, FEEDBACK_URL, GITHUB_URL } from "@/lib/site";
 import { Logo } from "@/components/Logo";
 import {
   findContinueTarget,
@@ -39,6 +40,7 @@ const NAV_LINKS = [
   { label: "Models", href: "#models" },
   { label: "Why SeekhoML", href: "#why-seekhoml" },
   { label: "FAQ", href: "#faq" },
+  { label: "About", href: ABOUT_PATH },
 ];
 
 /**
@@ -763,7 +765,13 @@ export default function Home() {
               </Link>
             ))}
             <Link
-              href="https://github.com/abdulhayykhan/SeekhoML"
+              href={FEEDBACK_URL}
+              className="text-muted hover:text-foreground"
+            >
+              Feedback
+            </Link>
+            <Link
+              href={GITHUB_URL}
               className="text-muted hover:text-foreground"
             >
               GitHub

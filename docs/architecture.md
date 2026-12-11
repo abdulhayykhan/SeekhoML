@@ -40,10 +40,13 @@ foundations route does the same with `FOUNDATION_IDS` from
   glassmorphism styles (`.lab-glass`), plus the neubrutalist button and
   card styles.
 - `src/app/page.tsx` is the home page. It reads progress with
-  `readProgress()` and shows "Continue where you left off" when a lab is
-  partly done. Its sections (hero, how it works, features, model map,
-  foundations, why SeekhoML is different, free note, FAQ, footer) draw
-  their copy from `src/lib/home/landing.ts` and `src/lib/home/model-map.ts`.
+  `readProgress()`, shows the overall progress summary (completion ring
+  across all 9 labs, total challenges passed, and day streak) derived
+  by `overallProgress()` in `src/lib/home/overall-progress.ts`, and
+  shows "Continue where you left off" when a lab is partly done. Its
+  sections (hero, how it works, features, model map, foundations, why
+  SeekhoML is different, free note, FAQ, footer) draw their copy from
+  `src/lib/home/landing.ts` and `src/lib/home/model-map.ts`.
 
 ## Design tokens
 
@@ -337,14 +340,28 @@ localStorage under the key `seekhoml-progress-v1`. Per lab it stores
 completed steps, the best quiz score, and passed challenge ids. The
 store is keyed by lab id (`LabId`): a model id or a foundations
 mini-lab id from `src/lib/foundations/foundations.ts`, in the one
-store object. Model-only data saved before the mini-labs existed reads
-exactly as before, unknown lab ids are ignored, and
+store object. Beside the lab entries, an optional `activityDates`
+list holds local calendar dates as YYYY-MM-DD strings. The shared
+write functions stamp today into it, with an injectable date for
+tests, so every lab records activity for the home day streak with no
+lab change. Model-only data saved before the mini-labs existed, and
+data saved before activity dates existed, reads exactly as before,
+with a streak of 0 and no steps, scores, or challenges lost. Unknown
+lab ids are ignored, corrupt activity dates are dropped on read, and
 `findContinueTarget` still tracks model labs only, so "Continue where
-you left off" is unchanged. Functions: `readProgress`, `writeProgress`,
-`completeStep`, `recordQuizScore`, `recordChallengePassed`,
-`updateProgress`, `getLabProgress`, `completedStepCount`,
-`nextIncompleteStep`, `findContinueTarget`. Every function tolerates
-missing or corrupt data and never throws for a storage failure.
+you left off" is unchanged. `currentStreak` counts consecutive
+activity days ending today, or ending yesterday when today has no
+activity yet. The home summary in `src/lib/home/overall-progress.ts`
+derives its totals from the lab id lists, the step order, and the
+shared challenge ids in `src/lib/challenges/challenge-ids.ts`, which
+a test cross-checks against the model content files and the
+foundations challenge constants. Functions: `readProgress`,
+`writeProgress`, `completeStep`, `recordQuizScore`,
+`recordChallengePassed`, `updateProgress`, `getLabProgress`,
+`completedStepCount`, `nextIncompleteStep`, `findContinueTarget`,
+`localDateKey`, `normalizeActivityDates`, `currentStreak`. Every
+function tolerates missing or corrupt data and never throws for a
+storage failure.
 
 ## Foundations mini-labs
 

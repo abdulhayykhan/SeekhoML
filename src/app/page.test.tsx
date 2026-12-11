@@ -621,3 +621,80 @@ describe("SeekhoML home page", () => {
     expect(question.closest(".lab-card")).not.toBeNull();
   });
 });
+
+describe("home overall progress, Phase 5 Step 5.5", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("renders the ring, challenge total, and streak at zero progress", () => {
+    render(<Home />);
+    const section = screen.getByRole("region", { name: "Your overall progress" });
+    const ring = within(section).getByRole("progressbar", {
+      name: "Overall completion",
+    });
+    expect(ring).toHaveAttribute("aria-valuenow", "0");
+    expect(within(section).getByText("0% complete")).toBeInTheDocument();
+    expect(
+      within(section).getByText(/0 of 45 steps complete across 9 labs/),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/0 of 19 challenges passed/),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(/No streak yet/)).toBeInTheDocument();
+  });
+
+  it("renders partial ring percent, totals, and streak from saved progress", async () => {
+    const today = new Date();
+    const key = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    saveProgress({
+      linear: {
+        completedSteps: ["dekho", "khelo", "samjho", "train", "test"],
+        bestQuizScore: 80,
+        challengesPassed: ["reach-mse-below-0-05", "unknown-id"],
+      },
+      "train-test-split": {
+        completedSteps: ["dekho", "khelo", "samjho", "train"],
+        bestQuizScore: null,
+        challengesPassed: ["set-test-share-to-20-percent"],
+      },
+      activityDates: [key(yesterday), key(today)],
+    });
+    render(<Home />);
+    const section = screen.getByRole("region", { name: "Your overall progress" });
+    expect(
+      await within(section).findByText("20% complete"),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByRole("progressbar", { name: "Overall completion" }),
+    ).toHaveAttribute("aria-valuenow", "20");
+    expect(
+      within(section).getByText(/9 of 45 steps complete across 9 labs/),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/2 of 19 challenges passed/),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(/2 day streak/)).toBeInTheDocument();
+  });
+
+  it("renders old saved progress with no dates as streak zero, keeping totals", async () => {
+    saveProgress({
+      linear: {
+        completedSteps: ["dekho", "khelo"],
+        bestQuizScore: 80,
+        challengesPassed: ["reach-mse-below-0-05"],
+      },
+    });
+    render(<Home />);
+    const section = screen.getByRole("region", { name: "Your overall progress" });
+    expect(
+      await within(section).findByText(/2 of 45 steps complete across 9 labs/),
+    ).toBeInTheDocument();
+    expect(
+      within(section).getByText(/1 of 19 challenges passed/),
+    ).toBeInTheDocument();
+    expect(within(section).getByText(/No streak yet/)).toBeInTheDocument();
+  });
+});

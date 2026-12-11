@@ -9,6 +9,11 @@
  * FAQ, and a footer. The Linear Regression card links to its lab at
  * /models/linear, and the start and continue actions link there too,
  * with the continue action opening the next incomplete step.
+ *
+ * Phase 5 Step 5.5 adds the overall progress summary under the hero:
+ * a completion ring across all 9 labs, the total challenges passed,
+ * and the current day streak, all derived in
+ * src/lib/home/overall-progress.ts from the saved progress.
  */
 
 import { useEffect, useState, type CSSProperties } from "react";
@@ -17,6 +22,7 @@ import Link from "next/link";
 
 import { STEP_ACCENTS, STEP_ORDER } from "@/lib/design-tokens";
 import { FAQS, FEATURES, HERO_FACTS, HOW_IT_WORKS } from "@/lib/home/landing";
+import { ALL_LAB_IDS, overallProgress } from "@/lib/home/overall-progress";
 import { FOUNDATIONS, MODEL_MAP } from "@/lib/home/model-map";
 import { labStepHref } from "@/lib/lab/navigation";
 import { Logo } from "@/components/Logo";
@@ -49,15 +55,24 @@ const fadeUp = {
 
 export default function Home() {
   const [progress, setProgress] = useState<ProgressStore>({});
+  // Today is read after mount, with the saved progress, so the streak
+  // uses the visit date and never a prerender date.
+  const [today, setToday] = useState<Date | null>(null);
   const [openFaqs, setOpenFaqs] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setProgress(readProgress());
+      setToday(new Date());
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
 
+  const overall = overallProgress(progress, today ?? new Date(0));
+  const ringRadius = 52;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference * (1 - overall.percent / 100);
   const continueTarget = findContinueTarget(progress);
   const continueModel = continueTarget
     ? MODEL_MAP.find((model) => model.id === continueTarget.modelId)
@@ -158,6 +173,80 @@ export default function Home() {
           </ul>
           </div>
         </motion.header>
+
+
+        <motion.section
+          aria-label="Your overall progress"
+          className="lab-glass mt-14"
+          style={{
+            borderColor: STEP_ACCENTS.test.color,
+            borderWidth: "2px",
+          }}
+          {...fadeUp}
+        >
+          <h2 className="text-xl font-semibold">Your overall progress</h2>
+          <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+            <div
+              role="progressbar"
+              aria-label="Overall completion"
+              aria-valuenow={overall.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuetext={`${overall.percent}% complete`}
+              className="relative h-32 w-32 shrink-0"
+            >
+              <svg
+                viewBox="0 0 128 128"
+                className="h-32 w-32 -rotate-90"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="64"
+                  cy="64"
+                  r={ringRadius}
+                  fill="none"
+                  strokeWidth="12"
+                  className="stroke-border"
+                />
+                <circle
+                  cx="64"
+                  cy="64"
+                  r={ringRadius}
+                  fill="none"
+                  stroke={STEP_ACCENTS.test.color}
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 flex items-center justify-center text-2xl font-bold"
+              >
+                {`${overall.percent}%`}
+              </span>
+            </div>
+            <div className="w-full text-center sm:text-left">
+              <p className="text-lg font-semibold">
+                {`${overall.percent}% complete`}
+              </p>
+              <p className="mt-1 text-muted">
+                {`${overall.completedSteps} of ${overall.totalSteps} steps complete across ${ALL_LAB_IDS.length} labs`}
+              </p>
+              <ul className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:items-stretch">
+                <li className="w-full rounded-full border-2 border-border bg-surface px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_0_#000000] sm:w-auto">
+                  {`${overall.challengesPassed} of ${overall.totalChallenges} challenges passed`}
+                </li>
+                <li className="w-full rounded-full border-2 border-border bg-surface px-4 py-2 text-sm font-semibold shadow-[3px_3px_0_0_#000000] sm:w-auto">
+                  {overall.streak === 0
+                    ? "No streak yet. Finish a step today to start one."
+                    : `${overall.streak} day streak`}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </motion.section>
 
         {continueTarget && continueModel ? (
           <motion.section

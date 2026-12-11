@@ -408,6 +408,32 @@ Live site: https://seekhoml.vercel.app/
   with typecheck, lint, and build. The SonarCloud quality gate is
   checked after the push, as for every push to `main`.
 
+- **Phase 5 Step 5.5: done.** Overall progress on the home page: a
+  completion ring across all 9 labs (the 5 model labs and the 4
+  Foundations mini-labs, 5 steps each, 45 steps in total), the total
+  challenges passed out of the 19 available (15 model challenges and
+  4 foundations challenges), and a simple day streak. The summary is
+  derived in `src/lib/home/overall-progress.ts` from the lab lists,
+  the step order, and the shared challenge ids in
+  `src/lib/challenges/challenge-ids.ts`, which a data-driven test
+  cross-checks against the five content files and the four
+  foundations challenge constants, so no total is hardcoded in the
+  home component. Only known unique steps and known challenge ids for
+  that lab are counted, so stale saved ids never push a total past
+  its cap. The streak stamps local calendar dates into an optional
+  `activityDates` list beside the lab entries in the same
+  `seekhoml-progress-v1` store, through the shared write functions
+  `completeStep`, `recordQuizScore`, and `recordChallengePassed`, so
+  every lab records activity with no lab change. Data saved before
+  this step has no dates, reads exactly as before with a streak of
+  0, and loses no steps, quiz scores, or passed challenges. The
+  streak counts consecutive days ending today, or ending yesterday
+  when today has no activity yet. The ring carries a progressbar role
+  and a visible percent and step count, so it has a text equivalent,
+  and the summary stacks on phone widths. 837 tests in 85 files
+  passing with typecheck, lint, and build. The SonarCloud quality
+  gate is checked after the push, as for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -492,7 +518,9 @@ Coming soon page.
 
 The home page is a SaaS-style landing page: hero, how it works, features,
 model map with progress per model, foundations, why SeekhoML is different,
-a free to use note, FAQ, and footer. When a lab is partly done, the home
+a free to use note, FAQ, and footer. Under the hero, the overall progress
+summary shows a completion ring across all 9 labs, the total challenges
+passed, and the current day streak. When a lab is partly done, the home
 page shows "Continue where you left off" with the next unfinished step.
 
 ## Logo and site icon
@@ -974,13 +1002,22 @@ Regression template with K-Means maths:
 Progress is saved in localStorage under the key `seekhoml-progress-v1`
 (`src/lib/progress/progress.ts`). For each lab, model or foundations
 mini-lab, it stores completed steps, the best quiz score, and the ids of
-passed challenges, keyed by lab id in the one store object. Data saved
-before the mini-labs existed reads exactly as before, and "Continue
-where you left off" still tracks model labs only. The home foundations
-card shows mini-lab progress and links to the mini-lab. Finishing a quiz or
-passing a challenge marks the Test Karo step complete. Only the best quiz
-score is kept. Reading and writing never throw: missing, corrupt, or
-blocked storage returns an empty store instead of breaking the page.
+passed challenges, keyed by lab id in the one store object. Beside the
+lab entries, an optional `activityDates` list holds local calendar
+dates (YYYY-MM-DD) stamped by the shared write functions whenever a
+step is completed, a quiz score is recorded, or a challenge is passed,
+and the home page turns it into a day streak of consecutive days
+ending today or yesterday. Data saved before the mini-labs, or before
+activity dates, existed reads exactly as before, with a streak of 0
+when there are no dates, and "Continue where you left off" still
+tracks model labs only. Corrupt activity dates are dropped on read
+without touching the lab progress. The home foundations card shows
+mini-lab progress and links to the mini-lab, and the home overall
+progress summary shows the completion ring, challenge total, and
+streak across all 9 labs. Finishing a quiz or passing a challenge
+marks the Test Karo step complete. Only the best quiz score is kept.
+Reading and writing never throw: missing, corrupt, or blocked storage
+returns an empty store instead of breaking the page.
 
 ## Responsive and touch
 

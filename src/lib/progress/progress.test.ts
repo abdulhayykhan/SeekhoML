@@ -5,6 +5,8 @@ import type { StepId } from "../design-tokens";
 import {
   PROGRESS_STORAGE_KEY,
   completeStep,
+  currentStreak,
+  localDateKey,
   completedStepCount,
   emptyModelProgress,
   findContinueTarget,
@@ -234,13 +236,14 @@ describe("progress writes", () => {
   });
 
   it("completing a step creates the model entry when there is none", () => {
-    const next = completeStep({}, "knn", "dekho");
+    const next = completeStep({}, "knn", "dekho", new Date(2026, 11, 11));
     expect(next).toEqual({
       knn: {
         completedSteps: ["dekho"],
         bestQuizScore: null,
         challengesPassed: [],
       },
+      activityDates: ["2026-12-11"],
     });
   });
 
@@ -408,5 +411,119 @@ describe("foundation progress", () => {
       }),
     });
     expect(readProgress(storage)).toEqual({});
+  });
+});
+
+describe("activity dates and streak, Phase 5 Step 5.5", () => {
+  const day = (date: number) => new Date(2026, 11, date);
+
+  it("formats a local calendar date key with padded month and day", () => {
+    expect(localDateKey(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(localDateKey(new Date(2026, 11, 11, 0, 1))).toBe("2026-12-11");
+    expect(localDateKey(new Date(Number.NaN))).toBeNull();
+  });
+
+  it("stamps activity through every shared progress write function", () => {
+    let store = completeStep({}, "linear", "dekho", day(9));
+    store = recordQuizScore(store, "linear", 80, day(10));
+    store = recordChallengePassed(store, "linear", "reach-mse-below-0-05", day(11));
+    expect(store.activityDates).toEqual(["2026-12-09", "2026-12-10", "2026-12-11"]);
+    expect(store.linear).toEqual({
+      completedSteps: ["dekho", "test"],
+      bestQuizScore: 80,
+      challengesPassed: ["reach-mse-below-0-05"],
+    });
+  });
+
+  it("counts duplicate same-day activity once", () => {
+    let store = completeStep({}, "linear", "dekho", day(11));
+    store = completeStep(store, "knn", "dekho", day(11));
+    store = recordQuizScore(store, "linear", 50, day(11));
+    expect(store.activityDates).toEqual(["2026-12-11"]);
+    expect(currentStreak(store.activityDates, day(11))).toBe(1);
+  });
+
+  it("does not stamp activity for an invalid quiz score or empty challenge", () => {
+    expect(recordQuizScore({}, "linear", 101, day(11))).toEqual({});
+    expect(recordChallengePassed({}, "linear", "  ", day(11))).toEqual({});
+  });
+
+  it("counts a streak ending today and one ending yesterday", () => {
+    const dates = ["2026-12-09", "2026-12-10", "2026-12-11"];
+    expect(currentStreak(dates, day(11))).toBe(3);
+    expect(currentStreak(dates, day(12))).toBe(3);
+    expect(currentStreak(dates, day(13))).toBe(0);
+  });
+
+  it("stops the streak at a gap and ignores duplicates and future dates", () => {
+    const dates = ["2026-12-07", "2026-12-09", "2026-12-10", "2026-12-10", "2026-12-20"];
+    expect(currentStreak(dates, day(11))).toBe(2);
+    expect(currentStreak(["2026-12-20"], day(11))).toBe(0);
+    expect(currentStreak([], day(11))).toBe(0);
+    expect(currentStreak(undefined, day(11))).toBe(0);
+  });
+
+  it("counts across a month boundary", () => {
+    const dates = ["2026-11-29", "2026-11-30", "2026-12-01"];
+    expect(currentStreak(dates, new Date(2026, 11, 1))).toBe(3);
+  });
+
+  it("reads old saved progress with no dates without losing anything", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho", "khelo"],
+          bestQuizScore: 80,
+          challengesPassed: ["reach-mse-below-0-05"],
+        },
+      }),
+    });
+    const store = readProgress(storage);
+    expect(store).toEqual({
+      linear: {
+        completedSteps: ["dekho", "khelo"],
+        bestQuizScore: 80,
+        challengesPassed: ["reach-mse-below-0-05"],
+      },
+    });
+    expect(currentStreak(store.activityDates, day(11))).toBe(0);
+    const next = completeStep(store, "linear", "samjho", day(11));
+    expect(next.linear).toEqual({
+      completedSteps: ["dekho", "khelo", "samjho"],
+      bestQuizScore: 80,
+      challengesPassed: ["reach-mse-below-0-05"],
+    });
+    expect(next.activityDates).toEqual(["2026-12-11"]);
+  });
+
+  it("normalizes corrupt activity dates and keeps the lab progress", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: 80,
+          challengesPassed: ["reach-mse-below-0-05"],
+        },
+        activityDates: ["2026-12-11", "not-a-date", "2026-02-30", 7, "2026-12-10", "2026-12-11"],
+      }),
+    });
+    const store = readProgress(storage);
+    expect(store.activityDates).toEqual(["2026-12-10", "2026-12-11"]);
+    expect(store.linear?.bestQuizScore).toBe(80);
+    const corrupt = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: { completedSteps: ["dekho"], bestQuizScore: null, challengesPassed: [] },
+        activityDates: "yesterday",
+      }),
+    });
+    expect(readProgress(corrupt).activityDates).toBeUndefined();
+    expect(readProgress(corrupt).linear?.completedSteps).toEqual(["dekho"]);
+  });
+
+  it("preserves activity dates through a write and read round trip", () => {
+    const storage = memoryStorage();
+    const store = completeStep({}, "linear", "dekho", day(11));
+    expect(writeProgress(store, storage)).toBe(true);
+    expect(readProgress(storage)).toEqual(store);
   });
 });

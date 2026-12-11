@@ -50,6 +50,7 @@ These are never acceptable as verification:
 npm install
 npm run dev        # start the dev server, open http://localhost:3000
 npm test           # Vitest suite, run once
+node e2e/smoke.mjs # Browser smoke test, needs a production build and Chromium (CHROME_PATH)
 npm run typecheck  # tsc --noEmit
 npm run lint       # ESLint
 npm run build      # production build, must pass before push

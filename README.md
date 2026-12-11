@@ -937,6 +937,22 @@ with interactive challenges.
   but the snapshot push flow cannot delete files, so they stay
   until a deletion-capable push removes them.
 
+- **Audit fix pass, group 6 (part 4, browser smoke test): done.**
+  `e2e/smoke.mjs` drives a real headless Chromium over the
+  DevTools protocol with no new dependency, because Playwright is
+  not installed here and would be a large dev dependency. Run
+  `npm run build`, then `node e2e/smoke.mjs`, with `CHROME_PATH`
+  set if Chromium is not on the PATH. It checks home and About
+  for horizontal scroll at 320x568, 390x844, 768x1024, 1280x720,
+  and 1366x768, all 9 labs for horizontal scroll and chart aspect
+  at 320 and 390 widths, the Dekho step bar inside the viewport
+  for every lab at phone, tablet, laptop, and desktop sizes, and
+  the lazy KaTeX formula rendering in Samjho. First real run:
+  119 of 119 checks passed in chrome-headless-shell 159 against
+  the local production server, no overflow found. This is a
+  headless Chromium check, not a real phone browser or a screen
+  reader pass.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -1598,6 +1614,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test` | Run the Vitest suite once |
 | `npm run test:watch` | Run Vitest in watch mode |
+| `node e2e/smoke.mjs` | Browser smoke test in headless Chromium, after `npm run build` |
 
 ## Deploy on Vercel
 

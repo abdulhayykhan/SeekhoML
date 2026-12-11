@@ -310,7 +310,14 @@ by the lab panels:
   option above the explanation, and the review screen repeats that
   feedback for wrong answers.
 - `ChallengePanel.tsx`: interactive challenges with a named check
-  function.
+  function, run against the live lab state. The header summarises
+  the passed count. The hint appears only after two failed
+  attempts. The solution view, with the target and the
+  challenge-specific proved route from `challengeSolution` in
+  `src/lib/challenges/challenge-checks.ts`, is reachable only after
+  the challenge is passed, including a pass seeded from saved
+  progress, through a View solution toggle that never re-reports
+  the pass, or after giving up, which shows it straight away.
 - `Logo.tsx`: the SeekhoML mark and wordmark.
 - `src/components/ui/`: `Button`, `Card`, `Slider`.
 

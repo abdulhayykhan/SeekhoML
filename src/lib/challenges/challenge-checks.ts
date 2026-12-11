@@ -43,6 +43,12 @@
  * KNN and Decision Tree, and WCSS below 12 in at most 1 step for
  * K-Means. Only the messages and solutions name the new ids, so
  * the proved route to each target is the one shown to the learner.
+ * Phase 5 Step 5.3 makes every solution specific to its challenge:
+ * each of the 15 model challenges and 4 foundations challenges names
+ * its proved route with the values that pass and the nearby values
+ * that fail, including the two hidden challenges, which share the
+ * id `fit-hidden-dataset` and are told apart by their target label.
+ * The generic fallbacks below remain only for unknown future ids.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -280,8 +286,9 @@ export function runChallengeCheck(
 }
 
 /**
- * Short explanation of how to reach a challenge target, shown in the
- * solution view after the learner gives up.
+ * Short explanation of how to reach a challenge target, specific to
+ * the challenge, shown in the solution view after the learner passes
+ * or gives up.
  */
 export function challengeSolution(challenge: Challenge): string {
   switch (challenge.check) {
@@ -295,12 +302,21 @@ export function challengeSolution(challenge: Challenge): string {
       if (challenge.id === "reach-log-loss-below-0-15") {
         return `To reach ${challenge.targetLabel}, train with a learning rate of 1 in the Train step. The log loss first falls below ${challenge.target} at step 64, inside the 100 step limit, while the default rate of 0.5 only reaches about 0.1684 in 100 steps.`;
       }
+      if (challenge.id === "reach-mse-below-0-05") {
+        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.01 in the Train step. The MSE first falls below ${challenge.target} at step 52, inside the 100 step limit, on the way to the least squares floor of 0.02184.`;
+      }
+      if (challenge.id === "reach-log-loss-below-0-20") {
+        return `To reach ${challenge.targetLabel}, train with a learning rate of 0.5 in the Train step. The log loss first falls below ${challenge.target} at step 69, inside the 100 step limit, and keeps falling after that because the eight points are perfectly separable.`;
+      }
       if (challenge.id === "reach-wcss-below-12") {
         return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step until the WCSS in the Test step falls below ${challenge.target}. The first step moves the centroids to (1.5, 2) and (5.5, 6) and the WCSS falls from 26 to 11.`;
       }
       return `To reach ${challenge.targetLabel}, train in small steps with a learning rate near 0.01 and watch the loss fall below ${challenge.target}. A smaller learning rate falls more slowly but is less likely to overshoot.`;
     case "checkFitHiddenDataset":
-      return `To reach ${challenge.targetLabel}, move the slope and intercept sliders until the hidden dataset loss in the Test step falls below ${challenge.target}. The hidden loss is computed from the Khelo line, so a line that fits the visible points does not pass it.`;
+      if (challenge.targetLabel.startsWith("Log loss")) {
+        return `To reach ${challenge.targetLabel}, set the weight slider to 2 and the bias slider to -3 in the Khelo step. That boundary has hidden log loss 0.1809, below ${challenge.target}, while the visible fit w = 1, b = -3.5 has hidden log loss 0.696 and fails, because training does not change the hidden loss.`;
+      }
+      return `To reach ${challenge.targetLabel}, set the slope slider to 1 and the intercept slider to 1 in the Khelo step. That line has hidden MSE 0, below ${challenge.target}, while the visible fit m = 2, c = 1 has hidden MSE 3.5 and fails, because training does not change the hidden loss.`;
     case "checkAccuracyAboveTarget":
       if (challenge.id === "reach-tree-held-out-accuracy-1-0") {
         return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0, so every held-out point is right.`;
@@ -311,6 +327,9 @@ export function challengeSolution(challenge: Challenge): string {
       if (challenge.id === "reach-tree-accuracy-above-0-90") {
         return `To reach ${challenge.targetLabel}, train two steps at max depth 2 in the Train step until the held-out accuracy in the Test step is at or above ${challenge.target}. A stump at depth 1 gets 0.75, and the depth 2 tree gets 1.0.`;
       }
+      if (challenge.id === "reach-accuracy-above-0-90") {
+        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. At K = 3 the accuracy is 1.0, while at K = 1 one held-out point is wrong and the accuracy is only 0.875.`;
+      }
       return `To reach ${challenge.targetLabel}, try another K in the Khelo step until the held-out accuracy in the Test step is at or above ${challenge.target}. K = 1 is noisy and K = 3 votes with more neighbours.`;
     case "checkPredictionCorrect":
       if (challenge.id === "classify-test-point-at-depth-2") {
@@ -318,6 +337,9 @@ export function challengeSolution(challenge: Challenge): string {
       }
       if (challenge.id === "assign-test-point-to-cluster-1") {
         return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step with the test point at (5.5, 6.5). At K = 1 the single centroid takes every point, so the test point is assigned to cluster 0.`;
+      }
+      if (challenge.id === "classify-test-point-at-k3") {
+        return `To reach ${challenge.targetLabel}, set K = 3 in the Khelo step with the test point at (3, 2.5). The three nearest neighbours vote 2 to 1 for class 0, while at K = 1 the nearest neighbour (3, 3) alone decides and predicts class 1.`;
       }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     case "checkValueEqualsTarget":
@@ -329,6 +351,9 @@ export function challengeSolution(challenge: Challenge): string {
       }
       if (challenge.id === "choose-degree-with-lowest-test-error") {
         return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
+      }
+      if (challenge.id === "set-test-share-to-20-percent") {
+        return `To reach ${challenge.targetLabel}, set the Test share slider in the Khelo step to 20. That gives 16 train points and 4 test points out of 20, an 80/20 split, while 25 percent gives 5 test points and does not pass the exact target.`;
       }
       return `To reach ${challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
     default:

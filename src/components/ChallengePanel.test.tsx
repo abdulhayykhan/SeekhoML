@@ -212,7 +212,7 @@ describe("ChallengePanel", () => {
 
     expect(screen.getByText("Solution")).toBeInTheDocument();
     expect(screen.getAllByText("MSE below 0.05").length).toBeGreaterThan(0);
-    expect(screen.getByText(/train in small steps/)).toBeInTheDocument();
+    expect(screen.getByText(/step 52/)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Check Reach MSE below 0.05" }),
     ).not.toBeInTheDocument();

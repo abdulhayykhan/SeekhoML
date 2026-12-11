@@ -328,7 +328,7 @@ describe("k-means challenges", () => {
 describe("challengeSolution", () => {
   it("explains how to reach a loss target", () => {
     expect(challengeSolution(LOSS_CHALLENGE)).toMatch(
-      /train in small steps/,
+      /step 52/,
     );
     expect(challengeSolution(LOSS_CHALLENGE)).toMatch(/0.01/);
   });

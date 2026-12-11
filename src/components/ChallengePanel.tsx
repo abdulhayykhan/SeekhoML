@@ -1,15 +1,20 @@
 "use client";
 
 /**
- * ChallengePanel, Phase 1 Step 1.4.
+ * ChallengePanel, Phase 1 Step 1.4, completed in Phase 5 Step 5.3.
  *
  * One card per challenge, checked against the live lab state the caller
  * passes in. Check runs the named checker: checkLossBelowTarget and
  * checkFitHiddenDataset read the current loss, checkAccuracyAboveTarget
  * reads the held-out accuracy, and checkPredictionCorrect reads the
- * prediction of one named test point. After two failed attempts the hint
- * it once through onChallengeComplete. Giving up shows the solution
- * view with the target and a short explanation of how to reach it.
+ * prediction of one named test point. After two failed attempts the
+ * hint appears, never after the first. A pass is reported once
+ * through onChallengeComplete. The header summarises how many of the
+ * challenges have passed. The solution view, with the target and the
+ * proved route to reach it, is reachable only after the challenge is
+ * passed, through a View solution toggle, or after giving up, which
+ * shows it straight away. Toggling the solution never re-reports a
+ * pass.
  *
  * Results are reported through onAttempt and onChallengeComplete only.
  * This component never writes to storage: the lab saves the reported
@@ -48,6 +53,7 @@ interface ChallengeState {
   attempts: number;
   passed: boolean;
   givenUp: boolean;
+  solutionOpen: boolean;
   lastMessage: string | null;
 }
 
@@ -55,6 +61,7 @@ const EMPTY_STATE: ChallengeState = {
   attempts: 0,
   passed: false,
   givenUp: false,
+  solutionOpen: false,
   lastMessage: null,
 };
 
@@ -94,6 +101,7 @@ export function ChallengePanel({
         attempts: previous.attempts + 1,
         passed: result.passed,
         givenUp: false,
+        solutionOpen: false,
         lastMessage: result.message,
       },
     }));
@@ -114,6 +122,17 @@ export function ChallengePanel({
     }));
   }
 
+  function toggleSolution(challenge: Challenge) {
+    const previous = stateFor(challenge.id);
+    if (!previous.passed) {
+      return;
+    }
+    setStates((prior) => ({
+      ...prior,
+      [challenge.id]: { ...previous, solutionOpen: !previous.solutionOpen },
+    }));
+  }
+
   if (challenges.length === 0) {
     return (
       <div className="lab-card">
@@ -123,10 +142,19 @@ export function ChallengePanel({
     );
   }
 
+  const passedCount = challenges.filter(
+    (challenge) => stateFor(challenge.id).passed,
+  ).length;
+
   return (
     <div className="space-y-4">
       <div className="lab-card">
         <h3 className="lab-card-title">Challenges</h3>
+        <p className="text-base font-semibold text-foreground">
+          {`${passedCount} of ${challenges.length} ${
+            challenges.length === 1 ? "challenge" : "challenges"
+          } passed`}
+        </p>
         <p className="text-base leading-7 text-muted">
           {stateSummary ??
             (labState.loss === null
@@ -198,7 +226,7 @@ export function ChallengePanel({
                 {challenge.hint}
               </p>
             ) : null}
-            {state.givenUp ? (
+            {state.givenUp || (state.passed && state.solutionOpen) ? (
               <div className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3">
                 <p className="font-bold text-foreground">Solution</p>
                 <p className="mt-1 text-base leading-7 text-foreground">
@@ -209,7 +237,8 @@ export function ChallengePanel({
                   {challengeSolution(challenge)}
                 </p>
               </div>
-            ) : (
+            ) : null}
+            {state.givenUp ? null : (
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button
                   variant="primary"
@@ -220,15 +249,27 @@ export function ChallengePanel({
                 >
                   Check
                 </Button>
-                <Button
-                  variant="secondary"
-                  accent="test"
-                  disabled={state.passed}
-                  onClick={() => giveUp(challenge)}
-                  aria-label={`Give up on ${challenge.title}`}
-                >
-                  Give up
-                </Button>
+                {state.passed ? (
+                  <Button
+                    variant="secondary"
+                    accent="test"
+                    onClick={() => toggleSolution(challenge)}
+                    aria-label={`${
+                      state.solutionOpen ? "Hide" : "View"
+                    } solution for ${challenge.title}`}
+                  >
+                    {state.solutionOpen ? "Hide solution" : "View solution"}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    accent="test"
+                    onClick={() => giveUp(challenge)}
+                    aria-label={`Give up on ${challenge.title}`}
+                  >
+                    Give up
+                  </Button>
+                )}
               </div>
             )}
           </motion.article>

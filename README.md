@@ -363,6 +363,30 @@ Live site: https://seekhoml.vercel.app/
   question. 766 tests in 82 files passing with typecheck, lint,
   and build. The SonarCloud quality gate is checked after the
   push, as for every push to `main`.
+- **Phase 5 Step 5.3: done.** The challenge checker, completed:
+  every challenge is still checked automatically against the live
+  playground state, the hint still appears only after two failed
+  attempts and never after the first, and the solution view is now
+  reachable after a challenge is passed as well as after giving up.
+  A passed challenge, including one seeded from saved progress on
+  remount, shows a View solution toggle that reveals the target and
+  the proved route to reach it without re-reporting the pass, and
+  the panel header summarises the passed count, for example 2 of 3
+  challenges passed. Every solution is now specific to its
+  challenge and states the proved route with the values that pass
+  and the nearby values that fail, for all 15 model challenges and
+  all 4 Foundations challenges, including the two hidden challenges
+  that share one id: the Linear hidden fit is slope 1, intercept 1
+  with hidden MSE 0, and the Logistic hidden fit is weight 2, bias
+  -3 with hidden log loss 0.1809. No challenge target, checker
+  boundary, question, or progress format changed. Data-driven tests
+  in `src/components/ChallengePanel.all-challenges.test.tsx` cover
+  all 19 challenges, proving a passing live state passes, a failing
+  live state fails, hint timing, and solution reachability after
+  pass, after a seeded pass, and after giving up, but not before
+  either. 788 tests in 83 files passing with typecheck, lint, and
+  build. The SonarCloud quality gate is checked after the push, as
+  for every push to `main`.
 
 ## The five steps
 

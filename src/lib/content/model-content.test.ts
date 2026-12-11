@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import linearContent from "../../../content/models/linear.json";
+import kmeansContent from "../../../content/models/kmeans.json";
 import {
   parseModelContent,
   validateModelContent,
@@ -124,6 +125,25 @@ describe("model content format", () => {
     expect(validateModelContent(badSource).join(" ")).toContain(
       "samjho.formula.liveValues[0].source",
     );
+  });
+
+  it("parses the k-means content file", () => {
+    const content = parseModelContent(kmeansContent);
+    expect(content.id).toBe("kmeans");
+    expect(content.title).toBe("K-Means");
+    expect(content.dekho.stages.length).toBe(4);
+    expect(content.samjho.sentences.length).toBe(4);
+    expect(content.samjho.formula.plain).toBe(
+      "cluster = argmin(distance to centroid)",
+    );
+    expect(content.train.method).toBe("lloyds-iterations");
+    expect(content.train.lossName).toBe("WCSS");
+    expect(content.quiz.length).toBe(6);
+    expect(content.challenges.map((item) => item.id)).toEqual([
+      "reach-wcss-below-12",
+      "assign-test-point-to-cluster-1",
+    ]);
+    expect(validateModelContent(kmeansContent)).toEqual([]);
   });
 
   it("fails for a non-object value and for duplicate quiz ids", () => {

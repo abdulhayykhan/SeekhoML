@@ -1,0 +1,226 @@
+{
+    "challenges": [
+        {
+            "check": "checkLossBelowTarget",
+            "description": "Train at K = 2 until the WCSS falls below 12.",
+            "hint": "Train one step at K = 2 in the Train step and watch the WCSS fall from 26 to 11.",
+            "id": "reach-wcss-below-12",
+            "maxSteps": 10,
+            "target": 12,
+            "targetLabel": "WCSS below 12",
+            "title": "Reach WCSS below 12"
+        },
+        {
+            "check": "checkPredictionCorrect",
+            "description": "Train at K = 2 and assign the test point (5.5, 6.5) to cluster 1.",
+            "hint": "Train one step at K = 2 in the Train step, then check the prediction of the test point (5.5, 6.5).",
+            "id": "assign-test-point-to-cluster-1",
+            "maxSteps": 5,
+            "target": 1,
+            "targetLabel": "Test point assigned to cluster 1",
+            "title": "Assign the test point to cluster 1"
+        }
+    ],
+    "dekho": {
+        "stages": [
+            {
+                "description": "Twelve points appear in two loose groups, six low on the left and six high on the right, with no labels yet.",
+                "durationSeconds": 8,
+                "id": "points",
+                "title": "The points"
+            },
+            {
+                "description": "Two starting centroids appear at (1, 1) and (6, 7), and every point joins its nearest centroid, six points to each.",
+                "durationSeconds": 10,
+                "id": "first-centroids",
+                "title": "First centroids"
+            },
+            {
+                "description": "The centroids move to the mean of their points, (1.5, 2) and (5.5, 6), and the WCSS falls from 26 to 11.",
+                "durationSeconds": 12,
+                "id": "centroids-move",
+                "title": "Centroids move"
+            },
+            {
+                "description": "A second step changes nothing, the points stay in their clusters, and the WCSS stays 11, so the model has converged.",
+                "durationSeconds": 10,
+                "id": "converged",
+                "title": "No more moves"
+            }
+        ],
+        "title": "Watch the centroids find the groups"
+    },
+    "id": "kmeans",
+    "khelo": {
+        "controls": [
+            {
+                "defaultValue": 2,
+                "id": "k",
+                "label": "K",
+                "max": 4,
+                "min": 1,
+                "step": 1,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 5.5,
+                "id": "test-x",
+                "label": "Test point x",
+                "max": 7,
+                "min": 0,
+                "step": 0.5,
+                "type": "slider"
+            },
+            {
+                "defaultValue": 6.5,
+                "id": "test-y",
+                "label": "Test point y",
+                "max": 7,
+                "min": 0,
+                "step": 0.5,
+                "type": "slider"
+            },
+            {
+                "id": "add-point",
+                "label": "Add a point by dragging",
+                "type": "drag"
+            }
+        ],
+        "title": "Move K and the test point yourself"
+    },
+    "quiz": [
+        {
+            "correctOptionIndex": 0,
+            "explanation": "K-Means groups points around K centres called centroids, and every point joins its nearest centroid.",
+            "id": "definition",
+            "options": [
+                "K centres called centroids, one per cluster",
+                "One straight line that predicts a number",
+                "The majority class of its K nearest neighbours",
+                "A tree of yes or no splits"
+            ],
+            "question": "What does K-Means use to group points?",
+            "topic": "What K-Means does"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The distance is sqrt((2 - 1.5) ^ 2 + (2 - 2) ^ 2) = sqrt(0.25) = 0.5.",
+            "id": "distance",
+            "options": [
+                "0.5",
+                "1",
+                "1.5",
+                "2"
+            ],
+            "question": "What is the distance from (2, 2) to the centroid (1.5, 2)?",
+            "topic": "Distance to a centroid"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The left cluster holds (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), so its mean is (1.5, 2).",
+            "id": "centroid-update",
+            "options": [
+                "(1.5, 2)",
+                "(1, 1)",
+                "(3.5, 4)",
+                "(2, 3)"
+            ],
+            "question": "After the first update, what is the centroid of the left cluster?",
+            "topic": "New centroid"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The WCSS falls from 26 to 11 in the first step, 5.5 in each cluster.",
+            "id": "wcss",
+            "options": [
+                "11",
+                "26",
+                "107",
+                "8.17"
+            ],
+            "question": "What is the WCSS after the first training step at K = 2?",
+            "topic": "WCSS after one step"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "More centroids can only move closer to the points, so the WCSS falls, but the fall from K = 2 to K = 3 is only 2.83, after a fall of 96 from K = 1 to K = 2.",
+            "id": "larger-k",
+            "options": [
+                "It falls, with smaller gains each time",
+                "It rises",
+                "It stays the same",
+                "It falls to 0 at K = 2"
+            ],
+            "question": "What happens to the WCSS when K grows?",
+            "topic": "More clusters"
+        },
+        {
+            "correctOptionIndex": 0,
+            "explanation": "The WCSS is 107 at K = 1, 11 at K = 2, 8.17 at K = 3, and 5.33 at K = 4, so the big fall ends at K = 2.",
+            "id": "elbow",
+            "options": [
+                "K = 2",
+                "K = 1",
+                "K = 3",
+                "K = 4"
+            ],
+            "question": "Which K is the elbow for the lab data?",
+            "topic": "Elbow"
+        }
+    ],
+    "samjho": {
+        "formula": {
+            "id": "assignment",
+            "latex": "\\text{cluster} = \\arg\\min_k \\|x - \\mu_k\\|",
+            "liveValues": [
+                {
+                    "key": "k",
+                    "label": "K",
+                    "parameterKey": "k",
+                    "source": "parameter"
+                }
+            ],
+            "plain": "cluster = argmin(distance to centroid)"
+        },
+        "lossFormula": {
+            "id": "wcss",
+            "latex": "WCSS = \\sum \\|x - \\mu\\|^2",
+            "liveValues": [
+                {
+                    "key": "wcss",
+                    "label": "WCSS",
+                    "source": "loss"
+                }
+            ],
+            "plain": "WCSS = sum(distance(point, centroid) ^ 2)"
+        },
+        "sentences": [
+            "K-Means groups points around K centres called centroids.",
+            "Every point joins its nearest centroid, and each centroid moves to the mean of its points.",
+            "The WCSS adds up the squared distance from every point to its centroid, so a smaller WCSS means tighter clusters.",
+            "More clusters always lower the WCSS, so pick K at the elbow, where the fall slows down."
+        ],
+        "title": "Assignment and WCSS in one formula"
+    },
+    "tagline": "Group points around shared centres.",
+    "title": "K-Means",
+    "train": {
+        "defaultLearningRate": 1,
+        "learningRateMax": 2,
+        "learningRateMin": 0,
+        "lossName": "WCSS",
+        "method": "lloyds-iterations",
+        "updateRules": [
+            {
+                "latex": "assignment := \\text{each point joins its nearest centroid}",
+                "parameter": "assignment",
+                "plain": "assignment = each point joins its nearest centroid"
+            },
+            {
+                "latex": "centroids := \\text{mean of the points in each cluster}",
+                "parameter": "centroids",
+                "plain": "centroids = mean of the points in each cluster"
+            }
+        ]
+    }
+}

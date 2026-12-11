@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import linearContent from "../../../content/models/linear.json";
 import logisticContent from "../../../content/models/logistic.json";
 import knnContent from "../../../content/models/knn.json";
+import kmeansContent from "../../../content/models/kmeans.json";
 import decisionTreeContent from "../../../content/models/decision-tree.json";
 import { HIDDEN_DATASET } from "../challenges/hidden-dataset";
 import {
@@ -40,6 +41,14 @@ import {
   computeTestPointPrediction as computeTreeTestPointPrediction,
   trainTreeForDepth,
 } from "../challenges/held-out-decision-tree";
+import {
+  LAB_DATASET as KMEANS_LAB_DATASET,
+  TEST_POINT as KMEANS_TEST_POINT,
+  createKmeansState,
+  euclideanDistance as kmeansDistance,
+  kmeans,
+  trainToConvergence,
+} from "../models/kmeans";
 import {
   LAB_DATASET as TREE_LAB_DATASET,
   bestSplit,
@@ -586,6 +595,131 @@ describe("decision tree spec cross-check", () => {
     expect(spec.challenges.map((item) => item.target)).toEqual(
       content.challenges.map((item) => item.target),
     );
+  });
+});
+
+describe("kmeans spec", () => {
+  it("parses with no errors and names the model", () => {
+    const spec = parseModelSpec(readSpec("kmeans.md"));
+    expect(spec.modelId).toBe("kmeans");
+    expect(spec.title).toBe("K-Means");
+    expect(spec.tagline).toBe("Group points around shared centres.");
+    expect(Object.keys(spec.sections)).toEqual(SPEC_SECTIONS);
+    expect(spec.dekhoStages).toHaveLength(4);
+    expect(spec.kheloControls.map((control) => control.id)).toEqual([
+      "k",
+      "test-x",
+      "test-y",
+      "add-point",
+    ]);
+    expect(spec.trainMethod).toBe("lloyds-iterations");
+    expect(spec.trainLossName).toBe("WCSS");
+    expect(spec.defaultLearningRate).toBe(1);
+    expect(spec.quiz).toHaveLength(6);
+    expect(spec.challenges.map((item) => item.id)).toEqual([
+      "reach-wcss-below-12",
+      "assign-test-point-to-cluster-1",
+    ]);
+    expect(spec.challenges.map((item) => item.check)).toEqual([
+      "checkLossBelowTarget",
+      "checkPredictionCorrect",
+    ]);
+  });
+
+  it("matches the kmeans content file on every section", () => {
+    const content = parseModelContent(kmeansContent);
+    const spec = parseModelSpec(readSpec("kmeans.md"));
+    expect(validateSpecAgainstContent(spec, content)).toEqual([]);
+    expect(spec.dekhoStages.map((stage) => stage.title)).toEqual(
+      content.dekho.stages.map((stage) => stage.title),
+    );
+    expect(spec.dekhoStages.map((stage) => stage.durationSeconds)).toEqual(
+      content.dekho.stages.map((stage) => stage.durationSeconds),
+    );
+    expect(spec.kheloControls.map((control) => control.id)).toEqual(
+      content.khelo.controls.map((control) => control.id),
+    );
+    expect(spec.formulaPlain).toBe(content.samjho.formula.plain);
+    expect(spec.lossFormulaPlain).toBe(content.samjho.lossFormula.plain);
+    expect(spec.defaultLearningRate).toBe(
+      content.train.defaultLearningRate,
+    );
+    expect(spec.quiz.map((item) => item.topic)).toEqual(
+      content.quiz.map((item) => item.topic),
+    );
+    expect(spec.quiz.map((item) => item.correctAnswer)).toEqual(
+      content.quiz.map(
+        (item) => item.options[item.correctOptionIndex],
+      ),
+    );
+    expect(spec.challenges.map((item) => item.id)).toEqual(
+      content.challenges.map((item) => item.id),
+    );
+    expect(spec.challenges.map((item) => item.target)).toEqual(
+      content.challenges.map((item) => item.target),
+    );
+  });
+
+  it("states the worked numbers the model module itself computes", () => {
+    const markdown = readSpec("kmeans.md");
+    expect(kmeansDistance([2, 2], [1.5, 2])).toBeCloseTo(0.5, 10);
+    expect(markdown).toContain("sqrt(0.25) = 0.5");
+    // First step: WCSS falls from 26 to 11, second step stays 11.
+    const start = createKmeansState();
+    expect(kmeans.loss(start, KMEANS_LAB_DATASET)).toBe(26);
+    const first = kmeans.trainStep(start, KMEANS_LAB_DATASET);
+    expect(first.previousLoss).toBe(26);
+    expect(first.loss).toBe(11);
+    expect(first.state.parameters.centroids).toEqual([
+      [1.5, 2],
+      [5.5, 6],
+    ]);
+    const second = kmeans.trainStep(first.state, KMEANS_LAB_DATASET);
+    expect(second.loss).toBe(11);
+    expect(second.state.parameters.centroids).toEqual([
+      [1.5, 2],
+      [5.5, 6],
+    ]);
+    expect(markdown).toContain("26");
+    expect(markdown).toContain("5.5 in each cluster");
+    // WCSS by K: 107, 11, 8.17, 5.33, so the elbow is K = 2.
+    expect(kmeans.loss(trainToConvergence(KMEANS_LAB_DATASET, 1), KMEANS_LAB_DATASET)).toBe(107);
+    expect(kmeans.loss(trainToConvergence(KMEANS_LAB_DATASET, 2), KMEANS_LAB_DATASET)).toBe(11);
+    expect(kmeans.loss(trainToConvergence(KMEANS_LAB_DATASET, 3), KMEANS_LAB_DATASET)).toBeCloseTo(8.1667, 4);
+    expect(kmeans.loss(trainToConvergence(KMEANS_LAB_DATASET, 4), KMEANS_LAB_DATASET)).toBeCloseTo(5.3333, 4);
+    expect(markdown).toContain("8.17 at K = 3");
+    expect(markdown).toContain("5.33 at K = 4");
+    expect(markdown).toContain("only 2.83");
+  });
+
+  it("defines challenges that pass after one training step at K = 2", () => {
+    const markdown = readSpec("kmeans.md");
+    expect(markdown).toContain("(5.5, 6.5)");
+    expect(markdown).toContain("0.5 from the right centroid");
+    const start = createKmeansState();
+    const first = kmeans.trainStep(start, KMEANS_LAB_DATASET);
+    expect(first.loss).toBeLessThan(12);
+    expect(first.state.step).toBeLessThanOrEqual(10);
+    expect(
+      kmeans.predict(first.state, [KMEANS_TEST_POINT.x, KMEANS_TEST_POINT.y]),
+    ).toBe(KMEANS_TEST_POINT.expectedCluster);
+    expect(KMEANS_TEST_POINT.expectedCluster).toBe(1);
+    const one = trainToConvergence(KMEANS_LAB_DATASET, 1);
+    expect(
+      kmeans.predict(one, [KMEANS_TEST_POINT.x, KMEANS_TEST_POINT.y]),
+    ).toBe(0);
+    expect(markdown).toContain("At K = 1");
+  });
+
+  it("shows K = 1 is too shallow and K = 4 splits real groups", () => {
+    const markdown = readSpec("kmeans.md");
+    const one = trainToConvergence(KMEANS_LAB_DATASET, 1);
+    expect(one.parameters.centroids).toEqual([[3.5, 4]]);
+    expect(kmeans.loss(one, KMEANS_LAB_DATASET)).toBe(107);
+    const four = trainToConvergence(KMEANS_LAB_DATASET, 4);
+    expect(kmeans.loss(four, KMEANS_LAB_DATASET)).toBeCloseTo(5.3333, 4);
+    expect(markdown).toContain("(3.5, 4)");
+    expect(markdown).toContain("only half a");
   });
 });
 

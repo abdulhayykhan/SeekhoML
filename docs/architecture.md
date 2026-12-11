@@ -19,13 +19,14 @@ Progress is stored in the browser localStorage.
 | ----- | ---------- |
 | `/` | Home page: SaaS-style landing page with the model map |
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
-| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
+| `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs are checked in `src/proxy.ts` before streaming and return the branded 404 page with a real 404 status, with `notFound()` in the page as a second guard |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
-| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, `bias-variance`, and `loss-curve` have mini-labs; unknown slugs show a Coming soon page |
+| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, `bias-variance`, and `loss-curve` have mini-labs; unknown slugs are checked in `src/proxy.ts` before streaming and return the branded 404 page with a real 404 status, with `notFound()` in the page as a second guard |
 | `/about` | About page: what SeekhoML is, the five steps, what is inside, feedback link to the repository issue tracker |
 | `/sitemap.xml` | Sitemap from `src/app/sitemap.ts`: home, About, all 5 model labs, all 4 foundations mini-labs |
 | `/robots.txt` | Robots rules from `src/app/robots.ts`: crawl allowed, `/design-system` kept out, sitemap named |
-| `/og-image.svg` | 1200 by 630 share image from `public/og-image.svg`, five step colours on dark navy |
+| `/og-image.svg` | 1200 by 630 share image from `public/og-image.svg`, five step colours on dark navy. Some platforms ignore SVG share images; a 1200 by 630 PNG render was prepared in audit group 7 but is not shipped, because the snapshot push flow cannot carry binary files. See the README Logo section for the GitHub web upload and metadata switch |
+| any unmatched route | Branded 404 page from `src/app/not-found.tsx`, in the SeekhoML theme with the five step colours |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -63,7 +64,11 @@ foundations route does the same with `FOUNDATION_IDS` from
   off" for the last active lab, model or foundations, with distinct
   all labs complete and finished lab messages when no lab is partly
   done. The progress panel exports progress as JSON and resets it
-  after an inline confirm. Import is not available yet. Blocked
+  after an inline confirm. Import reads an exported JSON file,
+  validates it strictly with `parseProgressImport`, rejects corrupt
+  or unknown files with a clear error that leaves progress
+  untouched, drops and names unknown entries, and replaces progress
+  only after an explicit confirm. Blocked
   storage shows the one-time `ProgressStorageNotice`. Home and About
   start with a skip link to `#main-content`. Its
   sections (hero, how it works, features, model map, foundations, why
@@ -566,13 +571,22 @@ storage probe on mount, sets a flag that shows
 home and in labs, instead of swallowing the failure. The home
 progress panel exports the store as JSON in exactly the saved
 shape through `exportProgressJson` and resets it through
-`resetProgress` after an inline confirm. Import is not available
-yet, so the export is a backup record, not a restore file.
+`resetProgress` after an inline confirm. Import, audit group 7,
+parses a picked file with `parseProgressImport`: only the export
+shape is accepted, corrupt JSON, unknown shapes, and corrupt lab
+entries are rejected with a clear error and nothing changes,
+unknown top-level entries are dropped and reported, and the parsed
+store replaces current progress only after the learner confirms.
+The foundations Khelo values persist in the same trained state
+snapshot `value` field, with `curve` for the loss curve lab, so a
+reload restores test share, degree, flexibility, and curve with
+epoch; old progress without a snapshot opens at the defaults.
 Functions: `readProgress`, `writeProgress`, `applyProgressUpdate`,
 `mergeProgressStores`, `completeStep`, `hasTestEvidence`,
 `recordLastActive`, `recordQuizScore`, `recordChallengePassed`,
 `recordChallengeGivenUp`, `updateProgress`, `checkProgressStorage`,
-`resetProgress`, `exportProgressJson`, `getLabProgress`,
+`resetProgress`, `exportProgressJson`, `parseProgressImport`,
+`getLabProgress`,
 `completedStepCount`, `nextIncompleteStep`, `findContinueTarget`,
 `localDateKey`, `normalizeActivityDates`, `normalizeLastActive`,
 `currentStreak`. Every function tolerates missing or corrupt data
@@ -733,8 +747,10 @@ elbow is K = 2. The parameters hold K and the centroids, because
 
 `src/lib/content/model-content.ts` defines the content file shape for
 `content/models/<id>.json`: Dekho stages, Khelo controls, Samjho
-sentences, a formula template with live value keys, train settings with
-gradient descent update rules, quiz questions, and challenge rules with a
+sentences, a formula template with live value keys, train settings with update
+rules for that lab method (gradient descent for Linear and Logistic
+Regression, voting, splitting, or Lloyd rules for the other labs),
+quiz questions, and challenge rules with a
 named check function. Each quiz question carries `optionFeedback`, exactly
 one feedback string per option in option order, and the validator rejects
 missing, short, or empty feedback. The Foundations mini-lab quizzes use
@@ -1062,6 +1078,24 @@ classification legends and padded domains, reduced glass blur,
 and the loader skeleton, for every step type in all 9 labs, in
 `src/components/lab/audit-fixes-group4.test.tsx`. Those are jsdom
 class and style assertions, not real browser viewport
-measurements. Run them with `npm test`. Typecheck with
-`npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
-All four must pass before a push. See `docs/contributing.md`.
+measurements. The audit fix pass group 5 closed with 1048 tests in
+101 files: content honesty and notation, quiz best and last scores
+with answer labels, accessibility focus and touch targets, and
+foundations guides with live Samjho inputs. Group 6 closed with
+1052 tests in 102 files: lazy KaTeX, home server copy with client
+progress islands, dead dependency and code removal, and
+`e2e/smoke.mjs`, a headless Chromium browser smoke test with no new
+dependency. Group 7, final polish, closed with 1066 tests in 104
+files: branded 404 with real 404 status for unknown slugs, strict
+progress import with confirm before replace, foundations Khelo
+persistence across reload, the README tree and claims audit, and a
+prepared 1200 by 630 share PNG that is not shipped because the push
+flow cannot carry binary files. The audit fix pass is complete.
+Remaining honest limits: no real phone browser check, no screen
+reader pass, analytics collection needs enabling in the Vercel
+dashboard, the five unused starter SVGs in `public/` need a
+deletion-capable push, and the share PNG needs a GitHub web upload
+plus a metadata switch. Run the tests with `npm test`. Typecheck
+with `npm run typecheck`, lint with `npm run lint`, build with
+`npm run build`. All four must pass before a push. See
+`docs/contributing.md`.

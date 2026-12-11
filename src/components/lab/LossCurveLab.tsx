@@ -29,7 +29,7 @@
  * progress store, beside the model labs.
  */
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { chartFitStyle } from "./chart-fit";
 
 import { HistoryStrip } from "./HistoryStrip";
@@ -51,6 +51,7 @@ import {
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   CURVES,
+  CURVE_IDS,
   LOSS_CURVE_CHALLENGE,
   LOSS_CURVE_SAMJHO_SENTENCES,
   LOSS_CURVE_QUIZ,
@@ -331,6 +332,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     handleChallengeComplete,
     handleChallengeGivenUp,
     handleChallengeRetry,
+    handleTrainedState,
   } = useLabProgress(LAB_ID);
 
   const [dekhoCurve, setDekhoCurve] = useState<CurveId>("falling");
@@ -353,11 +355,66 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     .slice(0, trainEpoch + 1)
     .map((entry) => entry.trainLoss);
 
+  // Audit group 7: the Khelo curve and epoch persist in the
+  // trained state snapshot curve and value fields, so a reload
+  // restores the choice the challenge reads. Old progress has no
+  // snapshot and opens on the falling curve at epoch 0, as before.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const snapshot = getLabProgress(progress, LAB_ID).trainedState;
+      if (!snapshot || restoredRef.current) {
+        return;
+      }
+      restoredRef.current = true;
+      if (
+        snapshot.curve !== undefined &&
+        (CURVE_IDS as readonly string[]).includes(snapshot.curve)
+      ) {
+        setCurveId(snapshot.curve as CurveId);
+      }
+      if (
+        snapshot.value !== undefined &&
+        Number.isInteger(snapshot.value) &&
+        snapshot.value >= 0 &&
+        snapshot.value <= MAX_EPOCH
+      ) {
+        setEpoch(snapshot.value);
+      }
+      const restoredStep = Math.min(
+        MAX_EPOCH,
+        Math.max(0, snapshot.stepCount),
+      );
+      trainEpochRef.current = restoredStep;
+      setTrainEpoch(restoredStep);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(
+    nextCurve: CurveId,
+    nextEpoch: number,
+    nextStepCount: number,
+  ) {
+    handleTrainedState({
+      loss: curvePoint(nextCurve, nextEpoch).validationLoss,
+      stepCount: nextStepCount,
+      value: nextEpoch,
+      curve: nextCurve,
+    });
+  }
+
   function chooseCurve(next: CurveId) {
     setCurveId(next);
     setPlaying(false);
     trainEpochRef.current = 0;
     setTrainEpoch(0);
+    saveSnapshot(next, epoch, 0);
+  }
+
+  function handleEpochChange(value: number) {
+    setEpoch(value);
+    saveSnapshot(curveId, value, trainEpochRef.current);
   }
 
   function resetTrain() {
@@ -366,10 +423,16 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     setTrainEpoch(0);
   }
 
+  function handleResetTrain() {
+    resetTrain();
+    saveSnapshot(curveId, epoch, 0);
+  }
+
   function trainOneStep() {
     const next = Math.min(MAX_EPOCH, trainEpochRef.current + 1);
     trainEpochRef.current = next;
     setTrainEpoch(next);
+    saveSnapshot(curveId, epoch, next);
     if (next >= MAX_EPOCH) {
       setPlaying(false);
     }
@@ -381,6 +444,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     setPlaying(false);
     trainEpochRef.current = MAX_EPOCH;
     setTrainEpoch(MAX_EPOCH);
+    saveSnapshot(curveId, epoch, MAX_EPOCH);
   }
 
   function pointCards(current: CurvePoint) {
@@ -506,10 +570,10 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             step={1}
             value={epoch}
             accent="khelo"
-            onChange={setEpoch}
+            onChange={handleEpochChange}
           />
         </div>
-        <KheloResetControls onResetAll={() => { chooseCurve("falling"); setEpoch(0); }} />
+        <KheloResetControls onResetAll={() => { setEpoch(0); setCurveId("falling"); setPlaying(false); trainEpochRef.current = 0; setTrainEpoch(0); saveSnapshot("falling", 0, 0); }} />
         <KheloGuide
           terms={[
             { term: "Epoch", meaning: "One full pass through the training data." },
@@ -565,7 +629,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
         <h2 className="text-lg font-semibold sm:text-xl">Loss curves in one formula</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
           <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
-          <Slider label="Epoch" min={0} max={MAX_EPOCH} step={1} value={epoch} accent="samjho" onChange={setEpoch} />
+          <Slider label="Epoch" min={0} max={MAX_EPOCH} step={1} value={epoch} accent="samjho" onChange={handleEpochChange} />
         </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {LOSS_CURVE_SAMJHO_SENTENCES.map((sentence) => (
@@ -626,7 +690,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             onStep={trainOneStep}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            onReset={resetTrain}
+            onReset={handleResetTrain}
             onJumpToEnd={jumpToEnd}
             atStart={trainEpoch === 0}
             atEnd={trainEpoch >= MAX_EPOCH}

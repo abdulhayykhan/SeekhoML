@@ -36,6 +36,10 @@
  * a given-up challenge, never by clicking through to it or clicking
  * Finish lab alone. A Test step already saved as complete stays
  * complete, so old progress is never taken away.
+ *
+ * Audit fix pass group 7 adds parseProgressImport: a strict parser
+ * for an exported progress file, so import can replace progress
+ * only after validation and an explicit confirm.
  */
 
 import { STEP_ORDER, type StepId } from "../design-tokens";
@@ -893,6 +897,181 @@ export function resetProgress(storage?: Storage | null): boolean {
  */
 export function exportProgressJson(store: ProgressStore): string {
   return JSON.stringify(store, null, 2);
+}
+
+/** Result of parsing an imported progress file, audit group 7. */
+export type ProgressImportResult =
+  | { ok: true; store: ProgressStore; droppedKeys: string[] }
+  | { ok: false; error: string };
+
+function isScoreOrNull(value: unknown): boolean {
+  return (
+    value === null ||
+    (typeof value === "number" &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 100)
+  );
+}
+
+function isChallengeIdList(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => typeof item === "string" && item.trim().length > 0,
+    )
+  );
+}
+
+/**
+ * Strict shape check for one imported lab entry. Unlike reading
+ * saved progress, which tolerates and drops corrupt fields, an
+ * import file the learner picked must match the export shape:
+ * a corrupt field rejects the whole file, so a bad import can
+ * never silently wipe or half replace good progress. Unknown
+ * extra fields inside an entry are ignored, so a newer export
+ * still imports into an older build.
+ */
+function isValidImportedLabEntry(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+  if (
+    value.completedSteps !== undefined &&
+    (!Array.isArray(value.completedSteps) ||
+      !value.completedSteps.every(
+        (step) =>
+          typeof step === "string" &&
+          (STEP_ORDER as readonly string[]).includes(step),
+      ))
+  ) {
+    return false;
+  }
+  if (
+    value.bestQuizScore !== undefined &&
+    !isScoreOrNull(value.bestQuizScore)
+  ) {
+    return false;
+  }
+  if (
+    value.lastQuizScore !== undefined &&
+    !isScoreOrNull(value.lastQuizScore)
+  ) {
+    return false;
+  }
+  if (
+    value.challengesPassed !== undefined &&
+    !isChallengeIdList(value.challengesPassed)
+  ) {
+    return false;
+  }
+  if (
+    value.challengesGivenUp !== undefined &&
+    !isChallengeIdList(value.challengesGivenUp)
+  ) {
+    return false;
+  }
+  if (
+    value.trainedState !== undefined &&
+    normalizeTrainedState(value.trainedState) === undefined
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Parse an imported progress JSON file, audit fix pass group 7.
+ * The file must be a SeekhoML export: a JSON object keyed by lab
+ * id, with optional activityDates and lastActive, in exactly the
+ * shape exportProgressJson writes. Corrupt JSON, a non-object, a
+ * file with no known keys, or a lab entry with corrupt fields is
+ * rejected with a clear error and nothing is changed. Unknown
+ * top-level keys, such as a lab id from a newer version, are
+ * dropped and reported in droppedKeys, the same rule readProgress
+ * applies to unknown lab ids. An empty object is a valid export
+ * of empty progress. Valid entries go through the same
+ * normalizers as saved progress, so an export round-trips exactly.
+ */
+export function parseProgressImport(text: string): ProgressImportResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return {
+      ok: false,
+      error:
+        "That file is not valid JSON. Pick a seekhoml-progress.json file exported from SeekhoML.",
+    };
+  }
+  if (!isRecord(parsed)) {
+    return {
+      ok: false,
+      error:
+        "That file is not a SeekhoML progress export. Pick a seekhoml-progress.json file exported from SeekhoML.",
+    };
+  }
+  const knownKeys = new Set<string>([
+    ...ALL_LAB_IDS,
+    "activityDates",
+    "lastActive",
+  ]);
+  const droppedKeys = Object.keys(parsed).filter(
+    (key) => !knownKeys.has(key),
+  );
+  const hasKnownKey = Object.keys(parsed).some((key) => knownKeys.has(key));
+  if (!hasKnownKey && Object.keys(parsed).length > 0) {
+    return {
+      ok: false,
+      error:
+        "That file is not a SeekhoML progress export. Pick a seekhoml-progress.json file exported from SeekhoML.",
+    };
+  }
+  for (const labId of ALL_LAB_IDS) {
+    if (labId in parsed && !isValidImportedLabEntry(parsed[labId])) {
+      return {
+        ok: false,
+        error: `That file has corrupt progress for ${labId}, so nothing was imported.`,
+      };
+    }
+  }
+  if (
+    parsed.activityDates !== undefined &&
+    (!Array.isArray(parsed.activityDates) ||
+      normalizeActivityDates(parsed.activityDates).length !==
+        new Set(parsed.activityDates).size)
+  ) {
+    return {
+      ok: false,
+      error:
+        "That file has corrupt activity dates, so nothing was imported.",
+    };
+  }
+  if (
+    parsed.lastActive !== undefined &&
+    normalizeLastActive(parsed.lastActive) === undefined
+  ) {
+    return {
+      ok: false,
+      error:
+        "That file has a corrupt last active lab, so nothing was imported.",
+    };
+  }
+  const store: ProgressStore = {};
+  for (const labId of ALL_LAB_IDS) {
+    if (labId in parsed) {
+      store[labId] = normalizeModelProgress(parsed[labId]);
+    }
+  }
+  const activityDates = normalizeActivityDates(parsed.activityDates);
+  if (activityDates.length > 0) {
+    store.activityDates = activityDates;
+  }
+  const lastActive = normalizeLastActive(parsed.lastActive);
+  if (lastActive) {
+    store.lastActive = lastActive;
+  }
+  return { ok: true, store, droppedKeys };
 }
 
 export function getModelProgress(

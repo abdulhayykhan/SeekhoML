@@ -24,7 +24,7 @@
  * store, beside the model labs.
  */
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { chartFitStyle } from "./chart-fit";
 
 import { HistoryStrip } from "./HistoryStrip";
@@ -212,6 +212,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     handleChallengeComplete,
     handleChallengeGivenUp,
     handleChallengeRetry,
+    handleTrainedState,
   } = useLabProgress(LAB_ID);
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -226,16 +227,65 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<TrainSpeed>(1);
 
+  // Audit group 7: the Khelo flexibility persists in the trained
+  // state snapshot value field, so a reload restores the value the
+  // challenge reads. Old progress has no snapshot and opens at
+  // flexibility 1, exactly as before.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const snapshot = getLabProgress(progress, LAB_ID).trainedState;
+      if (!snapshot || restoredRef.current) {
+        return;
+      }
+      restoredRef.current = true;
+      if (
+        snapshot.value !== undefined &&
+        Number.isInteger(snapshot.value) &&
+        snapshot.value >= 1 &&
+        snapshot.value <= 5
+      ) {
+        setFlexibility(snapshot.value);
+      }
+      const restoredStep = Math.min(
+        TRAINING_SETS.length,
+        Math.max(0, snapshot.stepCount),
+      );
+      setsSeenRef.current = restoredStep;
+      setSetsSeen(restoredStep);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(nextFlexibility: number, nextStepCount: number) {
+    handleTrainedState({
+      loss: computeDecomposition(nextFlexibility).total,
+      stepCount: nextStepCount,
+      value: nextFlexibility,
+    });
+  }
+
+  function handleFlexibilityChange(value: number) {
+    setFlexibility(value);
+    saveSnapshot(value, setsSeenRef.current);
+  }
+
   function resetTrain() {
     setPlaying(false);
     setsSeenRef.current = 0;
     setSetsSeen(0);
   }
 
+  function handleResetTrain() {
+    resetTrain();
+    saveSnapshot(flexibility, 0);
+  }
+
   function trainOneStep() {
     const next = Math.min(TRAINING_SETS.length, setsSeenRef.current + 1);
     setsSeenRef.current = next;
     setSetsSeen(next);
+    saveSnapshot(flexibility, next);
     if (next >= TRAINING_SETS.length) {
       setPlaying(false);
     }
@@ -247,6 +297,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     setPlaying(false);
     setsSeenRef.current = TRAINING_SETS.length;
     setSetsSeen(TRAINING_SETS.length);
+    saveSnapshot(flexibility, TRAINING_SETS.length);
   }
 
   const running =
@@ -334,10 +385,10 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             step={1}
             value={flexibility}
             accent="khelo"
-            onChange={setFlexibility}
+            onChange={handleFlexibilityChange}
           />
         </div>
-        <KheloResetControls onResetAll={() => setFlexibility(1)} />
+        <KheloResetControls onResetAll={() => handleFlexibilityChange(1)} />
         <KheloGuide
           terms={[
             { term: "Bias", meaning: "Error from being too simple on average." },
@@ -404,7 +455,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
         <h2 className="text-lg font-semibold sm:text-xl">Bias and variance in one formula</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
           <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
-          <Slider label="Flexibility" min={1} max={5} step={1} value={flexibility} accent="samjho" onChange={setFlexibility} />
+          <Slider label="Flexibility" min={1} max={5} step={1} value={flexibility} accent="samjho" onChange={handleFlexibilityChange} />
         </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {BIAS_VARIANCE_SAMJHO_SENTENCES.map((sentence) => (
@@ -456,7 +507,7 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
             onStep={trainOneStep}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            onReset={resetTrain}
+            onReset={handleResetTrain}
             onJumpToEnd={jumpToEnd}
             atStart={setsSeen === 0}
             atEnd={setsSeen >= TRAINING_SETS.length}

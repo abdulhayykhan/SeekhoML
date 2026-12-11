@@ -21,7 +21,7 @@
  * shared progress store, beside the model labs.
  */
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
@@ -92,6 +92,7 @@ export function OverfittingUnderfittingLab({
     handleChallengeComplete,
     handleChallengeGivenUp,
     handleChallengeRetry,
+    handleTrainedState,
   } = useLabProgress(LAB_ID);
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -106,16 +107,62 @@ export function OverfittingUnderfittingLab({
   const [speed, setSpeed] = useState<TrainSpeed>(1);
   const trainFit = computeFit(trainDegree);
 
+  // Audit group 7: the Khelo degree persists in the trained state
+  // snapshot value field, so a reload restores the degree the
+  // challenge reads. Old progress has no snapshot and opens at
+  // degree 1, exactly as before.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const snapshot = getLabProgress(progress, LAB_ID).trainedState;
+      if (!snapshot || restoredRef.current) {
+        return;
+      }
+      restoredRef.current = true;
+      if (
+        snapshot.value !== undefined &&
+        Number.isInteger(snapshot.value) &&
+        snapshot.value >= 0 &&
+        snapshot.value <= 7
+      ) {
+        setDegree(snapshot.value);
+      }
+      const restoredStep = Math.min(7, Math.max(0, snapshot.stepCount));
+      trainDegreeRef.current = restoredStep;
+      setTrainDegree(restoredStep);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(nextDegree: number, nextStepCount: number) {
+    handleTrainedState({
+      loss: computeFit(nextDegree).testMse,
+      stepCount: nextStepCount,
+      value: nextDegree,
+    });
+  }
+
+  function handleDegreeChange(value: number) {
+    setDegree(value);
+    saveSnapshot(value, trainDegreeRef.current);
+  }
+
   function resetTrain() {
     setPlaying(false);
     trainDegreeRef.current = 0;
     setTrainDegree(0);
   }
 
+  function handleResetTrain() {
+    resetTrain();
+    saveSnapshot(degree, 0);
+  }
+
   function trainOneStep() {
     const next = Math.min(7, trainDegreeRef.current + 1);
     trainDegreeRef.current = next;
     setTrainDegree(next);
+    saveSnapshot(degree, next);
     if (next >= 7) {
       setPlaying(false);
     }
@@ -127,6 +174,7 @@ export function OverfittingUnderfittingLab({
     setPlaying(false);
     trainDegreeRef.current = 7;
     setTrainDegree(7);
+    saveSnapshot(degree, 7);
   }
 
   const points = [...TRAIN_POINTS, ...TEST_POINTS].map((point) => ({
@@ -243,10 +291,10 @@ export function OverfittingUnderfittingLab({
             step={1}
             value={degree}
             accent="khelo"
-            onChange={setDegree}
+            onChange={handleDegreeChange}
           />
         </div>
-        <KheloResetControls onResetAll={() => setDegree(1)} />
+        <KheloResetControls onResetAll={() => handleDegreeChange(1)} />
         <KheloGuide
           terms={[
             { term: "Degree", meaning: "How bendy the fitted curve can be." },
@@ -304,7 +352,7 @@ export function OverfittingUnderfittingLab({
         <h2 className="text-lg font-semibold sm:text-xl">Overfitting and underfitting in one formula</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
           <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
-          <Slider label="Polynomial degree" min={0} max={7} step={1} value={degree} accent="samjho" onChange={setDegree} />
+          <Slider label="Polynomial degree" min={0} max={7} step={1} value={degree} accent="samjho" onChange={handleDegreeChange} />
         </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {OVERFITTING_SAMJHO_SENTENCES.map((sentence) => (
@@ -358,7 +406,7 @@ export function OverfittingUnderfittingLab({
             onStep={trainOneStep}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            onReset={resetTrain}
+            onReset={handleResetTrain}
             onJumpToEnd={jumpToEnd}
             atStart={trainDegree === 0}
             atEnd={trainDegree >= 7}

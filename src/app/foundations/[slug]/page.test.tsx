@@ -2,7 +2,6 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  expectComingSoonRoute,
   expectLabRoute,
   renderLabRoute,
 } from "@/test/lab-test-helpers";
@@ -35,8 +34,12 @@ describe("foundations route", () => {
     expectLabRoute("How to Read a Loss Curve");
   });
 
-  it("shows Coming soon for an unknown slug instead of crashing", async () => {
-    await renderLabRoute(FoundationPage, "not-a-foundation");
-    expectComingSoonRoute();
+  it("throws not found for an unknown slug, audit group 7", async () => {
+    await expect(
+      FoundationPage({
+        params: Promise.resolve({ slug: "not-a-foundation" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
   });
 });

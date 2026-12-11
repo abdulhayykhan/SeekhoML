@@ -53,7 +53,7 @@ export interface KheloControl {
   defaultValue?: number | boolean;
 }
 
-/** One gradient descent update rule, shown in the Train step. */
+/** One update rule for the lab method, shown in the Train step. Gradient descent for Linear and Logistic Regression, voting, splitting, or Lloyd assignment and mean rules for the other labs. */
 export interface TrainUpdateRule {
   parameter: string;
   latex: string;

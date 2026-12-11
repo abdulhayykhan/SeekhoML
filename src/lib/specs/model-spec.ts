@@ -62,7 +62,7 @@ export interface SpecChallenge {
   check: string;
 }
 
-/** One gradient descent update rule from a spec. */
+/** One update rule for the lab method, from a spec. */
 export interface SpecUpdateRule {
   parameter: string;
   plain: string;

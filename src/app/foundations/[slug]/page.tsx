@@ -5,14 +5,15 @@
  * per slug dynamic import in LabLoader (Phase 6 Step 6.4) and the
  * shared LabShell. All four foundations topics have mini-labs: Train /
  * Test Split, Overfitting vs Underfitting, Bias and Variance,
- * and How to Read a Loss Curve. Any unknown slug shows a Coming
- * soon page instead of a crash.
+ * and How to Read a Loss Curve. Any unknown slug calls notFound(),
+ * so a wrong link returns the branded 404 page with a real 404
+ * status, audit fix pass group 7.
  * The current step comes from the ?step= search param and defaults
  * to Dekho when it is missing or invalid.
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { FoundationLabLoader } from "@/components/lab/LabLoader";
 import { FOUNDATION_IDS } from "@/lib/foundations/foundations";
@@ -43,37 +44,12 @@ export async function generateMetadata({
     title:
       foundation && foundation.available
         ? `${foundation.title} mini-lab`
-        : "Coming soon",
+        : "Page not found",
     description:
       foundation && foundation.available
         ? `${foundation.title}: ${foundation.description}`
-        : "This SeekhoML mini-lab is coming soon.",
+        : "That SeekhoML mini-lab does not exist.",
   };
-}
-
-function ComingSoon({ slug }: { slug: string }) {
-  const foundation = FOUNDATIONS.find((entry) => entry.id === slug);
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
-        {"< Back to model map"}
-      </Link>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
-        Coming soon
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">
-        {foundation
-          ? `The ${foundation.title} mini-lab is coming soon. Start with Train / Test Split for now.`
-          : "That mini-lab does not exist yet. Start with Train / Test Split for now."}
-      </p>
-      <Link
-        href="/foundations/train-test-split"
-        className="lab-btn lab-btn-primary mt-8"
-      >
-        Open the Train / Test Split mini-lab
-      </Link>
-    </main>
-  );
 }
 
 export default async function FoundationPage({
@@ -89,5 +65,5 @@ export default async function FoundationPage({
       <FoundationLabLoader slug={slug} initialStep={initialStep as StepId} />
     );
   }
-  return <ComingSoon slug={slug} />;
+  notFound();
 }

@@ -10,6 +10,14 @@ Copy, edit in your own voice, and post only when you decide to.
 - Code: https://github.com/abdulhayykhan/SeekhoML
 - Feedback: https://github.com/abdulhayykhan/SeekhoML/issues
 - Share image: https://seekhoml.vercel.app/og-image.svg
+- Share image PNG: prepared at 1200 by 630, not shipped yet. Some
+  platforms ignore SVG share images. To ship the PNG, upload it
+  through the GitHub web interface as `public/og-image.png`
+  (repository, `public` folder, Add file, Upload files), then
+  switch the two `/og-image.svg` references in
+  `src/app/layout.tsx` to `/og-image.png`. Until then, do not claim
+  a PNG share image is live, and attach the PNG file directly to a
+  post if a platform needs one.
 
 ## Facts that are safe to state
 
@@ -23,7 +31,8 @@ Copy, edit in your own voice, and post only when you decide to.
 - 19 interactive challenges that check the live lab state.
 - Models are written in plain TypeScript and run in the browser.
   No black-box ML library, no backend ML.
-- Free to use, no account. Progress is saved in the browser only.
+- Free to use, no account. Progress is saved in the browser only,
+  and can be exported as JSON and imported back after a confirm.
 - Built with Next.js, React, TypeScript, Tailwind CSS, D3, KaTeX,
   and Framer Motion. Deployed on Vercel.
 
@@ -135,6 +144,9 @@ entry directly.
 - Open the live link and finish one lab step on your phone.
 - Enable analytics in the Vercel dashboard if you want page
   view counts: project, Analytics tab, Enable.
+- Optional: upload the prepared share PNG as `public/og-image.png`
+  through the GitHub web interface and switch the layout metadata
+  to it, so platforms that ignore SVG share images show a card.
 - Pick the screenshots above and check no personal progress
   data you mind sharing is visible.
 - Edit the draft into your own voice. Keep the counts as

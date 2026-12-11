@@ -74,8 +74,8 @@ export async function renderLabRoute(
   });
   const result = render(element);
   // Labs load through per slug dynamic imports (Step 6.4), so wait
-  // for the loading fallback to be replaced by the lab, or for the
-  // Coming soon heading on an unknown slug.
+  // for the loading fallback to be replaced by the lab. Unknown
+  // slugs throw notFound() instead of rendering, group 7.
   await waitFor(
     () => {
       expect(screen.queryByText("Loading lab")).not.toBeInTheDocument();
@@ -99,12 +99,3 @@ export function expectLabRoute(title: string, tagline?: string): void {
   ).toBeInTheDocument();
 }
 
-/** Check a rendered route is the Coming soon page, with no lab nav. */
-export function expectComingSoonRoute(): void {
-  expect(
-    screen.getByRole("heading", { name: /Coming soon/i }),
-  ).toBeInTheDocument();
-  expect(
-    screen.queryByRole("navigation", { name: "Lab steps" }),
-  ).not.toBeInTheDocument();
-}

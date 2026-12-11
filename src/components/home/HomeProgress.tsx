@@ -15,6 +15,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -35,8 +36,10 @@ import {
   findContinueTarget,
   getLabProgress,
   getModelProgress,
+  parseProgressImport,
   readProgress,
   resetProgress,
+  writeProgress,
   type LabId,
   type ProgressStore,
 } from "@/lib/progress/progress";
@@ -61,6 +64,12 @@ interface HomeProgressValue {
   setConfirmReset: (value: boolean) => void;
   handleExportProgress: () => void;
   handleResetProgress: () => void;
+  pendingImport: { store: ProgressStore; droppedKeys: string[] } | null;
+  importError: string | null;
+  importDone: boolean;
+  handleImportFile: (file: File) => void;
+  handleConfirmImport: () => void;
+  handleCancelImport: () => void;
 }
 
 const HomeProgressContext = createContext<HomeProgressValue | null>(null);
@@ -78,6 +87,15 @@ export function HomeProgressProvider({ children }: { children: ReactNode }) {
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Import, audit group 7: a picked file is parsed and held here
+  // until the learner confirms replacing current progress. A
+  // corrupt file only sets importError and changes nothing.
+  const [pendingImport, setPendingImport] = useState<{
+    store: ProgressStore;
+    droppedKeys: string[];
+  } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importDone, setImportDone] = useState(false);
   // Today is read after mount, with the saved progress, so the streak
   // uses the visit date and never a prerender date.
   const [today, setToday] = useState<Date | null>(null);
@@ -155,6 +173,52 @@ export function HomeProgressProvider({ children }: { children: ReactNode }) {
     URL.revokeObjectURL(url);
   }
 
+  function handleImportFile(file: File) {
+    setImportDone(false);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = parseProgressImport(String(reader.result ?? ""));
+      if (result.ok) {
+        setImportError(null);
+        setPendingImport({
+          store: result.store,
+          droppedKeys: result.droppedKeys,
+        });
+      } else {
+        setPendingImport(null);
+        setImportError(result.error);
+      }
+    };
+    reader.onerror = () => {
+      setPendingImport(null);
+      setImportError(
+        "That file could not be read. Pick a seekhoml-progress.json file exported from SeekhoML.",
+      );
+    };
+    reader.readAsText(file);
+  }
+
+  function handleConfirmImport() {
+    if (!pendingImport) {
+      return;
+    }
+    if (writeProgress(pendingImport.store)) {
+      setProgress(pendingImport.store);
+      setImportDone(true);
+      setImportError(null);
+    } else {
+      setStorageFailed(true);
+      setImportError(
+        "Progress could not be saved in this browser, so the import was not applied.",
+      );
+    }
+    setPendingImport(null);
+  }
+
+  function handleCancelImport() {
+    setPendingImport(null);
+  }
+
   function handleResetProgress() {
     if (resetProgress()) {
       setProgress({});
@@ -181,6 +245,12 @@ export function HomeProgressProvider({ children }: { children: ReactNode }) {
         setConfirmReset,
         handleExportProgress,
         handleResetProgress,
+        pendingImport,
+        importError,
+        importDone,
+        handleImportFile,
+        handleConfirmImport,
+        handleCancelImport,
       }}
     >
       {children}
@@ -215,7 +285,14 @@ export function ProgressSections() {
     setConfirmReset,
     handleExportProgress,
     handleResetProgress,
+    pendingImport,
+    importError,
+    importDone,
+    handleImportFile,
+    handleConfirmImport,
+    handleCancelImport,
   } = useHomeProgress();
+  const importInputRef = useRef<HTMLInputElement>(null);
   const ringRadius = 52;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - overall.percent / 100);
@@ -335,25 +412,91 @@ export function ProgressSections() {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleExportProgress}
-                  className="lab-btn lab-btn-secondary"
-                >
-                  Export progress
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(true)}
-                  className="lab-btn lab-btn-secondary"
-                >
-                  Reset progress
-                </button>
-                <p className="text-sm text-muted">
-                  Export downloads a JSON copy of your progress.
-                  Import is not available yet.
-                </p>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExportProgress}
+                    className="lab-btn lab-btn-secondary"
+                  >
+                    Export progress
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => importInputRef.current?.click()}
+                    className="lab-btn lab-btn-secondary"
+                  >
+                    Import progress
+                  </button>
+                  <label htmlFor="seekhoml-import-file" className="sr-only">
+                    Import progress file
+                  </label>
+                  <input
+                    id="seekhoml-import-file"
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) {
+                        handleImportFile(file);
+                      }
+                      event.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(true)}
+                    className="lab-btn lab-btn-secondary"
+                  >
+                    Reset progress
+                  </button>
+                  <p className="text-sm text-muted">
+                    Export downloads a JSON copy of your progress.
+                    Import reads an exported file and replaces your
+                    progress only after you confirm.
+                  </p>
+                </div>
+                {pendingImport ? (
+                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <p className="text-sm leading-6">
+                      Replace your current progress with the imported
+                      file? This replaces steps, scores, challenges,
+                      and your streak in this browser.
+                      {pendingImport.droppedKeys.length > 0
+                        ? ` Unknown entries in the file (${pendingImport.droppedKeys.join(", ")}) will be dropped.`
+                        : ""}
+                    </p>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleConfirmImport}
+                        className="lab-btn lab-btn-primary"
+                      >
+                        Confirm import
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelImport}
+                        className="lab-btn lab-btn-secondary"
+                      >
+                        Cancel import
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+                {importError ? (
+                  <p role="alert" className="mt-4 text-sm leading-6">
+                    {importError}
+                  </p>
+                ) : null}
+                {importDone ? (
+                  <p role="status" className="mt-4 text-sm leading-6">
+                    Progress imported. Your labs now show the imported
+                    progress.
+                  </p>
+                ) : null}
               </div>
             )}
           </div>

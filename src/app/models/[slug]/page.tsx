@@ -9,14 +9,15 @@
  * content/models/linear.json, content/models/logistic.json,
  * content/models/decision-tree.json, content/models/knn.json, and
  * content/models/kmeans.json, with the shared lab components wired
- * into the Khelo, Samjho, and Train panels. Any other slug shows a
- * Coming soon page instead of a crash or a broken lab. The current
+ * into the Khelo, Samjho, and Train panels. Any other slug calls
+ * notFound(), so a wrong link returns the branded 404 page with a
+ * real 404 status, audit fix pass group 7. The current
  * step comes from the ?step= search param and defaults to Dekho when
  * it is missing or invalid.
  */
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { ModelLabLoader } from "@/components/lab/LabLoader";
 import { MODEL_MAP } from "@/lib/home/model-map";
@@ -44,33 +45,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const model = MODEL_MAP.find((entry) => entry.id === slug);
   return {
-    title: model ? `${model.title} lab` : "Coming soon",
+    title: model ? `${model.title} lab` : "Page not found",
     description: model
       ? `${model.title}: ${model.tagline}`
-      : "This SeekhoML lab is coming soon.",
+      : "That SeekhoML lab does not exist.",
   };
-}
-
-function ComingSoon({ slug }: { slug: string }) {
-  const model = MODEL_MAP.find((entry) => entry.id === slug);
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl bg-background px-6 py-12 text-foreground">
-      <Link href="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-foreground">
-        {"< Back to model map"}
-      </Link>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-4xl">
-        Coming soon
-      </h1>
-      <p className="mt-3 max-w-2xl text-lg leading-8 text-muted">
-        {model
-          ? `The ${model.title} lab is coming soon. Start with Linear Regression for now.`
-          : "That lab does not exist yet. Start with Linear Regression for now."}
-      </p>
-      <Link href="/models/linear" className="lab-btn lab-btn-primary mt-8">
-        Open the Linear Regression lab
-      </Link>
-    </main>
-  );
 }
 
 export default async function LabPage({ params, searchParams }: LabPageProps) {
@@ -83,5 +62,5 @@ export default async function LabPage({ params, searchParams }: LabPageProps) {
       <ModelLabLoader slug={slug} initialStep={initialStep as StepId} />
     );
   }
-  return <ComingSoon slug={slug} />;
+  notFound();
 }

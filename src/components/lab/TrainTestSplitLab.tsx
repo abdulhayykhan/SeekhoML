@@ -17,7 +17,7 @@
  * progress store, beside the model labs.
  */
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { useLabProgress } from "./use-lab-progress";
@@ -73,6 +73,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     handleChallengeComplete,
     handleChallengeGivenUp,
     handleChallengeRetry,
+    handleTrainedState,
   } = useLabProgress(LAB_ID);
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -85,21 +86,61 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<TrainSpeed>(1);
 
+  // Audit group 7: the Khelo test share persists in the trained
+  // state snapshot value field, so a reload restores the split the
+  // challenge reads. Old progress has no snapshot and opens at the
+  // 20 percent default, exactly as before.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const snapshot = getLabProgress(progress, LAB_ID).trainedState;
+      if (!snapshot || restoredRef.current) {
+        return;
+      }
+      restoredRef.current = true;
+      if (
+        snapshot.value !== undefined &&
+        [10, 20, 30, 40, 50].includes(snapshot.value)
+      ) {
+        setTestPercent(snapshot.value);
+      }
+      const restoredStep = Math.min(4, Math.max(0, snapshot.stepCount));
+      trainStepRef.current = restoredStep;
+      setTrainStepCount(restoredStep);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+
+  function saveSnapshot(nextPercent: number, nextStepCount: number) {
+    handleTrainedState({
+      loss: computeSplit(nextPercent).gap,
+      stepCount: nextStepCount,
+      value: nextPercent,
+    });
+  }
+
   function resetTrain() {
     setPlaying(false);
     trainStepRef.current = 0;
     setTrainStepCount(0);
   }
 
+  function handleResetTrain() {
+    resetTrain();
+    saveSnapshot(testPercent, 0);
+  }
+
   function handleTestPercentChange(value: number) {
     setTestPercent(value);
     resetTrain();
+    saveSnapshot(value, 0);
   }
 
   function trainOneStep() {
     const next = Math.min(4, trainStepRef.current + 1);
     trainStepRef.current = next;
     setTrainStepCount(next);
+    saveSnapshot(testPercent, next);
     if (next >= 4) {
       setPlaying(false);
     }
@@ -111,6 +152,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     setPlaying(false);
     trainStepRef.current = 4;
     setTrainStepCount(4);
+    saveSnapshot(testPercent, 4);
   }
 
   const points = SPLIT_DATASET.map((point) => ({ x: point.x, y: point.y }));
@@ -288,7 +330,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
             onStep={trainOneStep}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            onReset={resetTrain}
+            onReset={handleResetTrain}
             onJumpToEnd={jumpToEnd}
             atStart={trainStepCount === 0}
             atEnd={trainStepCount >= 4}

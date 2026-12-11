@@ -2,7 +2,6 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
-  expectComingSoonRoute,
   expectLabRoute,
   renderLabRoute,
 } from "@/test/lab-test-helpers";
@@ -94,9 +93,12 @@ describe("lab route", () => {
     );
   });
 
-  it("shows a Coming soon page for an unknown slug", async () => {
-    await renderLab("not-a-model");
-
-    expectComingSoonRoute();
+  it("throws not found for an unknown slug, audit group 7", async () => {
+    await expect(
+      LabPage({
+        params: Promise.resolve({ slug: "not-a-model" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
   });
 });

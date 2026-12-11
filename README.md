@@ -953,6 +953,58 @@ with interactive challenges.
   headless Chromium check, not a real phone browser or a screen
   reader pass.
 
+- **Audit fix pass, group 7 (final polish): done.** Unknown model
+  and foundations slugs now call `notFound()` and return the
+  branded 404 page in `src/app/not-found.tsx`, in the SeekhoML
+  theme with the five step colours, with a real 404 status instead
+  of a streamed 200. The slug is checked before streaming in
+  `src/proxy.ts`, because Cache Components streaming would
+  otherwise fix the status at 200. Valid routes are
+  unaffected. Progress import is implemented on the home page:
+  pick an exported JSON file, it is validated strictly by
+  `parseProgressImport`, corrupt or unknown files are rejected
+  with a clear error and current progress is untouched, unknown
+  entries in a valid file are dropped and named, and progress is
+  replaced only after an explicit confirm. A valid export
+  round-trips exactly. The Khelo value in all four foundations
+  mini-labs now persists across a reload in the trained state
+  snapshot, test share, degree, flexibility, and curve with epoch,
+  with old progress opening at the defaults as before. The README
+  project tree was refreshed to the actual shipped tree, and the
+  content format claim now states update rules per lab method
+  instead of calling every rule gradient descent. The share image
+  SVG text was resized so nothing clips, and a 1200 by 630 PNG
+  render was prepared outside the repo; it is not shipped, because
+  the push flow cannot carry binary files, and the Logo section
+  above states how to add it through the GitHub web upload and
+  switch the metadata. The FAQ lab duration answer was left as
+  no set time, because there is no real timing basis for a minute
+  count. 1069 tests in 105 files passing with typecheck, lint,
+  and build. The SonarCloud quality gate is checked after the
+  push, as for every push to `main`.
+
+- **Audit fix pass: complete.** Groups 1 to 7 are done. Group 1
+  fixed navigation, session state, focus, and announcements.
+  Group 2 fixed progress write safety, continue targets, and the
+  Test completion rule. Group 3 fixed trained state persistence
+  for the model labs and related audit items. Group 4 made every
+  lab step viewport fit. Group 5 fixed content honesty, quiz
+  feedback and scores, accessibility, guides, and live Samjho
+  inputs. Group 6 made KaTeX lazy, split the home page into server
+  copy and client islands, removed dead dependencies and code, and
+  added the headless Chromium browser smoke test. Group 7 added
+  the branded 404, progress import, foundations Khelo
+  persistence, the README tree and claims audit, and the prepared
+  share PNG. Shipped counts: 5 model labs, 4 foundations
+  mini-labs, 45 steps, 56 quiz questions, 19 challenges. Honest
+  limits that remain: no real phone browser check, no screen
+  reader pass, Vercel Web Analytics still needs enabling in the
+  Vercel dashboard before collection is proven, the five unused
+  starter SVGs in `public/` still need a deletion-capable push,
+  and the prepared 1200 by 630 share PNG is not shipped until it
+  is uploaded through the GitHub web interface and the metadata
+  is switched to it.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -986,7 +1038,7 @@ The MVP set is five models. All five models have labs.
 | K-Means | Live at `/models/kmeans` |
 
 The guessed hyphenated URL `/models/k-means` permanently redirects to
-`/models/kmeans`, so it never lands on the Coming soon page.
+`/models/kmeans`, so it never lands on the 404 page.
 
 The home page also lists four foundations mini-labs: Train / Test Split,
 Overfitting vs Underfitting, Bias and Variance, and How to Read a Loss Curve.
@@ -1032,8 +1084,9 @@ validation loss, change from the previous epoch, and a plain
 English diagnosis with what to change next. Test Karo has a 4
 question quiz and one challenge, choose the epoch with the
 lowest validation loss. All four foundations cards are linked
-and show progress; any unknown `/foundations/[slug]` shows a
-Coming soon page.
+and show progress. Any unknown model or foundations slug returns
+the branded 404 page with a real 404 status, not a Coming soon
+page with a 200 status.
 
 ## Home page
 
@@ -1046,8 +1099,12 @@ that reserves its space so saved progress never flashes as zero. When a
 lab is partly done, the home page shows "Continue where you left off"
 for the last active lab, model or foundations, at the step the learner
 left. Finishing every lab shows an all labs complete message instead.
-The progress panel can export progress as JSON and reset it after a
-confirm. Import is not available yet.
+The progress panel can export progress as JSON, import an exported
+JSON file after a confirm, and reset progress after a confirm.
+Import validates the file strictly first: corrupt JSON or a file
+that is not a SeekhoML export is rejected with a clear error and
+current progress is untouched, and unknown entries in a valid file
+are dropped and named in the confirm.
 
 ## Logo and site icon
 
@@ -1064,6 +1121,22 @@ Files:
 - `public/seekhoml-logo.svg`: the standalone logo file
 - `src/components/Logo.tsx`: the `Logo` component used in the home page
   header and the lab shell
+
+Share image: `public/og-image.svg` is the shipped 1200 by 630 Open
+Graph and Twitter image, wired in `src/app/layout.tsx`. Some
+platforms ignore SVG share images, so a PNG render at exactly
+1200 by 630 was prepared in audit group 7, but it is not shipped:
+the snapshot push flow carries text files only and cannot push a
+binary PNG. To ship it, upload the prepared PNG through the GitHub
+web interface as `public/og-image.png` (repository, `public`
+folder, Add file, Upload files), then switch the two
+`/og-image.svg` references in `src/app/layout.tsx` to
+`/og-image.png` and push that text change. A text-only Next.js
+`opengraph-image` route with `ImageResponse` could generate a PNG
+at request time instead; it was evaluated in group 7 and not
+adopted, because it adds a runtime image route and changes share
+metadata without a platform preview check, while the prepared PNG
+plus web upload keeps the current static setup.
 
 ## Stack
 
@@ -1083,97 +1156,81 @@ Files:
 
 ## Project structure
 
+Test files (`*.test.ts` and `*.test.tsx`) sit beside the code they
+test and are not listed one by one. The tree below is the shipped
+non-test source, refreshed in audit group 7.
+
 ```text
 SeekhoML
 ├── README.md
 ├── AGENTS.md
+├── package.json / package-lock.json
+├── next.config.ts / next-env.d.ts / tsconfig.json
+├── eslint.config.mjs / vitest.config.mts / vitest.setup.ts
+├── .sonarcloud.properties / sonar-project.properties
 ├── docs/
 │   ├── architecture.md
-│   └── contributing.md
+│   ├── contributing.md
+│   └── share-pack.md
+├── e2e/
+│   └── smoke.mjs               # Headless Chromium browser smoke test
 ├── content/
-│   ├── models/linear.json      # Linear Regression content file
-│   ├── models/logistic.json    # Logistic Regression content file
-│   ├── models/decision-tree.json # Decision Tree content file
-│   ├── models/knn.json         # K-Nearest Neighbours content file
-│   ├── models/kmeans.json      # K-Means content file
-│   └── specs/
-│       ├── TEMPLATE.md         # Blank spec sheet form
-│       ├── README.md           # Spec sheet rules
-│       ├── linear.md           # Completed Linear Regression spec
-│       ├── logistic.md         # Completed Logistic Regression spec
-│       ├── decision-tree.md    # Completed Decision Tree spec
-│       ├── knn.md              # Completed K-Nearest Neighbours spec
-│       └── kmeans.md           # Completed K-Means spec
+│   ├── models/                 # linear, logistic, decision-tree, knn, kmeans .json
+│   └── specs/                  # TEMPLATE, README, one spec per model
 ├── public/
 │   ├── apple-icon.svg
-│   └── seekhoml-logo.svg
+│   ├── og-image.svg            # 1200 by 630 share image, shipped
+│   ├── seekhoml-logo.svg
+│   └── file.svg, globe.svg, next.svg, vercel.svg, window.svg
+│                               # Unused starter files, deletion pending
 └── src/
+    ├── proxy.ts                # Unknown lab slug 404 check
     ├── app/
-    │   ├── page.tsx             # Home page
-    │   ├── layout.tsx           # Root layout, metadata, viewport
-    │   ├── icon.svg             # Site icon
+    │   ├── page.tsx            # Home page, server component
+    │   ├── layout.tsx          # Root layout, metadata, viewport
+    │   ├── not-found.tsx       # Branded 404 page
+    │   ├── icon.svg            # Site icon
+    │   ├── globals.css         # Design tokens and glass styles
+    │   ├── robots.ts / sitemap.ts
+    │   ├── about/page.tsx
     │   ├── design-system/page.tsx
-    │   ├── models/[slug]/page.tsx   # Lab route, Coming soon for unknown slugs
-    │   └── foundations/[slug]/page.tsx # Foundations mini-lab route
+    │   ├── models/[slug]/page.tsx       # Lab route, 404 for unknown slugs
+    │   └── foundations/[slug]/page.tsx  # Mini-lab route, 404 for unknown slugs
     ├── components/
     │   ├── Logo.tsx
-    │   ├── ScatterPlot.tsx      # Draggable points, touch and keyboard
-    │   ├── MotionProvider.tsx   # App wide reduced motion config
+    │   ├── ScatterPlot.tsx     # Draggable points, touch and keyboard
     │   ├── LossChart.tsx
-    │   ├── FormulaPanel.tsx
+    │   ├── FormulaPanel.tsx / FormulaPanelView.tsx
+    │   ├── FormulaPanelKatex.tsx  # Lazy KaTeX chunk
     │   ├── TrainControls.tsx
     │   ├── QuizEngine.tsx
     │   ├── ChallengePanel.tsx
+    │   ├── MotionProvider.tsx  # Reduced motion config for labs
+    │   ├── ProgressStorageNotice.tsx
+    │   ├── home/HomeProgress.tsx  # Home progress and FAQ client islands
     │   ├── lab/
-    │   │   ├── LabShell.tsx     # Reusable five-step shell
-    │   │   ├── LabLoader.tsx    # Per slug dynamic lab imports
-    │   │   ├── StepNav.tsx
-    │   │   ├── DekhoPlayer.tsx  # Animated Dekho walkthrough
-    │   │   ├── LinearLab.tsx    # Linear Regression lab panels
-    │   │   ├── LogisticLab.tsx  # Logistic Regression lab panels
-    │   │   ├── DecisionTreeLab.tsx # Decision Tree lab panels
-    │   │   ├── TreeView.tsx     # Decision Tree view
-    │   │   ├── KnnLab.tsx       # K-Nearest Neighbours lab panels
-    │   │   ├── KMeansLab.tsx    # K-Means lab panels
-    │   │   ├── TrainMechanics.tsx # Gradient step mechanics view
-    │   │   ├── TrainTestSplitLab.tsx # Foundations mini-lab panels
-    │   │   ├── OverfittingUnderfittingLab.tsx # Foundations mini-lab panels
-    │   │   ├── BiasVarianceLab.tsx # Foundations mini-lab panels
-    │   │   └── LossCurveLab.tsx  # Foundations mini-lab panels
-    │   └── ui/                  # Button, Card, Slider
-    └── lib/
-        ├── design-tokens.ts     # Step accents, colours, glass, motion
-        ├── models/
-        │   ├── types.ts         # Shared ModelModule interface
-        │   ├── linear.ts        # Linear Regression reference module
-        │   ├── logistic.ts      # Logistic Regression module
-        │   ├── decision-tree.ts # Decision Tree module
-        │   ├── knn.ts           # K-Nearest Neighbours module
-        │   └── kmeans.ts        # K-Means module
-        ├── content/model-content.ts   # Content format parser
-        ├── specs/model-spec.ts        # Spec parser and cross-check
-        ├── home/
-        │   ├── model-map.ts     # Five MVP models, four foundations
-        │   └── landing.ts       # Home page sections, FAQ
-        ├── foundations/         # Foundations ids, maths, and content
-        ├── lab/navigation.ts    # Step parsing and reachability
-        ├── lab/dekho.ts         # Dekho stage maths and line fit
-        ├── lab/dekho-logistic.ts  # Dekho stage maths and boundary fit
-        ├── lab/dekho-knn.ts       # Dekho stage maths and neighbour links
-        ├── lab/dekho-decision-tree.ts # Dekho stage maths and tree splits
-        ├── lab/dekho-kmeans.ts      # Dekho stage maths and centroid moves
-        ├── lab/samjho.ts        # Linear Samjho live numbers
-        ├── lab/samjho-logistic.ts # Logistic Samjho live numbers
-        ├── lab/samjho-knn.ts      # KNN Samjho live numbers
-        ├── lab/samjho-decision-tree.ts # Decision Tree Samjho live numbers
-        ├── lab/samjho-kmeans.ts     # K-Means Samjho live numbers
-        ├── lab/train.ts         # Linear Train mechanics
-        ├── lab/train-logistic.ts  # Logistic Train mechanics
-        ├── lab/train-knn.ts       # KNN voting steps
-        ├── lab/train-decision-tree.ts # Decision Tree training steps
-        ├── lab/train-kmeans.ts      # K-Means Lloyd iterations
-        ├── progress/progress.ts # localStorage progress
-        └── challenges/          # Challenge checks, hidden and held-out sets
+    │   │   ├── LabShell.tsx / StepNav.tsx / LabLoader.tsx
+    │   │   ├── lab-session.tsx / use-lab-progress.ts
+    │   │   ├── DekhoPlayer.tsx / FirstTimeGuide.tsx / HistoryStrip.tsx
+    │   │   ├── CompareMode.tsx / CostExplorer.tsx / CheckboxField.tsx
+    │   │   ├── LinearLab.tsx / LogisticLab.tsx / DecisionTreeLab.tsx
+    │   │   ├── KnnLab.tsx / KMeansLab.tsx / TreeView.tsx
+    │   │   ├── TrainMechanics.tsx / chart-fit.ts
+    │   │   ├── TrainTestSplitLab.tsx / OverfittingUnderfittingLab.tsx
+    │   │   └── BiasVarianceLab.tsx / LossCurveLab.tsx
+    │   └── ui/                 # Button, Card, Slider
+    ├── lib/
+    │   ├── design-tokens.ts    # Step accents, colours, glass, motion
+    │   ├── site.ts             # Live URL, repo, lab paths
+    │   ├── models/             # types plus one module per model
+    │   ├── content/            # model-content parser, quiz-review
+    │   ├── specs/model-spec.ts # Spec parser and cross-check
+    │   ├── home/               # model-map, landing, overall-progress
+    │   ├── foundations/        # ids plus one maths module per mini-lab
+    │   ├── lab/                # navigation, dekho, samjho, train helpers
+    │   ├── progress/progress.ts  # localStorage progress, export, import
+    │   └── challenges/         # checks, ids, hidden and held-out sets
+    └── test/lab-test-helpers.ts
 ```
 
 ## Model interface and content format
@@ -1187,7 +1244,10 @@ predictions `predict()` returns.
 Every model has one content file in `content/models/<id>.json` with the same
 shape, defined in `src/lib/content/model-content.ts`: Dekho stages, Khelo
 controls, Samjho sentences, a formula template with live value keys, train
-settings with gradient descent update rules, quiz questions with
+settings with update rules for that lab method (gradient descent
+for Linear and Logistic Regression, majority voting for K-Nearest
+Neighbours, best information gain splits for Decision Tree, and
+Lloyd assignment and mean updates for K-Means), quiz questions with
 per-option feedback, and challenge rules with a named check function. Use `parseModelContent()` to load a
 content file; it throws a clear error listing every problem when a file
 does not match the format. Linear Regression is the reference model
@@ -1552,12 +1612,23 @@ progress summary shows the completion ring, challenge total, and
 streak across all 9 labs. Test Karo completes only on a submitted
 quiz attempt, a passed challenge, or a given-up challenge, never by
 clicking through to it or clicking Finish lab alone, and a Test step
-already saved as complete stays complete. Only the best quiz score
-is kept. Reading and writing never throw: missing, corrupt, or
+already saved as complete stays complete. The best and most recent
+quiz scores are kept. Each lab also keeps a small trained state
+snapshot of the values its challenges read, including the Khelo
+value in every foundations mini-lab (test share, degree,
+flexibility, and curve with epoch), so a reload restores them.
+Progress saved before snapshots existed has none and opens at the
+lab defaults, exactly as before. Reading and writing never throw: missing, corrupt, or
 blocked storage returns an empty store instead of breaking the page,
 and blocked storage shows one notice that progress will not be
 saved. The home progress panel exports progress as JSON in the saved
-shape and resets it after a confirm. Import is not available yet.
+shape, imports an exported file, and resets progress after a
+confirm. Import is strict: `parseProgressImport` accepts only the
+export shape, rejects corrupt JSON, unknown shapes, and corrupt lab
+entries with a clear error that leaves current progress untouched,
+drops and reports unknown top-level entries such as a lab id from a
+newer version, and replaces current progress only after the learner
+confirms. A valid export round-trips exactly.
 
 ## Responsive and touch
 
@@ -1589,8 +1660,9 @@ and the spec must be written before the lab UI:
    `src/lib/specs/model-spec.ts` enforces this.
 4. **Lab UI:** a lab component like `src/components/lab/LinearLab.tsx`
    that renders the five step panels through `LabShell`, wired into
-   `src/app/models/[slug]/page.tsx`. Until this step is done, the slug
-   shows the Coming soon page. Add the model to `MODEL_MAP` in
+   `src/app/models/[slug]/page.tsx`. Until the lab id is added to
+   `MODEL_IDS` and wired in, the slug returns the branded 404 page.
+   Add the model to `MODEL_MAP` in
    `src/lib/home/model-map.ts` with `available: true` only when its lab
    is live.
 

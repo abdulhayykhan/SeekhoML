@@ -686,6 +686,9 @@ load. Phase 6 Step 6.1 closed with 842 tests in 86 files: the
 accuracy audit recomputed every formula, worked number, quiz
 answer, and challenge boundary in all 9 labs and fixed the
 wording that disagreed with the arithmetic, with proofs in
-`src/lib/content/accuracy-audit.test.ts`. Run them with `npm test`. Typecheck with
+`src/lib/content/accuracy-audit.test.ts`. Phase 6 Step 6.2 closed with
+844 tests in 87 files: Samjho sentences are at most 20 words,
+proved in `src/lib/content/samjho-language.test.ts`, with new
+terms defined at first use. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

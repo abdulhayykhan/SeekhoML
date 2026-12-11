@@ -114,7 +114,7 @@ describe("KMeansLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "More clusters never raise the converged WCSS. Pick K at the elbow, where the big fall slows down.",
+        "More clusters never raise the converged WCSS. Pick K where the fall slows down, the bend called the elbow.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);

@@ -132,7 +132,7 @@ describe("DecisionTreeLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "A decision tree asks yes or no questions about the features, one split at a time.",
+        "A decision tree asks yes or no questions about the input values, called features. Each question is one split, and each end point is a leaf.",
       ),
     ).toBeInTheDocument();
     expect(

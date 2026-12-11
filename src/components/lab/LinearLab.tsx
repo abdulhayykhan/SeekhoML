@@ -582,6 +582,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         <h3 className="mt-6 text-lg font-semibold">
           How the line moves next
         </h3>
+        <p className="mt-3 text-base leading-7 text-muted">
+          The gradient says which way to move m and c, and how strongly.
+          Training moves against it.
+        </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Gradient for m: ${samjho.gradientSlope.toFixed(2)}`}
         </p>

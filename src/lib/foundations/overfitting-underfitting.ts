@@ -272,7 +272,7 @@ export const OVERFITTING_QUIZ: QuizQuestion[] = [
       "Extra coefficients can only help on the points used for fitting. Past degree 2 they fit noise, so test MSE rises while train MSE keeps falling.",
     optionFeedback: [
       "Train MSE is computed the same way at every degree. It falls because extra coefficients fit the fitting points closer, noise included.",
-      "Right: more coefficients can always hug the train points tighter, so train MSE falls even while the model starts fitting noise and test MSE rises.",
+      "Right: more coefficients can always hug the train points tighter, so train MSE falls. That can happen while the model fits noise and test MSE rises.",
       "Test MSE does not always rise: it falls sharply to degree 2 before rising. That U shape is why degree 2, not degree 7, is best.",
       "Degree 7 has eight coefficients for eight train points, the most of any option here. Too many coefficients, not too few, is the problem.",
     ],

@@ -275,7 +275,7 @@ export function diagnose(id: CurveId, epochInput: number): Diagnosis {
       return {
         headline: "Overfitting signal: validation rising while train falls",
         explanation:
-          "Train loss keeps falling towards 0.1881, but validation loss has risen from its lowest value 0.5000 at epoch 5 back to 2.0000 at epoch 10, a rise of 300 percent. The model is memorising training data and getting worse on new data.",
+          "Train loss keeps falling, to 0.1881. But validation loss rises from 0.5000 at epoch 5 to 2.0000 at epoch 10. That is a rise of 300 percent. The model is memorising training data and getting worse on new data.",
         nextAction:
           "Stop training and go back to epoch 5, then try more data, a simpler model, or regularisation.",
       };
@@ -326,7 +326,7 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     ],
     correctOptionIndex: 2,
     explanation:
-      "A flat curve means the model is barely changing. Steps that tiny point to a learning rate that is too small, a stuck model, or data the model cannot learn from, so raise the learning rate and check the data first.",
+      "A flat curve means the model is barely changing. Steps that tiny mean something is stuck. The learning rate may be too small, or the data may hold no pattern. Raise the learning rate and check the data first.",
     optionFeedback: [
       "A finished model would sit at a low loss, not stuck near 1.1870. Barely moving from 1.2000 means learning is failing, not complete.",
       "Lowering the rate shrinks steps that are already too small to matter. The fix runs the other way: raise the learning rate.",
@@ -359,7 +359,7 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     id: "overfitting-signal",
     topic: "Overfitting signal",
     question:
-      "Train loss falls every epoch to 0.1881 at epoch 10, but validation loss falls to 0.5000 at epoch 5 and then rises back to 2.0000. Which epoch model should you keep, and why?",
+      "Train loss falls every epoch, to 0.1881 at epoch 10. Validation loss falls to 0.5000 at epoch 5, then rises back to 2.0000. Which epoch model should you keep, and why?",
     options: [
       "Epoch 10, because train loss is lowest there",
       "Epoch 5, because validation loss is lowest there and later epochs only memorise training data",

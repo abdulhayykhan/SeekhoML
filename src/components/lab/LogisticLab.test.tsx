@@ -102,7 +102,7 @@ describe("LogisticLab wiring, Phase 3", () => {
     expect(rows[9]).toHaveTextContent("5.55");
     expect(
       screen.getByText(
-        "Log loss is the mean of the log loss terms: 5.55 / 8 = 0.69.",
+        "Add the log loss of every point, then divide by the number of points. That average is the log loss: 5.55 / 8 = 0.69.",
       ),
     ).toBeInTheDocument();
   });
@@ -127,7 +127,7 @@ describe("LogisticLab wiring, Phase 3", () => {
     expect(rows[9]).toHaveTextContent("1.57");
     expect(
       screen.getByText(
-        "Log loss is the mean of the log loss terms: 1.57 / 8 = 0.20.",
+        "Add the log loss of every point, then divide by the number of points. That average is the log loss: 1.57 / 8 = 0.20.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Gradient for w: -0.19")).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe("LogisticLab wiring, Phase 3", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Training moves w and b a little at a time to lower the log loss.",
+        "Log loss punishes confident wrong answers the most. Training moves w and b a little at a time to lower it.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);

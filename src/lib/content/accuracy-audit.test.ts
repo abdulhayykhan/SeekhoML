@@ -74,7 +74,7 @@ describe("Phase 6 accuracy audit", () => {
     const text = JSON.stringify(logisticContent);
     expect(text).toContain("ln(p)");
     expect(text).not.toContain("-log(0.5)");
-    expect(text).toContain("at or above the threshold");
+    expect(text).toContain("At or above it the model predicts class 1");
   });
 
   it("says a loss exactly at the target is not below it", () => {

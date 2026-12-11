@@ -578,11 +578,15 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           </table>
         </div>
         <p className="mt-3 text-base leading-7 text-muted">
-          {`Log loss is the mean of the log loss terms: ${samjho.logLossTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.logLoss.toFixed(2)}.`}
+          {`Add the log loss of every point, then divide by the number of points. That average is the log loss: ${samjho.logLossTotal.toFixed(2)} / ${samjho.rows.length} = ${samjho.logLoss.toFixed(2)}.`}
         </p>
         <h3 className="mt-6 text-lg font-semibold">
           How the boundary moves next
         </h3>
+        <p className="mt-3 text-base leading-7 text-muted">
+          The gradient says which way to move w and b, and how strongly.
+          Training moves against it.
+        </p>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Gradient for w: ${samjho.gradientWeight.toFixed(2)}`}
         </p>

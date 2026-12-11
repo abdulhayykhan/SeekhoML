@@ -468,6 +468,21 @@ Live site: https://seekhoml.vercel.app/
   842 tests in 86 files passing with typecheck, lint, and build.
   The SonarCloud quality gate is checked after the push, as for
   every push to `main`.
+- **Phase 6 Step 6.2: done.** Language pass on Samjho text:
+  short, direct, easy English, one idea per sentence. Every
+  Samjho sentence in the five model labs is now 20 words or
+  fewer, proved in `src/lib/content/samjho-language.test.ts`,
+  and new terms are defined where a beginner first meets them:
+  threshold as the cut off probability, features, split, leaf,
+  and pure node, K as how many neighbours vote, assignment, and
+  WCSS spelled out as within cluster sum of squares. The
+  gradient gets one plain line in the Linear and Logistic
+  Samjho panels, epoch and held out data are defined in How to
+  Read a Loss Curve, and the longest foundations feedback
+  sentences were split so each carries one idea. No number,
+  answer, or challenge changed. 844 tests in 87 files passing
+  with typecheck, lint, and build. The SonarCloud quality gate
+  is checked after the push, as for every push to `main`.
 
 ## The five steps
 

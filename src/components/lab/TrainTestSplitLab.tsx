@@ -246,7 +246,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
         <h2 className="text-xl font-semibold">The split in two formulas</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
           <li>Split before training, never after.</li>
-          <li>The test set stays untouched until scoring time.</li>
+          <li>Do not look at the test set until the final score.</li>
           <li>A train score can reward memory. A test score rewards learning the pattern.</li>
         </ul>
         <div className="mt-5 space-y-4">

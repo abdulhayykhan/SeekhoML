@@ -280,9 +280,9 @@
         },
         "sentences": [
             "K-Means groups points around K centres called centroids.",
-            "Every point joins its nearest centroid, and each centroid moves to the mean of its points.",
-            "The WCSS adds up the squared distance from every point to its centroid, so a smaller WCSS means tighter clusters.",
-            "More clusters never raise the converged WCSS. Pick K at the elbow, where the big fall slows down."
+            "Assignment means every point joins its nearest centroid. Then each centroid moves to the mean of its points.",
+            "WCSS means within cluster sum of squares. It adds the squared distance from each point to its centroid, so smaller means tighter clusters.",
+            "More clusters never raise the converged WCSS. Pick K where the fall slows down, the bend called the elbow."
         ],
         "title": "Assignment and WCSS in one formula"
     },

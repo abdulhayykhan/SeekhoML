@@ -571,8 +571,8 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Each shape is one simple formula</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-7 text-muted">
-          <li>Loss is an average error. Lower is better, and the direction over epochs is the story.</li>
-          <li>Train loss can fall just by memorising. Validation loss, on held out data, is the honest check.</li>
+          <li>One epoch is one full pass through the training data. Loss is an average error, lower is better, and its direction over epochs tells you what to do next.</li>
+          <li>Train loss can fall just by memorising. Validation loss uses held out data, data the model never trained on, so it is the honest check.</li>
           <li>The change from the previous epoch shows the direction right now: negative is falling, positive is rising.</li>
           <li>A growing gap between validation and train loss is the overfitting signal.</li>
         </ul>

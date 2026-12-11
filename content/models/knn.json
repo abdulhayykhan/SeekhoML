@@ -285,10 +285,10 @@
             "plain": "Classification error = (1 / n) * sum(prediction != y)"
         },
         "sentences": [
-            "K-nearest neighbours lets the nearest stored points vote on a new point.",
-            "The distance is the straight line distance between two points in two features.",
+            "K is how many nearest stored points get to vote on a new point. The majority class wins.",
+            "Distance is the straight line distance between two points on the plot.",
             "A larger K votes with more neighbours, so one close point cannot decide alone.",
-            "KNN stores the points and votes at prediction time, it does not train."
+            "KNN does not train. It stores the points, then votes only when a new point arrives."
         ],
         "title": "Distance and the vote in one formula"
     },

@@ -303,8 +303,8 @@
             "plain": "Classification error = (1 / n) * sum(prediction != y)"
         },
         "sentences": [
-            "A decision tree asks yes or no questions about the features, one split at a time.",
-            "Entropy measures how mixed a node is, and Gini measures the same mix in a simpler way.",
+            "A decision tree asks yes or no questions about the input values, called features. Each question is one split, and each end point is a leaf.",
+            "Entropy and Gini both score how mixed a node is. A pure node, with only one class, scores 0.",
             "The best split is the one with the highest information gain, the biggest fall in entropy.",
             "A deeper tree can fit more, but a leaf that is already pure needs no more splits."
         ],

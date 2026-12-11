@@ -286,9 +286,9 @@
         },
         "sentences": [
             "Logistic regression draws a boundary that separates two classes.",
-            "The sigmoid turns the score w times x plus b into a probability between 0 and 1.",
-            "A probability at or above the threshold predicts class 1, and below it predicts class 0.",
-            "Training moves w and b a little at a time to lower the log loss."
+            "First the model makes a score, w times x plus b. The sigmoid squeezes that score into a probability between 0 and 1.",
+            "The threshold is the cut off probability, usually 0.5. At or above it the model predicts class 1, and below it class 0.",
+            "Log loss punishes confident wrong answers the most. Training moves w and b a little at a time to lower it."
         ],
         "title": "The boundary in one formula"
     },

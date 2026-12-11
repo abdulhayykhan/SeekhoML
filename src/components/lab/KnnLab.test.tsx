@@ -135,12 +135,12 @@ describe("KnnLab wiring, Phase 3", () => {
 
     expect(
       screen.getByText(
-        "K-nearest neighbours lets the nearest stored points vote on a new point.",
+        "K is how many nearest stored points get to vote on a new point. The majority class wins.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "KNN stores the points and votes at prediction time, it does not train.",
+        "KNN does not train. It stores the points, then votes only when a new point arrives.",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("formula-katex")).toHaveLength(2);

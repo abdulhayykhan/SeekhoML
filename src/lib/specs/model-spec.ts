@@ -203,21 +203,55 @@ function firstLineMatch(
   return null;
 }
 
+/**
+ * Parse one Dekho stage line, for example:
+ * "1. **The points** (5s): A scatter of points appears."
+ * Parsed by hand instead of with one large regular expression, so
+ * the accepted format stays obvious and the runtime stays linear.
+ */
+function parseDekhoStage(line: string): SpecDekhoStage | null {
+  let rest = line.trim();
+  const numbered = /^\d+\./.exec(rest);
+  if (numbered) {
+    rest = rest.slice(numbered[0].length).trimStart();
+  } else if (rest.startsWith("-")) {
+    rest = rest.slice(1).trimStart();
+  } else {
+    return null;
+  }
+  if (!rest.startsWith("**")) {
+    return null;
+  }
+  const titleEnd = rest.indexOf("**", 2);
+  if (titleEnd <= 2) {
+    return null;
+  }
+  const title = rest.slice(2, titleEnd).trim();
+  rest = rest.slice(titleEnd + 2).trimStart();
+  const duration = /^\((\d+)s\):/.exec(rest);
+  if (!duration) {
+    return null;
+  }
+  const description = rest.slice(duration[0].length).trim();
+  if (title.length === 0 || description.length === 0) {
+    return null;
+  }
+  return {
+    title,
+    durationSeconds: Number(duration[1]),
+    description,
+  };
+}
+
 function parseDekho(
   body: string,
   errors: string[],
 ): SpecDekhoStage[] {
   const stages: SpecDekhoStage[] = [];
   for (const line of body.split("\n")) {
-    const match = line.match(
-      /^\s*(?:\d+\.|-)\s+\*\*([^*]+)\*\*\s+\((\d+)s\):\s+(.+)$/,
-    );
-    if (match) {
-      stages.push({
-        title: match[1].trim(),
-        durationSeconds: Number(match[2]),
-        description: match[3].trim(),
-      });
+    const stage = parseDekhoStage(line);
+    if (stage) {
+      stages.push(stage);
     }
   }
   if (stages.length === 0) {

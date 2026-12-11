@@ -495,7 +495,6 @@ export function ScatterPlot({
           ref={canvasRef}
           width={effectiveWidth}
           height={effectiveHeight}
-          role="presentation"
           style={{ position: "absolute", inset: 0 }}
         />
       </div>

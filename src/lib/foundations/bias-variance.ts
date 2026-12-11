@@ -242,6 +242,12 @@ export const BIAS_VARIANCE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 0,
     explanation:
       "Points at x = 4 and x = 5 sit high on the true line y = x / 2, so including them pulls the mean prediction to 1.5. Averaging 5 noisy points cancels noise, so predictions barely move between training sets: variance 0.8.",
+    optionFeedback: [
+      "Right: averaging all 5 points drags in the high points at x = 4 and x = 5, pulling the mean prediction to 1.5, while averaging cancels noise and keeps variance at 0.8.",
+      "The training sets are the same size at every flexibility. What changes is how many points get averaged, and averaging all 5 causes the bias.",
+      "The noise level is fixed by the data, plus or minus 2, at every flexibility. Averaging 5 points cancels much of it, which lowers variance.",
+      "Memorising is the flexibility 5 behaviour, using one point. Flexibility 1 does the opposite, averaging everything and barely moving.",
+    ],
   },
   {
     id: "flexible-high-variance",
@@ -257,6 +263,12 @@ export const BIAS_VARIANCE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 2,
     explanation:
       "One point keeps all of its +2 or -2 noise, so the prediction swings between 2.5 and -1.5 depending on the training set. That spread around the mean 0.5 is variance 4, the highest of any flexibility here.",
+    optionFeedback: [
+      "The mean prediction 0.5 against a true value of 0 gives modest bias. The headline here is the swing between 2.5 and -1.5, which is variance.",
+      "Two values can still mean huge variance when they are far apart: 2.5 and -1.5 sit 4 apart, giving variance 4.",
+      "Right: one nearest point keeps all of its plus or minus 2 noise, so predictions jump between 2.5 and -1.5 across training sets, variance 4.",
+      "Irreducible noise is still fully present; it is what makes the single point jump. Nothing here removes it.",
+    ],
   },
   {
     id: "decomposition-noise",
@@ -272,6 +284,12 @@ export const BIAS_VARIANCE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "Expected squared error is bias squared plus variance plus noise: 1 + 1.3333 + 4 = 6.3333. The 4 comes from noise in the new test observation itself, so no model choice can remove it. It is the floor under every total here.",
+    optionFeedback: [
+      "2.3333 adds bias squared and variance but drops the noise term. The total is 1 + 1.3333 + 4 = 6.3333, and flexibility 5 cannot remove observation noise.",
+      "Right: expected squared error is 1 + 1.3333 + 4 = 6.3333, and the 4 is noise in the new observation itself, which no flexibility can remove.",
+      "The total 6.3333 is right, but the second half is not: averaging more points changes variance, while noise in a new observation stays at 4.",
+      "Bias and variance do not cancel; both are squared or spread terms that add. With noise the total is 1 + 1.3333 + 4 = 6.3333.",
+    ],
   },
   {
     id: "middle-wins",
@@ -287,6 +305,12 @@ export const BIAS_VARIANCE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 2,
     explanation:
       "Going from flexibility 3 to 5 cuts bias squared from 1 to 0.25, a gain of 0.75, but raises variance from 1.3333 to 4, a loss of 2.6667. The total rises from 6.3333 to 8.25, so the balanced choice wins.",
+    optionFeedback: [
+      "Bias matters and sits inside the total: flexibility 1 loses largely because its bias squared is 2.25. The total of all three terms decides.",
+      "Flexibility 3 has neither the lowest bias squared, which is 0.25 at flexibility 5, nor the lowest variance. It wins on the total, 6.3333.",
+      "Right: moving to flexibility 5 cuts bias squared by 0.75 but raises variance by 2.6667, so the total climbs from 6.3333 to 8.25.",
+      "Middle is not a law; it wins here only because the numbers say so, total 6.3333 against 7.05 and 8.25. A different dataset could favour an end.",
+    ],
   },
 ];
 

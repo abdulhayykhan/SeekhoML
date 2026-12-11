@@ -4,11 +4,13 @@
  * QuizEngine, Phase 1 Step 1.4.
  *
  * One question at a time, with instant feedback. The learner picks one
- * of four options, sees Correct or Incorrect with the explanation, and
- * only then moves on. After the last question the results screen shows
- * the score out of the total, the percentage, and the time taken, plus a
- * review of every question with the learner answer, the correct answer,
- * and the explanation.
+ * of four options, sees Correct or Incorrect with feedback on the
+ * option they picked and the explanation, and only then moves on.
+ * After the last question the results screen shows the score out of
+ * the total, the percentage, and the time taken, plus a review of
+ * every question with the learner answer, the correct answer, the
+ * explanation, and, for wrong answers, the feedback on the option
+ * they picked.
  *
  * Results are reported through onAnswer and onComplete callbacks only.
  * This component never writes to storage: the lab saves the reported
@@ -204,6 +206,20 @@ export function QuizEngine({
                   <p className="mt-1 text-sm leading-6 text-muted">
                     {reviewQuestion.explanation}
                   </p>
+                  {answer && !answer.correct ? (
+                    <>
+                      <p className="mt-2 text-sm font-semibold text-foreground">
+                        Feedback on your answer
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-foreground">
+                        {
+                          reviewQuestion.optionFeedback[
+                            answer.selectedOptionIndex
+                          ]
+                        }
+                      </p>
+                    </>
+                  ) : null}
                 </div>
               );
             })}
@@ -299,7 +315,13 @@ export function QuizEngine({
             >
               {isCorrect ? "Correct" : "Incorrect"}
             </p>
+            <p className="mt-2 text-sm font-semibold text-foreground">
+              Feedback on your answer
+            </p>
             <p className="mt-1 text-base leading-7 text-foreground">
+              {question.optionFeedback[selectedOption]}
+            </p>
+            <p className="mt-2 text-base leading-7 text-muted">
               {question.explanation}
             </p>
           </motion.div>

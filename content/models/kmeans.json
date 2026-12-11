@@ -103,6 +103,12 @@
             "correctOptionIndex": 0,
             "explanation": "K-Means groups points around K centres called centroids, and every point joins its nearest centroid.",
             "id": "definition",
+            "optionFeedback": [
+                "Right: K-Means places K centroids and assigns every point to its nearest centroid, forming K clusters.",
+                "One straight line predicting a number is linear regression. K-Means has no labels and no line, only centroids and distances.",
+                "The majority class of the K nearest neighbours is KNN, where K counts voting neighbours. In K-Means, K counts centroids.",
+                "A tree of yes or no splits is a decision tree. K-Means groups by distance to centroids, never by split questions."
+            ],
             "options": [
                 "K centres called centroids, one per cluster",
                 "One straight line that predicts a number",
@@ -116,6 +122,12 @@
             "correctOptionIndex": 0,
             "explanation": "The distance is sqrt((2 - 1.5) ^ 2 + (2 - 2) ^ 2) = sqrt(0.25) = 0.5.",
             "id": "distance",
+            "optionFeedback": [
+                "Right: the point and centroid share y = 2, so the distance is the x gap alone, 2 - 1.5 = 0.5.",
+                "1 doubles the real gap. The x values differ by 0.5 and the y values match, so the distance is 0.5.",
+                "1.5 is the centroid x coordinate, not a gap. Distance compares coordinates: 2 - 1.5 = 0.5.",
+                "2 is the point x coordinate, not a gap. Only the difference matters: 2 - 1.5 = 0.5."
+            ],
             "options": [
                 "0.5",
                 "1",
@@ -129,6 +141,12 @@
             "correctOptionIndex": 0,
             "explanation": "The left cluster holds (1, 1), (1, 2), (1, 3), (2, 1), (2, 2), (2, 3), so its mean is (1.5, 2).",
             "id": "centroid-update",
+            "optionFeedback": [
+                "Right: the left cluster points average to x = 1.5 and y = 2, so the updated centroid is (1.5, 2).",
+                "(1, 1) is a single member point, the corner of the cluster. A centroid is the mean of all six points, (1.5, 2).",
+                "(3.5, 4) is the right cluster centroid, the other cluster entirely. The left cluster mean is (1.5, 2).",
+                "(2, 3) is the top corner member point, not an average. Averaging all six left points gives (1.5, 2)."
+            ],
             "options": [
                 "(1.5, 2)",
                 "(1, 1)",
@@ -142,6 +160,12 @@
             "correctOptionIndex": 0,
             "explanation": "The WCSS falls from 26 to 11 in the first step, 5.5 in each cluster.",
             "id": "wcss",
+            "optionFeedback": [
+                "Right: after one update each cluster contributes 5.5, so the WCSS is 5.5 + 5.5 = 11.",
+                "26 is the WCSS before the first training step. The update moves the centroids to the cluster means and cuts it to 11.",
+                "107 is the WCSS at K = 1, with one centroid for all twelve points. At K = 2 after one step it is 11.",
+                "8.17 is the WCSS at K = 3. This question fixes K = 2, where one step lands at 11."
+            ],
             "options": [
                 "11",
                 "26",
@@ -155,6 +179,12 @@
             "correctOptionIndex": 0,
             "explanation": "More centroids can only move closer to the points, so the WCSS falls, but the fall from K = 2 to K = 3 is only 2.83, after a fall of 96 from K = 1 to K = 2.",
             "id": "larger-k",
+            "optionFeedback": [
+                "Right: more centroids sit closer to the points, so WCSS falls, but each extra centroid buys a smaller drop than the last.",
+                "WCSS cannot rise when K grows, because the old centroids remain available and new ones only add closer options. It falls.",
+                "It does change: going from K = 1 to K = 2 drops WCSS from 107 to 11 in this lab. Extra centroids keep lowering it, by less each time.",
+                "WCSS reaches 0 only when every point has its own centroid. At K = 2 it is still 11, with room to fall further."
+            ],
             "options": [
                 "It falls, with smaller gains each time",
                 "It rises",
@@ -168,6 +198,12 @@
             "correctOptionIndex": 0,
             "explanation": "The WCSS is 107 at K = 1, 11 at K = 2, 8.17 at K = 3, and 5.33 at K = 4, so the big fall ends at K = 2.",
             "id": "elbow",
+            "optionFeedback": [
+                "Right: WCSS crashes from 107 to 11 at K = 2, then only creeps down to 8.17 and 5.33, so the elbow is K = 2.",
+                "K = 1 is before the big drop, with WCSS 107. The elbow is where the big fall ends, at K = 2.",
+                "K = 3 only improves WCSS from 11 to 8.17, a small gain after the crash to 11. The bend in the curve is at K = 2.",
+                "K = 4 buys another small drop, to 5.33, long after the elbow. The elbow is the bend at K = 2, where the fall slows."
+            ],
             "options": [
                 "K = 2",
                 "K = 1",
@@ -181,6 +217,12 @@
             "correctOptionIndex": 2,
             "explanation": "WCSS adds squared distances. The squared distance is (2 - 1.5) ^ 2 + (3 - 2) ^ 2 = 0.25 + 1 = 1.25. The distance itself is about 1.12, but WCSS uses its square.",
             "id": "numerical-wcss-contribution",
+            "optionFeedback": [
+                "0.25 counts only the x part, (2 - 1.5) squared. The y gap adds (3 - 2) squared = 1, so the contribution is 1.25.",
+                "1.12 is the distance itself, sqrt(1.25). WCSS adds squared distances, so it takes 1.25, not its square root.",
+                "Right: the squared distance is (0.5) squared + (1) squared = 0.25 + 1 = 1.25, and that is what WCSS adds.",
+                "2.5 doubles the squared distance for no reason. Each point contributes its squared distance once: 0.25 + 1 = 1.25."
+            ],
             "options": [
                 "0.25",
                 "1.12",
@@ -194,6 +236,12 @@
             "correctOptionIndex": 1,
             "explanation": "In K-Means, K is the number of clusters. At K = 2 there are 2 centroids, and every point joins its nearest centroid. The voting neighbours belong to KNN, a different model.",
             "id": "common-mistake-k-meaning",
+            "optionFeedback": [
+                "That imports the KNN meaning of K, which is the mistake in the question. In K-Means there is no vote and no class to predict.",
+                "Right: K counts clusters, so K = 2 means 2 centroids, and every point joins whichever centroid is nearer.",
+                "The number of training steps is separate and can run past 2 while K stays 2. K fixes how many centroids exist.",
+                "Clusters hold however many points are nearest, six each in this lab, not exactly 2. K = 2 limits the count of clusters, not their size."
+            ],
             "options": [
                 "The 2 nearest neighbours vote on the class",
                 "K is the number of clusters, so there are 2 centroids",

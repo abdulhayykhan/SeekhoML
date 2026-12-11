@@ -344,6 +344,25 @@ Live site: https://seekhoml.vercel.app/
   81 files passing with typecheck, lint, and build. The
   SonarCloud quality gate is checked after the push, as for
   every push to `main`.
+- **Phase 5 Step 5.2: done.** Per-option quiz feedback: every one
+  of the 56 quiz questions (8 per model lab, 4 per Foundations
+  mini-lab) now carries one feedback string per option, 224 in
+  total. Each wrong option feedback names the specific mistake or
+  misconception behind that option and states the correct idea,
+  and the correct option feedback confirms why it is right, so no
+  answer gets a bare Correct or Incorrect. `QuizQuestion` requires
+  `optionFeedback` with exactly 4 non-empty strings and the content
+  validator enforces it. `QuizEngine` shows the selected option
+  feedback under a Feedback on your answer label, above the
+  existing explanation, and the review screen repeats it for wrong
+  answers. No question, option, correct index, or explanation
+  changed, and scoring, retake, and progress callbacks are
+  unchanged. Data-driven tests in
+  `src/lib/content/quiz-feedback.test.ts` loop over all 56
+  questions asserting 4 distinct, non-generic feedback strings per
+  question. 766 tests in 82 files passing with typecheck, lint,
+  and build. The SonarCloud quality gate is checked after the
+  push, as for every push to `main`.
 
 ## The five steps
 
@@ -567,8 +586,8 @@ predictions `predict()` returns.
 Every model has one content file in `content/models/<id>.json` with the same
 shape, defined in `src/lib/content/model-content.ts`: Dekho stages, Khelo
 controls, Samjho sentences, a formula template with live value keys, train
-settings with gradient descent update rules, quiz questions, and challenge
-rules with a named check function. Use `parseModelContent()` to load a
+settings with gradient descent update rules, quiz questions with
+per-option feedback, and challenge rules with a named check function. Use `parseModelContent()` to load a
 content file; it throws a clear error listing every problem when a file
 does not match the format. Linear Regression is the reference model
 (`src/lib/models/linear.ts`, `content/models/linear.json`).
@@ -618,6 +637,8 @@ The reference lab, at `/models/linear`:
   16539.23 in one step, because the step overshoots the best line.
 - **Quiz:** 8 questions with four options each, in `QuizEngine`,
   including one numerical question and one common-mistake question.
+  Every option has its own feedback string, shown for the option
+  the learner picked.
 - **Challenges:** `reach-mse-below-0-05` (reach MSE below 0.05, max 100
   steps, learning rate 0.01), `fit-hidden-dataset` (fit a hidden
   dataset to MSE below 0.05, max 50 steps), and
@@ -677,6 +698,8 @@ template with logistic maths:
   1.61 in one step, because the step overshoots the best boundary.
 - **Quiz:** 8 questions with four options each, in `QuizEngine`,
   including one numerical question and one common-mistake question.
+  Every option has its own feedback string, shown for the option
+  the learner picked.
 - **Challenges:** `reach-log-loss-below-0-20` (reach log loss below
   0.20, max 100 steps, learning rate 0.5), `fit-hidden-dataset`
   (fit a hidden dataset to log loss below 0.20, max 50 steps), and
@@ -741,6 +764,8 @@ template with KNN maths:
   after step 1 to class 0 after step 3.
 - **Quiz:** 8 questions with four options each, in `QuizEngine`,
   including one numerical question and one common-mistake question.
+  Every option has its own feedback string, shown for the option
+  the learner picked.
 - **Challenges:** `classify-test-point-at-k3` (predict the test
   point (3, 2.5) correctly at K = 3, target class 0, max 5 steps),
   `reach-accuracy-above-0-90` (reach held-out accuracy at
@@ -807,6 +832,8 @@ Regression template with Decision Tree maths:
   falls from 0.67 to 0.17 to 0.00.
 - **Quiz:** 8 questions with four options each, in `QuizEngine`,
   including one numerical question and one common-mistake question.
+  Every option has its own feedback string, shown for the option
+  the learner picked.
 - **Challenges:** `classify-test-point-at-depth-2` (predict the
   test point (1.5, 4.5) correctly at depth 2, target class 1, max
   5 steps), `reach-tree-accuracy-above-0-90` (reach held-out
@@ -872,6 +899,8 @@ Regression template with K-Means maths:
   second step changes nothing, so the model has converged.
 - **Quiz:** 8 questions with four options each, in `QuizEngine`,
   including one numerical question and one common-mistake question.
+  Every option has its own feedback string, shown for the option
+  the learner picked.
 - **Challenges:** `reach-wcss-below-12` (reach WCSS below 12,
   target 12, max 10 steps), `assign-test-point-to-cluster-1`
   (assign the test point (5.5, 6.5) to cluster 1, target 1, max

@@ -103,6 +103,12 @@
             "correctOptionIndex": 1,
             "explanation": "Logistic regression draws a boundary that separates two classes, instead of predicting a number.",
             "id": "definition",
+            "optionFeedback": [
+                "A straight line predicting a number is linear regression. Logistic regression uses its line as a boundary and outputs a class probability.",
+                "Right: logistic regression learns a boundary that separates the two classes, then reports how likely class 1 is on each side.",
+                "Clusters around centroids belong to K-Means, which works without labels. Logistic regression separates two labelled classes.",
+                "Yes or no splits down to a leaf belong to a decision tree. Logistic regression draws one boundary from its weights and bias."
+            ],
             "options": [
                 "One straight line that predicts a number",
                 "A boundary that separates two classes",
@@ -116,6 +122,12 @@
             "correctOptionIndex": 1,
             "explanation": "The sigmoid of 0 is 1 / (1 + 1) = 0.5, halfway between the two classes.",
             "id": "sigmoid-zero",
+            "optionFeedback": [
+                "0 is the limit of the sigmoid for very negative inputs, not its value at 0. At z = 0 the sigmoid is exactly halfway: 0.5.",
+                "Right: sigmoid(0) = 1 / (1 + 1) = 0.5, the point of maximum uncertainty between the classes.",
+                "1 is the limit for very positive inputs, never reached at z = 0. The value at 0 is 0.5.",
+                "2 is outside the sigmoid range entirely, since its output is a probability between 0 and 1. At z = 0 it is 0.5."
+            ],
             "options": [
                 "0",
                 "0.5",
@@ -129,6 +141,12 @@
             "correctOptionIndex": 1,
             "explanation": "z = 1 * 4 - 3.5 = 0.5, and the sigmoid of 0.5 is 0.62, which is above the threshold 0.5, so the predicted class is 1.",
             "id": "sigmoid-threshold",
+            "optionFeedback": [
+                "That misreads the probability: p = 0.62 is above the 0.5 threshold, not below it, so the predicted class is 1.",
+                "Right: p = 0.62 clears the 0.5 threshold, so the model predicts class 1.",
+                "0.38 is the probability of class 0, which is 1 - 0.62, and it is below the threshold anyway. The class 1 probability 0.62 predicts class 1.",
+                "p is 0.62, not exactly 0.5, because z = 4 - 3.5 = 0.5 is the input to the sigmoid, not the probability. The prediction is class 1."
+            ],
             "options": [
                 "Class 0, because p is below 0.5",
                 "Class 1, because p is 0.62 and above the threshold",
@@ -142,6 +160,12 @@
             "correctOptionIndex": 0,
             "explanation": "For a true class 1 with p = 0.5, the log loss is -log(0.5) = 0.69.",
             "id": "log-loss-one-point",
+            "optionFeedback": [
+                "Right: for true class 1 with p = 0.5, log loss is -log(0.5) = 0.69.",
+                "0 would need a perfect prediction, p = 1. At p = 0.5 the model is only guessing, and -log(0.5) = 0.69.",
+                "1 assumes log loss is capped or scaled to the probability gap. It is a logarithm: -log(0.5) = 0.69.",
+                "0.5 just copies the predicted probability. Log loss takes its negative log: -log(0.5) = 0.69."
+            ],
             "options": [
                 "0.69",
                 "0",
@@ -155,6 +179,12 @@
             "correctOptionIndex": 1,
             "explanation": "Subtracting a negative number adds to w, so w increases.",
             "id": "gradient-direction",
+            "optionFeedback": [
+                "That reads the minus sign in the update but forgets the gradient itself is negative. Subtracting a negative adds, so w increases.",
+                "Right: w := w - learningRate * (negative number) adds a positive amount, so w moves up.",
+                "w would only stay put if the gradient were 0. A negative gradient means the loss falls as w grows, so the update raises w.",
+                "This update changes w, not b. The bias has its own gradient and its own update, while w increases here."
+            ],
             "options": [
                 "w decreases",
                 "w increases",
@@ -168,6 +198,12 @@
             "correctOptionIndex": 1,
             "explanation": "A step that is too large overshoots the best boundary, so the loss grows instead of falling.",
             "id": "learning-rate",
+            "optionFeedback": [
+                "Slow steady falling is what a learning rate that is too small does. A rate far too high overshoots the best boundary and the loss grows.",
+                "Right: each step swings the boundary past its best position by more than the last, so the log loss grows instead of falling.",
+                "The boundary stops moving when the learning rate is 0 or the gradient is 0. A huge rate makes the biggest swings of all.",
+                "One giant step almost never lands exactly on the best boundary. It overshoots, so the log loss grows instead of reaching 0."
+            ],
             "options": [
                 "The loss falls slowly and steadily",
                 "The loss grows and the boundary swings",
@@ -181,6 +217,12 @@
             "correctOptionIndex": 1,
             "explanation": "The boundary is where z = w * x + b = 0, so x = -b / w = 7 / 2 = 3.5. At that x the sigmoid is 0.5.",
             "id": "numerical-decision-boundary",
+            "optionFeedback": [
+                "2 is the weight w itself, not a position on the x axis. Solve 2x - 7 = 0 to get x = 3.5.",
+                "Right: the boundary is where z = 2x - 7 = 0, so x = 7 / 2 = 3.5, and there p = 0.5.",
+                "7 is -b with the division by w forgotten. The boundary is x = -b / w = 7 / 2 = 3.5.",
+                "The sign is flipped: moving b across gives 2x = 7, so x is positive 3.5, not -3.5."
+            ],
             "options": [
                 "2",
                 "3.5",
@@ -194,6 +236,12 @@
             "correctOptionIndex": 2,
             "explanation": "For a true class 1 with p = 0.1, the log loss is -log(0.1) = 2.30. A confident wrong prediction costs far more than an unsure one, and the loss keeps growing as p moves toward 0.",
             "id": "common-mistake-confident-wrong",
+            "optionFeedback": [
+                "0.90 is the plain probability gap, 1 - 0.1. Log loss is logarithmic, so -log(0.1) = 2.30, far larger than the gap.",
+                "1.00 is the cap the learner imagined, and log loss has no such cap. Here -log(0.1) = 2.30.",
+                "Right: -log(0.1) = 2.30, and the loss keeps growing as p moves toward 0, with no cap at 1.",
+                "0.10 just copies the predicted probability. Log loss punishes confident mistakes hard: -log(0.1) = 2.30."
+            ],
             "options": [
                 "0.90",
                 "1.00",

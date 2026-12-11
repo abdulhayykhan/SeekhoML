@@ -17,6 +17,12 @@ const SAMPLE_QUESTIONS: QuizQuestion[] = [
     ],
     correctOptionIndex: 0,
     explanation: "It fits a single straight line, y = mx + c.",
+    optionFeedback: [
+      "Right: linear regression learns one straight line, y = mx + c, fitted to the points.",
+      "A curved class boundary is logistic regression territory. Linear regression predicts a number with a straight line.",
+      "Clusters around centroids belong to K-Means. Linear regression fits one straight line through labelled points.",
+      "Yes or no splits down to a leaf belong to a decision tree. Linear regression fits one straight line.",
+    ],
   },
   {
     id: "q2",
@@ -25,6 +31,12 @@ const SAMPLE_QUESTIONS: QuizQuestion[] = [
     options: ["5", "6", "7", "8"],
     correctOptionIndex: 2,
     explanation: "y = 2 * 3 + 1 = 7.",
+    optionFeedback: [
+      "5 comes from adding instead of multiplying first: 2 * 3 + 1 is 7, not 2 + 3.",
+      "6 is only 2 * 3, so the intercept c = 1 was dropped. Add it to get 7.",
+      "Right: substitute x = 3 into y = 2x + 1 to get 6 + 1 = 7.",
+      "8 overshoots by 1, as if c were 2. With c = 1 the answer is 2 * 3 + 1 = 7.",
+    ],
   },
 ];
 
@@ -61,6 +73,12 @@ describe("QuizEngine", () => {
     expect(
       screen.getByText("It fits a single straight line, y = mx + c."),
     ).toBeInTheDocument();
+    expect(screen.getByText("Feedback on your answer")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Right: linear regression learns one straight line, y = mx + c, fitted to the points.",
+      ),
+    ).toBeInTheDocument();
     expect(onAnswer).toHaveBeenCalledWith({
       questionId: "q1",
       selectedOptionIndex: 0,
@@ -82,6 +100,12 @@ describe("QuizEngine", () => {
     expect(screen.getByText("Incorrect")).toBeInTheDocument();
     expect(
       screen.getByText("It fits a single straight line, y = mx + c."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Feedback on your answer")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "A curved class boundary is logistic regression territory. Linear regression predicts a number with a straight line.",
+      ),
     ).toBeInTheDocument();
     expect(onAnswer).toHaveBeenCalledWith({
       questionId: "q1",
@@ -190,6 +214,17 @@ describe("QuizEngine", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Your answer: 7")).toBeInTheDocument();
     expect(screen.getByText("Correct answer: 7")).toBeInTheDocument();
+    expect(screen.getByText("Feedback on your answer")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "A curved class boundary is logistic regression territory. Linear regression predicts a number with a straight line.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Right: substitute x = 3 into y = 2x + 1 to get 6 + 1 = 7.",
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it("retakes the quiz from the first question", () => {

@@ -136,6 +136,12 @@ export const TRAIN_TEST_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "The test set is held back, so its score shows how the model does on new data, not on data it already saw.",
+    optionFeedback: [
+      "Speed is not the reason, and holding data back can even slow learning down. The split exists so the test score measures unseen data.",
+      "Right: the test points are held back from training, so their score shows how the model handles data it has never seen.",
+      "Memorising every point is the failure the split exposes, not its purpose. A held-back test set catches exactly that.",
+      "The dataset stays the same size; it is divided, not shrunk. The point of dividing is an honest score on unseen points.",
+    ],
   },
   {
     id: "split-counts",
@@ -145,6 +151,12 @@ export const TRAIN_TEST_QUIZ: QuizQuestion[] = [
     options: ["2", "4", "5", "16"],
     correctOptionIndex: 1,
     explanation: "Test count = 20 x 20 / 100 = 4, so 16 points are left for training.",
+    optionFeedback: [
+      "2 would be 10 percent of 20, half the stated share. Twenty percent of 20 is 20 * 20 / 100 = 4 test points.",
+      "Right: 20 percent of 20 points is 4 test points, leaving 16 for training.",
+      "5 is a quarter of 20, which is a 25 percent share. At 20 percent the test count is 4.",
+      "16 is the training count, the points left after holding out the test set. The test side holds 4 points.",
+    ],
   },
   {
     id: "train-score-lies",
@@ -160,6 +172,12 @@ export const TRAIN_TEST_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "A lookup returns stored answers, so a perfect train score only proves memory. The test score measures new data.",
+    optionFeedback: [
+      "That trusts the one score that cannot show it. The 50 percent test score is the evidence about new data, and it is poor.",
+      "Right: a lookup returns stored answers, so 100 percent on train proves memory only. The 50 percent test score shows what happens on new points.",
+      "The test set is doing its job by revealing the gap. Blaming it hides the memorisation the split was built to catch.",
+      "Learning the pattern would carry over to test points, but the score halves there. The model stored answers instead of learning.",
+    ],
   },
   {
     id: "test-leakage",
@@ -174,6 +192,12 @@ export const TRAIN_TEST_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 2,
     explanation:
       "If the model trains on the test points, they are no longer new data, so the score no longer measures generalisation.",
+    optionFeedback: [
+      "Splitting before training is the honest order, not the leak. It keeps test points out of everything the model learns from.",
+      "Keeping the test set aside until the end is exactly right. The dishonest move is training on those points first.",
+      "Right: once the model trains on the test points they stop being new data, so the score measures memory, not generalisation.",
+      "A 20 percent share is a normal split size and leaks nothing. Leakage is about training on test points, not about the percentage.",
+    ],
   },
 ];
 

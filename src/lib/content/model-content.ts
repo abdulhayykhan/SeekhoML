@@ -70,7 +70,12 @@ export interface TrainContent {
   updateRules: TrainUpdateRule[];
 }
 
-/** One exam-style quiz question with exactly four options. */
+/**
+ * One exam-style quiz question with exactly four options.
+ * optionFeedback holds exactly one feedback string per option, in
+ * option order: each wrong option names the mistake behind it and
+ * the correct option confirms why it is right.
+ */
 export interface QuizQuestion {
   id: string;
   topic: string;
@@ -78,6 +83,7 @@ export interface QuizQuestion {
   options: string[];
   correctOptionIndex: number;
   explanation: string;
+  optionFeedback: string[];
 }
 
 /** Names of the challenge checker functions the lab shell can run. */
@@ -439,6 +445,15 @@ export function validateModelContent(value: unknown): string[] {
       ) {
         errors.push(
           `${questionPath}.options: must be an array of 4 non-empty strings`,
+        );
+      }
+      if (
+        !Array.isArray(question.optionFeedback) ||
+        question.optionFeedback.length !== 4 ||
+        question.optionFeedback.some((feedback) => !isNonEmptyString(feedback))
+      ) {
+        errors.push(
+          `${questionPath}.optionFeedback: must be an array of 4 non-empty strings`,
         );
       }
       if (

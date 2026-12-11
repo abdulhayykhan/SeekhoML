@@ -306,6 +306,12 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "Both losses fall every epoch and the gap stays small, so what the model learns on training data carries over to validation data. Keep training while validation loss still falls.",
+    optionFeedback: [
+      "Overfitting needs validation loss rising while train loss falls. Here validation falls to 0.1904 alongside train loss, so the model is generalising.",
+      "Right: both losses fall together and stay close, 0.1537 train and 0.1904 validation, so the learned pattern carries to new data.",
+      "A learning rate far too high makes loss rise or bounce, not fall smoothly for 10 epochs. This curve is healthy training.",
+      "Plenty is being learned: train loss drops from 2.0000 to 0.1537 and validation follows it down. A flat curve would mean nothing learned.",
+    ],
   },
   {
     id: "plateau",
@@ -321,6 +327,12 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 2,
     explanation:
       "A flat curve means the model is barely changing. Steps that tiny point to a learning rate that is too small, a stuck model, or data the model cannot learn from, so raise the learning rate and check the data first.",
+    optionFeedback: [
+      "A finished model would sit at a low loss, not stuck near 1.1870. Barely moving from 1.2000 means learning is failing, not complete.",
+      "Lowering the rate shrinks steps that are already too small to matter. The fix runs the other way: raise the learning rate.",
+      "Right: a fall of about 1.09 percent in 10 epochs means almost no learning, so raise the learning rate and check the data first.",
+      "More epochs at a rate this small just extends the flat line. Fix the step size and check the data before spending 1000 epochs.",
+    ],
   },
   {
     id: "diverging",
@@ -336,6 +348,12 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 3,
     explanation:
       "A loss that rises every epoch means each update overshoots and makes the model worse. The usual cause is a learning rate that is too high. Lower it, often by a lot, and restart.",
+    optionFeedback: [
+      "Overfitting splits the curves, train down and validation up. Here both climb together, multiplied by 1.35 each epoch, which is divergence.",
+      "Underfitting leaves loss high and flat, not exploding from 0.5000 to 10.0533. A bigger model does not fix steps that overshoot.",
+      "Rising loss means each update makes the model worse, the opposite of learning. Healthy training brings loss down.",
+      "Right: loss multiplied by 1.35 every epoch means updates overshoot and diverge, usually from a learning rate that is too high. Lower it and restart.",
+    ],
   },
   {
     id: "overfitting-signal",
@@ -351,6 +369,12 @@ export const LOSS_CURVE_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "Validation loss measures new data, so its minimum at epoch 5, 0.5000, is the best model. After that, train loss keeps falling while validation loss rises by 300 percent to 2.0000: the classic overfitting signal. Stop at epoch 5.",
+    optionFeedback: [
+      "Epoch 10 has the lowest train loss but validation loss back at 2.0000. Picking by train loss keeps the most memorised model.",
+      "Right: validation loss bottoms at 0.5000 at epoch 5, and after that the model only memorises training data, so keep the epoch 5 model.",
+      "Epoch 0 is the untrained start, where both losses are at their worst. Equal losses there mean no learning yet, not a good model.",
+      "Train loss is the score that flatters memorisation. Validation loss measures new data, and it is lowest at epoch 5.",
+    ],
   },
 ];
 

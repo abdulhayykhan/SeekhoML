@@ -109,6 +109,12 @@
             "correctOptionIndex": 1,
             "explanation": "KNN measures the distance to every stored point and predicts the majority class of the K nearest.",
             "id": "definition",
+            "optionFeedback": [
+                "A straight line predicting a number is linear regression. KNN stores labelled points and lets the nearest ones vote on the class.",
+                "Right: KNN measures the distance to every stored point and predicts the majority class of the K nearest neighbours.",
+                "Clusters around centroids belong to K-Means, which has no labels or votes. KNN predicts from the labels of nearby stored points.",
+                "Yes or no splits down to a leaf belong to a decision tree. KNN has no splits, only distances and a neighbour vote."
+            ],
             "options": [
                 "One straight line that predicts a number",
                 "The majority class of its K nearest neighbours",
@@ -122,6 +128,12 @@
             "correctOptionIndex": 0,
             "explanation": "The distance is sqrt((3 - 3) ^ 2 + (3 - 2.5) ^ 2) = sqrt(0.25) = 0.5.",
             "id": "distance",
+            "optionFeedback": [
+                "Right: the points share x = 3, so the distance is the y gap alone, 3 - 2.5 = 0.5.",
+                "1 doubles the real gap. The y values differ by 0.5 and the x values match, so the distance is 0.5.",
+                "1.5 adds coordinates instead of comparing them. Only the gap matters: 3 - 2.5 = 0.5 in y and 0 in x.",
+                "2 has no source in these coordinates. The single gap is 3 - 2.5 = 0.5, so the distance is 0.5."
+            ],
             "options": [
                 "0.5",
                 "1",
@@ -135,6 +147,12 @@
             "correctOptionIndex": 1,
             "explanation": "The three nearest neighbours are (3, 3) class 1, (2, 2) class 0, and (3, 1) class 0, so the vote is 2 to 1 for class 0.",
             "id": "vote-flip",
+            "optionFeedback": [
+                "That is the K = 1 answer, where only the nearest neighbour counts. At K = 3 all three neighbours vote, and two of them are class 0.",
+                "Right: the three nearest are one class 1 and two class 0 points, so the vote flips the prediction to class 0, 2 to 1.",
+                "There is no tie to break: 3 neighbours split 2 to 1. The two class 0 neighbours outvote the single class 1 neighbour.",
+                "K = 3 is odd, which is exactly why a two-class vote cannot tie. The 2 to 1 vote predicts class 0."
+            ],
             "options": [
                 "Class 1, because the nearest neighbour is class 1",
                 "Class 0, because the three nearest neighbours vote 2 to 1 for class 0",
@@ -148,6 +166,12 @@
             "correctOptionIndex": 0,
             "explanation": "KNN has no training phase. trainStep returns the same parameters with the current classification error.",
             "id": "no-training",
+            "optionFeedback": [
+                "Right: KNN is lazy. It stores the points unchanged and does all the work, distances plus vote, at prediction time.",
+                "Gradient descent updates weights in models like linear and logistic regression. KNN has no weights to update.",
+                "Moving centroids is K-Means training. KNN keeps its stored points exactly where they are.",
+                "Growing splits is how a decision tree trains. KNN builds no structure at all before predicting."
+            ],
             "options": [
                 "Nothing is learned, the points are stored and the vote happens at prediction time",
                 "Weights are updated by gradient descent",
@@ -161,6 +185,12 @@
             "correctOptionIndex": 0,
             "explanation": "At K = 5 the point (3, 3) is predicted class 0, so 1 of 10 points is wrong and the error is 1 / 10 = 0.10.",
             "id": "larger-k",
+            "optionFeedback": [
+                "Right: at K = 5 the point (3, 3) is outvoted and predicted class 0, so 1 of 10 points is wrong and the error is 0.10.",
+                "0 is the training error at K = 1, where each point is its own nearest neighbour. At K = 5 one point is outvoted, giving error 0.10.",
+                "0.50 would mean 5 of the 10 points are wrong. Only (3, 3) flips at K = 5, so the error is 1 / 10 = 0.10.",
+                "1.0 would mean every point is predicted wrong. Nine of ten are still right at K = 5, so the error is 0.10."
+            ],
             "options": [
                 "0.10",
                 "0",
@@ -174,6 +204,12 @@
             "correctOptionIndex": 0,
             "explanation": "At K = 1 only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875.",
             "id": "held-out-accuracy",
+            "optionFeedback": [
+                "Right: at K = 1 only (3, 2.5) is wrong on held-out data, so the accuracy is 7 / 8 = 0.875.",
+                "1.0 assumes the nearest neighbour is always right on new data. One held-out point, (3, 2.5), is wrong, so accuracy is 0.875.",
+                "0.5 is coin-flip accuracy, far below what happens here. Seven of the eight held-out points are right, giving 0.875.",
+                "0.75 means 6 of 8 right, one mistake too many. Only (3, 2.5) is wrong, so the accuracy is 7 / 8 = 0.875."
+            ],
             "options": [
                 "0.875",
                 "1.0",
@@ -187,6 +223,12 @@
             "correctOptionIndex": 0,
             "explanation": "The gaps are 3 in x and 4 in y, so the distance is sqrt(3 ^ 2 + 4 ^ 2) = sqrt(25) = 5.",
             "id": "numerical-distance",
+            "optionFeedback": [
+                "Right: the gaps are 3 in x and 4 in y, so the distance is sqrt(3 squared + 4 squared) = sqrt(25) = 5.",
+                "7 adds the gaps, 3 + 4, which is the Manhattan distance along a grid. Euclidean distance uses Pythagoras and gives 5.",
+                "25 is the squared distance, 9 + 16, with the square root forgotten. Taking the root gives sqrt(25) = 5.",
+                "2.65 is sqrt(7), the square root of the added gaps. Square each gap first, then add, then root: sqrt(9 + 16) = 5."
+            ],
             "options": [
                 "5",
                 "7",
@@ -200,6 +242,12 @@
             "correctOptionIndex": 2,
             "explanation": "The vote is tied 1 to 1, so the nearest neighbour breaks the tie. The class 1 neighbour is at distance 1 and the class 0 neighbour is at distance 2, so the prediction is class 1. An odd K avoids ties like this.",
             "id": "common-mistake-even-k-tie",
+            "optionFeedback": [
+                "That is the trap in the question: this lab always predicts. When the vote ties, the nearest neighbour breaks the tie.",
+                "Class 0 has no special tie-breaking power here. The nearer neighbour is the class 1 point at distance 1, so class 1 wins.",
+                "Right: the vote ties 1 to 1, and the class 1 neighbour at distance 1 is nearer than the class 0 neighbour at distance 2, so it breaks the tie.",
+                "The neighbours are one of each class, which is why the vote ties at all. The nearer class 1 neighbour decides it."
+            ],
             "options": [
                 "No prediction, because the vote is tied",
                 "Class 0, because class 0 wins ties",

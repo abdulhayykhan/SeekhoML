@@ -212,6 +212,12 @@ export const OVERFITTING_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "A straight line cannot bend to follow the curve, so it misses the pattern on train and test data alike. That is underfitting.",
+    optionFeedback: [
+      "Overfitting shows low train error with high test error. Here both are high, which means the line is too simple: underfitting.",
+      "Right: a degree 1 line cannot bend with the curve, so it misses the pattern on train and test data alike. That is underfitting.",
+      "A good fit needs low error, and 5.6845 train MSE with 3.5648 test MSE is high on both sides. The model is underfitting.",
+      "Memorisation drives train error toward 0, the opposite of this 5.6845. High error everywhere means the model is too simple.",
+    ],
   },
   {
     id: "overfit-sign",
@@ -227,6 +233,12 @@ export const OVERFITTING_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 2,
     explanation:
       "Eight coefficients for eight train points pass through every one of them, noise included. The curve wiggles between them, so held out points land far from it.",
+    optionFeedback: [
+      "A perfect pattern would also score well on test points, but test MSE is 1.1021. The curve memorised noise, not the pattern.",
+      "The test points are the honest witnesses here. Train MSE 0 with test MSE 1.1021 means the curve fitted noise between train points.",
+      "Right: eight coefficients pass through all eight train points, noise included, so the curve wiggles and held-out points land far from it.",
+      "Underfitting leaves high train error, but train MSE here is 0.0000. The problem is too much flexibility, not too little.",
+    ],
   },
   {
     id: "best-degree",
@@ -237,6 +249,12 @@ export const OVERFITTING_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "Keep the complexity with the lowest error on held out data. Degree 2 has test MSE 0.0179, far below degree 1 and degree 7.",
+    optionFeedback: [
+      "Degree 1 has the worst test MSE listed, 3.5648. Keeping it means keeping the underfit line over a far better option.",
+      "Right: degree 2 has the lowest test MSE, 0.0179, far below degree 1 at 3.5648 and degree 7 at 1.1021.",
+      "Degree 7 test MSE is 1.1021, much worse than degree 2 at 0.0179. Its perfect train score is memorisation, not quality.",
+      "Train MSE 0 is the overfitting trap: it picks degree 7, whose test MSE is 1.1021. Judge by held-out error and keep degree 2.",
+    ],
   },
   {
     id: "train-error-trap",
@@ -252,6 +270,12 @@ export const OVERFITTING_QUIZ: QuizQuestion[] = [
     correctOptionIndex: 1,
     explanation:
       "Extra coefficients can only help on the points used for fitting. Past degree 2 they fit noise, so test MSE rises while train MSE keeps falling.",
+    optionFeedback: [
+      "Train MSE is computed the same way at every degree. It falls because extra coefficients fit the fitting points closer, noise included.",
+      "Right: more coefficients can always hug the train points tighter, so train MSE falls even while the model starts fitting noise and test MSE rises.",
+      "Test MSE does not always rise: it falls sharply to degree 2 before rising. That U shape is why degree 2, not degree 7, is best.",
+      "Degree 7 has eight coefficients for eight train points, the most of any option here. Too many coefficients, not too few, is the problem.",
+    ],
   },
 ];
 

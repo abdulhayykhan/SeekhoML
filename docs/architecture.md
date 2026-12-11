@@ -305,7 +305,10 @@ by the lab panels:
   gradient descent step, in order, with the parameter update
   highlighted when the step just ran.
 - `src/components/lab/TreeView.tsx`: renders a decision tree as nested boxes, a split node with its feature and threshold and its left and right children, and a leaf with its predicted class, point count, and class mix.
-- `QuizEngine.tsx`: exam-style quiz, keeps the best score.
+- `QuizEngine.tsx`: exam-style quiz with per-option feedback, keeps
+  the best score. After answering it shows feedback on the picked
+  option above the explanation, and the review screen repeats that
+  feedback for wrong answers.
 - `ChallengePanel.tsx`: interactive challenges with a named check
   function.
 - `Logo.tsx`: the SeekhoML mark and wordmark.
@@ -484,8 +487,12 @@ elbow is K = 2. The parameters hold K and the centroids, because
 `content/models/<id>.json`: Dekho stages, Khelo controls, Samjho
 sentences, a formula template with live value keys, train settings with
 gradient descent update rules, quiz questions, and challenge rules with a
-named check function. `parseModelContent()` throws a clear error listing
-every problem when a file does not match the format.
+named check function. Each quiz question carries `optionFeedback`, exactly
+one feedback string per option in option order, and the validator rejects
+missing, short, or empty feedback. The Foundations mini-lab quizzes use
+the same `QuizQuestion` type, so all 56 questions carry per-option
+feedback. `parseModelContent()` throws a clear error listing every
+problem when a file does not match the format.
 
 ## Spec cross-check
 
@@ -625,7 +632,7 @@ with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
 tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
 77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
 files, all passing. Phase 5 Step 5.1 closed with 760 tests in
-81 files. The Phase 4 gate passed with the same 742
+81 files, and Phase 5 Step 5.2 closed with 766 tests in 82 files. The Phase 4 gate passed with the same 742
 tests in 80 files, and set `testTimeout: 20000` in
 `vitest.config.mts`: the heaviest jsdom lab tests click through
 dozens of training steps and take over 4 seconds when workers

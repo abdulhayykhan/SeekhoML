@@ -174,8 +174,24 @@ Live site: https://seekhoml.vercel.app/
   2.25, variance 0.8, noise 4), lowest at flexibility 3 with
   6.3333 (1 + 1.3333 + 4, balanced), and 8.25 at flexibility 5
   (bias squared 0.25, variance 4, noise 4). The home card links to
-  the mini-lab and shows progress. The last mini-lab is not
-  started.
+  the mini-lab and shows progress.
+
+  Foundations mini-lab 4, How to Read a Loss Curve, is done: a
+  short five-step mini-lab at `/foundations/loss-curve` with four
+  curve shapes over epochs 0 to 10, each generated from an
+  explicit formula. Falling well: train 0.10 + 1.90 x 0.70^e and
+  validation 0.12 + 1.88 x 0.72^e, both from 2.0000 down to train
+  0.1537 and validation 0.1904. Flat or plateau: train
+  1.18 + 0.02 x 0.90^e moves only from 1.2000 to 1.1870, about
+  1.09 percent in 10 epochs. Rising or diverging: train
+  0.50 x 1.35^e climbs to 10.0533, a rise of about 1910.66
+  percent. Train falling, validation rising: train
+  0.08 + 1.92 x 0.75^e falls to 0.1881 while validation
+  0.50 + 0.06 x (e - 5)^2 bottoms out at epoch 5 with 0.5000
+  and rises back to 2.0000, a 300 percent rise from its minimum,
+  the overfitting signal. The home card links to the mini-lab
+  and shows progress. All four Foundations mini-labs are now
+  built. The Phase 3 gate has not run yet.
 
 ## The five steps
 
@@ -240,9 +256,22 @@ nearest points, and the flexibility slider runs from averaging all
 and the total expected squared error is lowest at flexibility 3
 with 6.3333, against 7.05 at flexibility 1 and 8.25 at flexibility
 5. Test Karo has a 4 question quiz and one challenge, choose the
-flexibility with the lowest total error. The last foundations
-mini-lab arrives in a later step; its slug and any unknown
-`/foundations/[slug]` show a Coming soon page.
+flexibility with the lowest total error. How to Read a Loss
+Curve is live at `/foundations/loss-curve`: a short five-step
+mini-lab with four formula generated curve shapes over epochs 0
+to 10. Falling well takes train loss from 2.0000 to 0.1537 with
+validation close behind at 0.1904, the plateau barely moves
+train loss from 1.2000 to 1.1870, diverging multiplies the loss
+by 1.35 every epoch up to 10.0533, and the overfitting curve
+has train loss falling to 0.1881 while validation loss bottoms
+out at epoch 5 with 0.5000 and rises back to 2.0000. Khelo
+switches curve type and scrubs the epoch with live train and
+validation loss, change from the previous epoch, and a plain
+English diagnosis with what to change next. Test Karo has a 4
+question quiz and one challenge, choose the epoch with the
+lowest validation loss. All four foundations cards are linked
+and show progress; any unknown `/foundations/[slug]` shows a
+Coming soon page.
 
 ## Home page
 

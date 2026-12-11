@@ -21,7 +21,7 @@ Progress is stored in the browser localStorage.
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
-| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, and `bias-variance` have mini-labs; the remaining foundations slug and unknown slugs show a Coming soon page |
+| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split`, `overfitting-underfitting`, `bias-variance`, and `loss-curve` have mini-labs; unknown slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -276,8 +276,39 @@ on the exact total. The challenge
 `choose-flexibility-with-lowest-total-error` is checked by
 `checkValueEqualsTarget` against the live flexibility and passes
 only at flexibility 3. The home foundations card links to the
-mini-lab and shows its progress; the last card stays unlinked
-until its mini-lab arrives.
+mini-lab and shows its progress.
+
+`src/components/lab/LossCurveLab.tsx` is the fourth mini-lab, at
+`/foundations/loss-curve`, reusing `LabShell`, `Slider`,
+`FormulaPanel`, `LossChart`, `TrainControls`, `QuizEngine`, and
+`ChallengePanel` in short form, with a two line train and
+validation chart drawn from the computed series. Its maths and
+content live in `src/lib/foundations/loss-curve.ts`: four curve
+shapes over epochs 0 to 10, each from an explicit formula.
+Falling well: train 0.10 + 1.90 x 0.70^e and validation
+0.12 + 1.88 x 0.72^e, both from 2.0000 to train 0.1537 and
+validation 0.1904 at epoch 10, train down about 92.32 percent.
+Flat or plateau: train 1.18 + 0.02 x 0.90^e and validation
+1.20 + 0.02 x 0.90^e, train moving only from 1.2000 to 1.1870,
+about 1.09 percent, with no epoch moving either loss by 0.01.
+Rising or diverging: train 0.50 x 1.35^e and validation
+0.55 x 1.35^e, each epoch multiplying the loss by exactly 1.35,
+train reaching 10.0533 at epoch 10, up about 1910.66 percent.
+Train falling, validation rising: train 0.08 + 1.92 x 0.75^e
+falls every epoch from 2.0000 to 0.1881, while validation
+0.50 + 0.06 x (e - 5)^2 falls to its lowest value 0.5000 at
+epoch 5, then rises back to 2.0000 at epoch 10, a rise of 1.50
+or 300 percent from the minimum. Khelo switches curve type and
+scrubs the epoch, showing train loss, validation loss, change
+from the previous epoch, the gap, and a diagnosis with what to
+change next. Train Karo steps through epochs 0 to 10 on the
+chosen curve with the diagnosis updating. The challenge
+`choose-epoch-with-lowest-validation-loss` is checked by
+`checkValueEqualsTarget` against the live epoch, which only
+counts on the overfitting curve, and passes only at epoch 5.
+The home foundations card links to the mini-lab and shows its
+progress. All four Foundations mini-labs are now built; the
+Phase 3 gate has not run yet.
 
 ## Model interface
 

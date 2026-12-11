@@ -205,12 +205,6 @@ describe("SeekhoML home page", () => {
         name: "Train / Test Split progress",
       }),
     ).toHaveAttribute("aria-valuenow", "3");
-    for (const title of ["How to Read a Loss Curve"]) {
-      const other = screen.getByRole("heading", { name: title }).closest("article");
-      expect(
-        within(other as HTMLElement).queryByRole("link"),
-      ).toBeNull();
-    }
   });
 
   it("links the Overfitting vs Underfitting card to its mini-lab with progress", async () => {
@@ -274,7 +268,41 @@ describe("SeekhoML home page", () => {
     const lossCurve = screen
       .getByRole("heading", { name: "How to Read a Loss Curve" })
       .closest("article");
-    expect(within(lossCurve as HTMLElement).queryByRole("link")).toBeNull();
+    expect(
+      within(lossCurve as HTMLElement).getByRole("link", {
+        name: "Open mini-lab",
+      }),
+    ).toHaveAttribute("href", "/foundations/loss-curve");
+  });
+
+  it("links the How to Read a Loss Curve card to its mini-lab with progress", async () => {
+    saveProgress({
+      "loss-curve": {
+        completedSteps: ["dekho", "khelo", "samjho", "train"],
+        bestQuizScore: 100,
+        challengesPassed: ["choose-epoch-with-lowest-validation-loss"],
+      },
+    });
+    render(<Home />);
+    const card = screen
+      .getByRole("heading", { name: "How to Read a Loss Curve" })
+      .closest("article");
+    expect(card).not.toBeNull();
+    expect(
+      within(card as HTMLElement).getByRole("link", { name: "Open mini-lab" }),
+    ).toHaveAttribute("href", "/foundations/loss-curve");
+    expect(within(card as HTMLElement).getByText("Available")).toBeInTheDocument();
+    expect(
+      await within(card as HTMLElement).findByText(/4 of 5 mini-lab steps/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByText(/Best quiz score: 100%/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByRole("progressbar", {
+        name: "How to Read a Loss Curve progress",
+      }),
+    ).toHaveAttribute("aria-valuenow", "4");
   });
 
   it("renders Why SeekhoML is different and the free to use note", () => {
@@ -367,7 +395,7 @@ describe("SeekhoML home page", () => {
   it("links all five model cards to their labs", () => {
     render(<Home />);
 
-    expect(screen.getAllByText("Available")).toHaveLength(8);
+    expect(screen.getAllByText("Available")).toHaveLength(9);
     expect(screen.queryAllByText("Coming soon")).toHaveLength(0);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })

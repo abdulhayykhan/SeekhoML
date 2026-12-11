@@ -295,6 +295,9 @@ export function challengeSolution(challenge: Challenge): string {
       if (challenge.id === "choose-flexibility-with-lowest-total-error") {
         return `To reach ${challenge.targetLabel}, set the Flexibility slider in the Khelo step to 3. Flexibility 1 has high bias with total 7.05 and flexibility 5 has high variance with total 8.25, while flexibility 3 is balanced with the lowest total, 6.3333.`;
       }
+      if (challenge.id === "choose-epoch-with-lowest-validation-loss") {
+        return `To reach ${challenge.targetLabel}, choose the Train falling, validation rising curve in the Khelo step and set the Epoch slider to 5. Validation loss falls to 0.5000 at epoch 5, its lowest value, then rises back to 2.0000 at epoch 10 while train loss keeps falling.`;
+      }
       if (challenge.id === "choose-degree-with-lowest-test-error") {
         return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
       }

@@ -8,8 +8,9 @@
  * is available at /foundations/train-test-split and the
  * Overfitting vs Underfitting mini-lab at
  * /foundations/overfitting-underfitting, and the Bias and Variance
- * mini-lab at /foundations/bias-variance. The remaining foundations
- * mini-lab arrives in a later step and stays unlinked.
+ * mini-lab at /foundations/bias-variance, and the How to Read a
+ * Loss Curve mini-lab at /foundations/loss-curve. All four
+ * foundations mini-labs are available and linked.
  */
 
 import type { FoundationId } from "../foundations/foundations";
@@ -97,6 +98,6 @@ export const FOUNDATIONS: readonly FoundationEntry[] = [
     title: "How to Read a Loss Curve",
     description:
       "Read a falling, flat, or rising loss curve and know what to change next.",
-    available: false,
+    available: true,
   },
 ];

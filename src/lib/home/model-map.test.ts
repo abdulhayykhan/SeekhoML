@@ -67,7 +67,7 @@ describe("home model map", () => {
       true,
       true,
       true,
-      false,
+      true,
     ]);
   });
 });

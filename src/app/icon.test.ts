@@ -56,7 +56,12 @@ describe("SeekhoML icon files", () => {
   it("the lockup carries the SeekhoML wordmark with ML in teal", () => {
     const text = readSvg("public/seekhoml-logo.svg");
     const doc = parseSvg(text);
-    expectMark(doc, "0 0 1340 512");
+    expectMark(doc, "0 0 1460 512");
+    const wordmark = doc.querySelector("text");
+    expect(Number(wordmark?.getAttribute("x"))).toBeLessThanOrEqual(560);
+    expect(Number(wordmark?.getAttribute("font-size"))).toBeLessThanOrEqual(
+      150,
+    );
     expect(doc.querySelector("svg")?.textContent).toContain("Seekho");
     expect(doc.querySelector("svg")?.textContent).toContain("ML");
     const ml = Array.from(doc.querySelectorAll("tspan")).find(

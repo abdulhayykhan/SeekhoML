@@ -1,6 +1,6 @@
 # SeekhoML
 
-![SeekhoML logo](public/seekhoml-logo.svg)
+<img src="public/seekhoml-logo.svg" alt="SeekhoML logo" width="640">
 
 Learn core machine learning by seeing it, playing with it, and training it
 yourself.

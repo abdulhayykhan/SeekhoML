@@ -698,6 +698,21 @@ with interactive challenges.
   build. The SonarCloud quality gate is checked after the push, as
   for every push to `main`.
 
+- **Audit fix pass, group 3 (part 2, B2 and B7): done.** Train Karo
+  goals now reflect the setup carried over from Khelo in all five
+  model labs: current point count and outlier in Linear, current
+  points in Logistic, current K and test point in KNN, current max
+  depth, points, and test point in Decision Tree, and current K,
+  points, and converged WCSS in K-Means. When the carried-over
+  points make the goal impossible, for example the Linear outlier
+  with a best possible MSE of 8.40 against a goal below 0.05,
+  overlapping Logistic classes, a Decision Tree that cannot reach
+  error 0 at the current depth, or K-Means at K = 1 with converged
+  WCSS 107, Train Karo warns with the exact floor and offers Reset
+  points to the starting set in Train itself. 959 tests in 95 files
+  passing with typecheck, lint, and build. The SonarCloud quality
+  gate is checked after the push, as for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

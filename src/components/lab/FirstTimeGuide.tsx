@@ -80,9 +80,23 @@ export interface TrainGoalProps {
   method: string;
   lossName: string;
   detail?: string;
+  /**
+   * Set when the points carried over from Khelo make the goal
+   * impossible (audit B2). Shown as an alert with a reset action,
+   * so the learner is never trapped by a goal they cannot reach.
+   */
+  warning?: string;
+  onResetPoints?: () => void;
 }
 
-export function TrainGoal({ goal, method, lossName, detail }: TrainGoalProps) {
+export function TrainGoal({
+  goal,
+  method,
+  lossName,
+  detail,
+  warning,
+  onResetPoints,
+}: TrainGoalProps) {
   return (
     <div
       className="lab-glass mt-3 border-2 px-4 py-4"
@@ -94,6 +108,23 @@ export function TrainGoal({ goal, method, lossName, detail }: TrainGoalProps) {
         {`Training uses ${plainMethodName(method)} on ${lossName}.`}
         {detail ? ` ${detail}` : ""}
       </p>
+      {warning ? (
+        <div
+          role="alert"
+          className="mt-3 rounded-lg border-2 border-[#f87171] bg-[#f87171]/10 px-4 py-3"
+        >
+          <p className="text-base leading-7 text-foreground">{warning}</p>
+          {onResetPoints ? (
+            <button
+              type="button"
+              onClick={onResetPoints}
+              className="mt-3 rounded-lg border-2 border-border bg-surface px-4 py-2 text-sm font-semibold text-foreground"
+            >
+              Reset points to the starting set
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -173,6 +173,17 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     resetTraining(k, INITIAL_POINTS);
   }
 
+  // Audit B2 and B7: goal text follows the current K and points.
+  // WCSS below 12 is impossible when even the converged WCSS at
+  // this K stays at or above 12, for example 107 at K = 1.
+  const goalImpossible = samjho.convergedWcss >= 12;
+  function resetPointsAndTraining() {
+    setPoints(INITIAL_POINTS);
+    setK(2);
+    setTestPoint(INITIAL_TEST_POINT);
+    resetTraining(2, INITIAL_POINTS);
+  }
+
   function moveTestPoint(point: ScatterPoint) {
     setTestPoint({ x: round2(point.x), y: round2(point.y) });
   }
@@ -421,7 +432,13 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Move the centroids, one step at a time</h2>
         <TrainGoal
-          goal="At K = 2, bring the WCSS below 12 in one step, then keep stepping until the centroids settle and stop moving."
+          goal={`At your current K = ${k}, bring the WCSS below 12, then keep stepping until the centroids settle and stop moving. On the current ${points.length} points the converged WCSS at K = ${k} is ${samjho.convergedWcss.toFixed(2)}.`}
+          warning={
+            goalImpossible
+              ? `WCSS below 12 cannot be reached with the current points at K = ${k}: even after the centroids settle, the WCSS is ${samjho.convergedWcss.toFixed(2)}. Reset the points and K, or go back to Khelo and change them.`
+              : undefined
+          }
+          onResetPoints={resetPointsAndTraining}
           method={content.train.method}
           lossName={content.train.lossName}
           detail="Step runs one Lloyd iteration: every point joins its nearest centroid, then each centroid moves to the mean of its points. There is no learning rate to tune."

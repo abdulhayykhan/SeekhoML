@@ -77,6 +77,7 @@ import {
   type TrainMechanics as TrainMechanicsData,
 } from "@/lib/lab/train";
 import { getModelProgress } from "@/lib/progress/progress";
+import { bestPossibleMse } from "@/lib/lab/train-goal";
 import {
   createLinearRegressionState,
   linearRegression,
@@ -214,6 +215,16 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
 
   function resetPoints() {
     setPoints(INITIAL_POINTS);
+  }
+
+  // Audit B2: the outlier, or moved points, can make the MSE goal
+  // impossible. Warn with the exact floor and offer a reset here.
+  const bestMse = bestPossibleMse(allPoints);
+  const goalImpossible = bestMse >= 0.05;
+  function resetPointsAndTraining() {
+    setPoints(INITIAL_POINTS);
+    setShowOutlier(false);
+    resetTraining();
   }
 
   function trainOneStep() {
@@ -594,7 +605,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Train the line</h2>
         <TrainGoal
-          goal="Bring the MSE below 0.05 within 100 steps. Press Step to train one step at a time, or Play to run."
+          goal={`Bring the MSE below 0.05 within 100 steps on the current ${allPoints.length} points${showOutlier ? ", including the outlier" : ""}. Press Step to train one step at a time, or Play to run.`}
+          warning={
+            goalImpossible
+              ? `This goal cannot be reached on the current points${showOutlier ? ": the outlier pulls every line away" : ""}. The best possible MSE on these points is ${bestMse.toFixed(2)}, so no amount of training gets below 0.05. Reset the points, or go back to Khelo and move them.`
+              : undefined
+          }
+          onResetPoints={resetPointsAndTraining}
           method={content.train.method}
           lossName={content.train.lossName}
           detail={`It starts at m = 0, c = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}

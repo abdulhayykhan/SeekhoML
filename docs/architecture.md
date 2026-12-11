@@ -342,7 +342,15 @@ by the lab panels:
   Karo goal up front and names the training method in plain
   words, mapping the raw content ids gradient-descent,
   greedy-splitting, distance-voting, and lloyds-iterations to
-  plain names, with unknown ids de-hyphenated. The Dekho player
+  plain names, with unknown ids de-hyphenated. Audit group 3
+  (B2, B7): every model Train goal is written from the current
+  carried-over setup, point count and outlier, K, max depth, and
+  test point, never the starting setup alone. When those points
+  make the goal impossible, `TrainGoal` shows an alert with the
+  exact floor from `src/lib/lab/train-goal.ts` (least squares MSE
+  floor, best possible log loss, full tree error, or converged
+  WCSS) and a Reset points to the starting set action in Train.
+  The Dekho player
   shows a press Play hint while paused, or a press Step forward
   hint under reduced motion, and hides it while playing. The
   home FAQ in `src/lib/home/landing.ts` says all five models and

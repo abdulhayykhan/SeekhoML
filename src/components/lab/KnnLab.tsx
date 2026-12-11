@@ -409,7 +409,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Vote, one neighbour at a time</h2>
         <TrainGoal
-          goal="Reveal the neighbours one by one and watch the vote. With the starting setup at K = 3 the test point is class 0, even though its single nearest neighbour is class 1."
+          goal={`Reveal the neighbours one by one and watch the vote. With your current setup at K = ${k}, the test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) is predicted class ${samjho.prediction}. Change K or move the test point in Khelo and this goal follows your setup.`}
           method={content.train.method}
           lossName={content.train.lossName}
           detail="KNN has no training phase, so there is nothing to train and no learning rate. Step reveals the nearest neighbours in distance order, and the vote tally updates live."

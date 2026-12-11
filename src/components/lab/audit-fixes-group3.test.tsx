@@ -1,0 +1,95 @@
+/**
+ * Audit fix pass group 3 regression tests.
+ *
+ * B2 and B7: Train goals reflect the setup carried over from Khelo,
+ * and a goal the current points make impossible says so and offers
+ * a reset in Train instead of trapping the learner.
+ */
+
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { resetLabTestState } from "@/test/lab-test-helpers";
+
+import { DecisionTreeLab } from "./DecisionTreeLab";
+import { KMeansLab } from "./KMeansLab";
+import { KnnLab } from "./KnnLab";
+import { LinearLab } from "./LinearLab";
+
+beforeEach(() => {
+  resetLabTestState();
+});
+
+function goToTrainFromKhelo() {
+  fireEvent.click(screen.getByRole("button", { name: /Next: Samjho/i }));
+  fireEvent.click(screen.getByRole("button", { name: /Next: Train Karo/i }));
+}
+
+describe("Train goal with carried Khelo state, B2 and B7", () => {
+  it("Linear warns the outlier makes MSE below 0.05 impossible and resets points in Train", () => {
+    render(<LinearLab initialStep="khelo" />);
+    fireEvent.click(screen.getByLabelText(/Add an outlier point/i));
+    goToTrainFromKhelo();
+    expect(
+      screen.getByText(/current 7 points, including the outlier/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /cannot be reached on the current points/i,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(/8\.40/);
+    fireEvent.click(
+      screen.getByRole("button", { name: /Reset points to the starting set/i }),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText(/current 6 points/i)).toBeInTheDocument();
+  });
+
+  it("KNN goal names the current K and test point, not K = 3", () => {
+    render(<KnnLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: "K" }), {
+      target: { value: "7" },
+    });
+    goToTrainFromKhelo();
+    expect(
+      screen.getByText(/current setup at K = 7/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/starting setup at K = 3/i)).not.toBeInTheDocument();
+  });
+
+  it("Decision Tree goal names the current max depth", () => {
+    render(<DecisionTreeLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: "Max depth" }), {
+      target: { value: "3" },
+    });
+    goToTrainFromKhelo();
+    expect(
+      screen.getByText(/current max depth of 3/i),
+    ).toBeInTheDocument();
+  });
+
+  it("K-Means goal names the current K and warns at K = 1", () => {
+    render(<KMeansLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: "K" }), {
+      target: { value: "3" },
+    });
+    goToTrainFromKhelo();
+    expect(screen.getByText(/current K = 3/i)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("K-Means warns WCSS below 12 is impossible at K = 1 and resets", () => {
+    render(<KMeansLab initialStep="khelo" />);
+    fireEvent.change(screen.getByRole("slider", { name: "K" }), {
+      target: { value: "1" },
+    });
+    goToTrainFromKhelo();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /cannot be reached/i,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Reset points to the starting set/i }),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText(/current K = 2/i)).toBeInTheDocument();
+  });
+});

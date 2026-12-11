@@ -185,6 +185,17 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     resetTraining(maxDepth);
   }
 
+  // Audit B2 and B7: goal text follows the current depth, points,
+  // and test point. Error 0 is impossible when the full tree at
+  // this depth still misclassifies points.
+  const goalImpossible = classificationError > 0;
+  function resetPointsAndTraining() {
+    setPoints(INITIAL_POINTS);
+    setMaxDepth(2);
+    setTestPoint(INITIAL_TEST_POINT);
+    resetTraining(2);
+  }
+
   function moveTestPoint(point: ScatterPoint) {
     setTestPoint({ x: round2(point.x), y: round2(point.y) });
   }
@@ -496,7 +507,13 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Grow the tree, one split at a time</h2>
         <TrainGoal
-          goal="With the starting points, train two steps at max depth 2. The error should reach 0 and the test point should be class 1."
+          goal={`Train at your current max depth of ${maxDepth}, on the current ${points.length} points. The full tree error should reach ${classificationError.toFixed(2)} and the test point (${testPoint.x.toFixed(1)}, ${testPoint.y.toFixed(1)}) should be class ${samjho.fullTreePrediction}.`}
+          warning={
+            goalImpossible
+              ? `An error of 0 cannot be reached with the current points at max depth ${maxDepth}: the full tree still has error ${classificationError.toFixed(2)}. Reset the points and depth, or go back to Khelo and change them.`
+              : undefined
+          }
+          onResetPoints={resetPointsAndTraining}
           method={content.train.method}
           lossName={content.train.lossName}
           detail={`Step grows the tree by one split, the leaf with the best information gain, within the max depth of ${maxDepth} you set in Khelo. There is no learning rate to tune.`}

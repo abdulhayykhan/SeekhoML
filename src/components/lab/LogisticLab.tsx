@@ -76,6 +76,7 @@ import {
 } from "@/lib/lab/train";
 import { computeLogisticTrainMechanics } from "@/lib/lab/train-logistic";
 import { getModelProgress } from "@/lib/progress/progress";
+import { bestPossibleLogLoss } from "@/lib/lab/train-goal";
 import {
   createLogisticRegressionState,
   decisionBoundary,
@@ -205,6 +206,15 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
 
   function resetPoints() {
     setPoints(INITIAL_POINTS);
+  }
+
+  // Audit B2: moved points can overlap the classes so no boundary
+  // reaches the log loss goal. Warn with the exact floor.
+  const bestLogLoss = bestPossibleLogLoss(points);
+  const goalImpossible = bestLogLoss >= 0.2;
+  function resetPointsAndTraining() {
+    setPoints(INITIAL_POINTS);
+    resetTraining();
   }
 
   function trainOneStep() {
@@ -602,7 +612,13 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
       <div>
         <h2 className="text-xl font-semibold">Train the boundary</h2>
         <TrainGoal
-          goal="Bring the log loss below 0.20 within 100 steps. Press Step to train one step at a time, or Play to run."
+          goal={`Bring the log loss below 0.20 within 100 steps on the current ${points.length} points. Press Step to train one step at a time, or Play to run.`}
+          warning={
+            goalImpossible
+              ? `This goal cannot be reached on the current points: the classes overlap, so the best possible log loss is ${bestLogLoss.toFixed(2)} and no boundary gets below 0.20. Reset the points, or go back to Khelo and move them apart.`
+              : undefined
+          }
+          onResetPoints={resetPointsAndTraining}
           method={content.train.method}
           lossName={content.train.lossName}
           detail={`It starts at w = 0, b = 0 with a learning rate of ${content.train.defaultLearningRate}. The learning rate is the size of each step.`}

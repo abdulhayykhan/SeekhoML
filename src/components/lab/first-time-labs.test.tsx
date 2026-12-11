@@ -37,7 +37,7 @@ const LABS = [
     Lab: DecisionTreeLab,
     kheloWords: [/one input measurement/i, /most split levels/i],
     carryOver: /manual split is only for exploring/i,
-    goal: /two steps at max depth 2/i,
+    goal: /current max depth of 2/i,
     rawMethod: "greedy-splitting",
   },
   {
@@ -45,7 +45,7 @@ const LABS = [
     Lab: KnnLab,
     kheloWords: [/how many neighbours vote/i, /new point with no label yet/i],
     carryOver: /in the Train Karo vote, and in the Test Karo challenges/i,
-    goal: /K = 3 the test point is class 0/i,
+    goal: /current setup at K = 3/i,
     rawMethod: "distance-voting",
   },
   {
@@ -53,7 +53,7 @@ const LABS = [
     Lab: KMeansLab,
     kheloWords: [/centre of a cluster/i, /how many clusters/i],
     carryOver: /changing them resets the trained centroids/i,
-    goal: /WCSS below 12 in one step/i,
+    goal: /current K = 2, bring the WCSS below 12/i,
     rawMethod: "lloyds-iterations",
   },
 ] as const;

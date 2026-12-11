@@ -184,7 +184,7 @@ describe("home progress states, findings 7, 14, and 33", () => {
       await screen.findByText("Continue where you left off"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Continue Bias and Variance/i }),
+      screen.getAllByRole("link", { name: /Continue Bias and Variance/i })[0],
     ).toHaveAttribute("href", "/foundations/bias-variance?step=samjho");
     expect(screen.queryByText(/No progress yet/)).not.toBeInTheDocument();
   });
@@ -197,9 +197,9 @@ describe("home progress states, findings 7, 14, and 33", () => {
     });
     render(<Home />);
     expect(
-      await screen.findByRole("link", {
+      (await screen.findAllByRole("link", {
         name: /Continue K-Nearest Neighbours/i,
-      }),
+      }))[0],
     ).toHaveAttribute("href", "/models/knn?step=samjho");
   });
 

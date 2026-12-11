@@ -372,9 +372,13 @@ describe("SeekhoML home page", () => {
     expect(
       await screen.findByText("Continue where you left off"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: /Continue Linear Regression/i }),
-    ).toHaveAttribute("href", "/models/linear?step=samjho");
+    const continueLinks = screen.getAllByRole("link", {
+      name: /Continue Linear Regression/i,
+    });
+    expect(continueLinks.length).toBeGreaterThanOrEqual(2);
+    for (const link of continueLinks) {
+      expect(link).toHaveAttribute("href", "/models/linear?step=samjho");
+    }
     expect(screen.getByText(/Next up: Samjho/)).toBeInTheDocument();
     expect(screen.getByText(/2 of 5 steps/)).toBeInTheDocument();
     expect(screen.getAllByText(/0 of 5 steps/)).toHaveLength(4);
@@ -566,8 +570,10 @@ describe("SeekhoML home page", () => {
     const heading = screen.getByRole("heading", { name: "SeekhoML" });
     const heroPanel = heading.closest(".lab-glass");
     expect(heroPanel).not.toBeNull();
+    // Before progress loads the hero is neutral, with no false
+    // start message flash for a returning learner.
     const startLink = within(heroPanel as HTMLElement).getByRole("link", {
-      name: "Start with Linear Regression",
+      name: "Start learning",
     });
     expect(startLink).toHaveClass("lab-btn");
     expect(startLink).toHaveClass("lab-btn-primary");

@@ -874,6 +874,22 @@ with interactive challenges.
   The SonarCloud quality gate is checked after the push, as for
   every push to `main`.
 
+- **Audit fix pass, group 5 (part 4, guides and live inputs): done.**
+  All four foundations mini-labs now have the model lab KheloGuide
+  Words panel after the interactive core and a TrainGoal panel in
+  Train Karo, with honest method lines and no fake training loss.
+  Every Samjho step has small live inputs on Samjho itself, Try it
+  here, reusing the Khelo state so the formula numbers update at
+  once. K-Nearest Neighbours Samjho states that a stored point
+  votes for itself when it is scored. About secondary links use
+  the secondary button variant. The hero primary action is neutral
+  Start learning before progress loads, then Continue the next
+  unfinished lab, Start with Linear Regression for a new learner,
+  or Review the labs at 100 percent, with no false start flash.
+  1048 tests in 101 files passing with typecheck, lint, and build.
+  The SonarCloud quality gate is checked after the push, as for
+  every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

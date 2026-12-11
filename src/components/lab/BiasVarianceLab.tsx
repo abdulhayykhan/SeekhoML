@@ -37,7 +37,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
-import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
@@ -338,6 +338,14 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <KheloResetControls onResetAll={() => setFlexibility(1)} />
+        <KheloGuide
+          terms={[
+            { term: "Bias", meaning: "Error from being too simple on average." },
+            { term: "Variance", meaning: "Error from changing with each training set." },
+            { term: "Flexibility", meaning: "How closely the model can follow data." },
+          ]}
+          carryOver="Your flexibility carries into Samjho, Train Karo, and the Test Karo challenge."
+        />
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current flexibility: ${result.flexibility} (${result.zone}), averaging ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}`}
         </p>
@@ -394,6 +402,10 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
     samjho: (
       <div>
         <h2 className="text-lg font-semibold sm:text-xl">Bias and variance in one formula</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
+          <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
+          <Slider label="Flexibility" min={1} max={5} step={1} value={flexibility} accent="samjho" onChange={setFlexibility} />
+        </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {BIAS_VARIANCE_SAMJHO_SENTENCES.map((sentence) => (
             <li key={sentence}>{sentence}</li>
@@ -430,12 +442,14 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Each step draws the next of the 8 training sets and predicts at x = 0 with your flexibility ${flexibility} choice from Khelo, averaging ${result.neighbours} nearest point${result.neighbours === 1 ? "" : "s"}. The running bias squared, variance, and total settle on the exact values after all 8 sets.`}
         </p>
-                {setsSeen >= 8 ? (
-          <p className="mt-2">
-<GoalMetBadge />
-          </p>
-        ) : null}
-<div className="mt-3">
+        <TrainGoal
+          goal="Watch the running decomposition settle as training sets arrive."
+          method="training sets arriving"
+          lossName="expected error"
+          methodLine="Each step adds a training set, and the bias, variance, and noise parts settle."
+          goalMet={setsSeen >= 8}
+        />
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}

@@ -33,7 +33,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
-import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import { formatHistoryNumber } from "@/lib/lab/history-strip";
@@ -247,6 +247,14 @@ export function OverfittingUnderfittingLab({
           />
         </div>
         <KheloResetControls onResetAll={() => setDegree(1)} />
+        <KheloGuide
+          terms={[
+            { term: "Degree", meaning: "How bendy the fitted curve can be." },
+            { term: "Underfitting", meaning: "Too simple, so both errors stay high." },
+            { term: "Overfitting", meaning: "Too bendy, so new data error rises." },
+          ]}
+          carryOver="Your degree carries into Samjho, Train Karo, and the Test Karo challenge."
+        />
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current degree: ${fit.degree} (${fit.zone}), ${fit.degree + 1} coefficients for 8 train points`}
         </p>
@@ -294,6 +302,10 @@ export function OverfittingUnderfittingLab({
     samjho: (
       <div>
         <h2 className="text-lg font-semibold sm:text-xl">Overfitting and underfitting in one formula</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
+          <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
+          <Slider label="Polynomial degree" min={0} max={7} step={1} value={degree} accent="samjho" onChange={setDegree} />
+        </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {OVERFITTING_SAMJHO_SENTENCES.map((sentence) => (
             <li key={sentence}>{sentence}</li>
@@ -332,12 +344,14 @@ export function OverfittingUnderfittingLab({
           points. The chart traces test MSE: down to degree 2, then
           back up as the curve starts memorising.
         </p>
-                {trainDegree >= 7 ? (
-          <p className="mt-2">
-<GoalMetBadge />
-          </p>
-        ) : null}
-<div className="mt-3">
+        <TrainGoal
+          goal="Trace the test error as degree rises and find where it turns."
+          method="degree by degree refit"
+          lossName="test MSE"
+          methodLine="Each step raises the degree, refits the curve, and traces the test MSE."
+          goalMet={trainDegree >= 7}
+        />
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}

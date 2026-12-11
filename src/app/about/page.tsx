@@ -182,10 +182,10 @@ export default function AboutPage() {
               >
                 Send feedback on GitHub
               </Link>
-              <Link href={GITHUB_URL} className="lab-btn">
+              <Link href={GITHUB_URL} className="lab-btn lab-btn-secondary">
                 View the code
               </Link>
-              <Link href="/#models" className="lab-btn">
+              <Link href="/#models" className="lab-btn lab-btn-secondary">
                 Open the labs
               </Link>
             </div>

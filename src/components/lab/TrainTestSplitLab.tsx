@@ -27,7 +27,7 @@ import { QuizEngine } from "@/components/QuizEngine";
 import { ScatterPlot } from "@/components/ScatterPlot";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
-import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import {
@@ -204,6 +204,14 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <KheloResetControls onResetAll={() => handleTestPercentChange(20)} />
+        <KheloGuide
+          terms={[
+            { term: "Train set", meaning: "The points the model learns from." },
+            { term: "Test set", meaning: "Held out points, scored only at the end." },
+            { term: "Test share", meaning: "The percent of points held out for testing." },
+          ]}
+          carryOver="Your test share carries into Samjho, Train Karo, and the Test Karo challenge."
+        />
         <div className="mt-3 grid grid-cols-2 gap-2">
           <p className="rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
             {`Train: ${split.trainCount} points (${split.trainPercent}%)`}
@@ -223,6 +231,10 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     samjho: (
       <div>
         <h2 className="text-lg font-semibold sm:text-xl">Train and test split in one formula</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
+          <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
+          <Slider label="Test share percent" min={10} max={50} step={10} value={testPercent} accent="samjho" onChange={handleTestPercentChange} />
+        </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {TRAIN_TEST_SAMJHO_SENTENCES.map((sentence) => (
             <li key={sentence}>{sentence}</li>
@@ -262,12 +274,14 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
           lookup memorises only the train labels, and the test points
           are scored last.
         </p>
-                {trainStepCount >= 4 ? (
-          <p className="mt-2">
-<GoalMetBadge />
-          </p>
-        ) : null}
-<div className="mt-3">
+        <TrainGoal
+          goal="Reach the scored step and see the honest test score."
+          method="split, memorise, predict, score"
+          lossName="accuracy"
+          methodLine="The order is split first, memorise train labels, predict, then score. There is no training loss here."
+          goalMet={trainStepCount >= 4}
+        />
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}

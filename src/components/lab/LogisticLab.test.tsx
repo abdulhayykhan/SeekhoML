@@ -262,7 +262,7 @@ describe("LogisticLab progress saving, Phase 3", () => {
 
     await screen.findByText("Continue where you left off");
     expect(
-      screen.getByRole("link", { name: /Continue/i }),
+      screen.getAllByRole("link", { name: /Continue/i })[0],
     ).toHaveAttribute("href", "/models/logistic?step=khelo");
   });
 });

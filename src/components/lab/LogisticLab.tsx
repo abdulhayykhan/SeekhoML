@@ -571,6 +571,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     samjho: (
       <div>
         <h2 className="text-lg font-semibold sm:text-xl">{content.samjho.title}</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
+          <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
+          <Slider label="Weight w" min={-5} max={5} step={0.1} value={weight} accent="samjho" onChange={(value) => { setWeight(value); saveSnapshot(trainStateRef.current, value, bias); }} /><Slider label="Bias b" min={-5} max={5} step={0.1} value={bias} accent="samjho" onChange={(value) => { setBias(value); saveSnapshot(trainStateRef.current, weight, value); }} /><Slider label="Threshold" min={0.1} max={0.9} step={0.05} value={threshold} accent="samjho" onChange={setThreshold} />
+        </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {content.samjho.sentences.map((sentence) => (
             <li key={sentence}>{sentence}</li>

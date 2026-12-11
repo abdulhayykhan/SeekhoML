@@ -142,6 +142,15 @@ export default function Home() {
   ).length;
   const allLabsComplete =
     progressLoaded && overall.completedSteps === overall.totalSteps;
+  // Audit group 5 hero copy: neutral before progress loads, so a
+  // returning learner never sees a false start message flash.
+  const heroPrimary = !progressLoaded
+    ? { href: "#models", label: "Start learning" }
+    : allLabsComplete
+      ? { href: "#models", label: "Review the labs" }
+      : continueTarget && continueLab && continueHref
+        ? { href: continueHref, label: `Continue ${continueLab.title}` }
+        : { href: "/models/linear", label: "Start with Linear Regression" };
 
   function handleExportProgress() {
     const blob = new Blob([exportProgressJson(progress)], {
@@ -240,11 +249,11 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/models/linear"
+              href={heroPrimary.href}
               className="lab-btn lab-btn-primary px-6 py-3 text-base"
               style={{ "--btn-accent": STEP_ACCENTS.dekho.color } as CSSProperties}
             >
-              Start with Linear Regression
+              {heroPrimary.label}
             </Link>
             <Link
               href="#models"

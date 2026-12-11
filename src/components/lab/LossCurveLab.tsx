@@ -41,7 +41,7 @@ import { LossChart } from "@/components/LossChart";
 import { QuizEngine } from "@/components/QuizEngine";
 import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
-import { GoalMetBadge, KheloResetControls } from "./FirstTimeGuide";
+import { KheloGuide, KheloResetControls, TrainGoal } from "./FirstTimeGuide";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
 import {
@@ -510,6 +510,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <KheloResetControls onResetAll={() => { chooseCurve("falling"); setEpoch(0); }} />
+        <KheloGuide
+          terms={[
+            { term: "Epoch", meaning: "One full pass through the training data." },
+            { term: "Train loss", meaning: "Error on data the model learns from." },
+            { term: "Validation loss", meaning: "Error on held out data, the honest check." },
+          ]}
+          carryOver="Your curve and epoch carry into Samjho, Train Karo, and the Test Karo challenge."
+        />
         <p className="mt-2 rounded-lg border border-border bg-surface-raised px-3 py-2 font-mono text-sm text-foreground">
           {`Current curve: ${info.title}, epoch ${epoch}`}
         </p>
@@ -555,6 +563,10 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     samjho: (
       <div>
         <h2 className="text-lg font-semibold sm:text-xl">Loss curves in one formula</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface px-3 py-3" aria-label="Try it here">
+          <p className="col-span-2 text-sm font-semibold text-foreground">Try it here. The numbers below update at once.</p>
+          <Slider label="Epoch" min={0} max={MAX_EPOCH} step={1} value={epoch} accent="samjho" onChange={setEpoch} />
+        </div>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-muted sm:text-base">
           {LOSS_CURVE_SAMJHO_SENTENCES.map((sentence) => (
             <li key={sentence}>{sentence}</li>
@@ -600,12 +612,14 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-1 text-sm leading-6 text-muted sm:text-base">
           {`Step through the ${info.title} curve you chose in Khelo, one epoch at a time. The chart grows epoch by epoch and the diagnosis updates with it. On the overfitting curve, watch what happens after epoch 5.`}
         </p>
-                {trainEpoch >= MAX_EPOCH ? (
-          <p className="mt-2">
-<GoalMetBadge />
-          </p>
-        ) : null}
-<div className="mt-3">
+        <TrainGoal
+          goal="Step the epoch forward and read the diagnosis at each point."
+          method="epoch by epoch"
+          lossName="validation loss"
+          methodLine="Each step advances the epoch on the chosen curve, and the diagnosis updates."
+          goalMet={trainEpoch >= MAX_EPOCH}
+        />
+        <div className="mt-3">
           <TrainControls
             playing={playing}
             speed={speed}

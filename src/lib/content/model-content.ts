@@ -86,6 +86,7 @@ export const CHALLENGE_CHECKS = [
   "checkFitHiddenDataset",
   "checkAccuracyAboveTarget",
   "checkPredictionCorrect",
+  "checkValueEqualsTarget",
 ] as const;
 
 export type ChallengeCheck = (typeof CHALLENGE_CHECKS)[number];

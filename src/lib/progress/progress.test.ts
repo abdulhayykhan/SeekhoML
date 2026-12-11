@@ -8,6 +8,7 @@ import {
   completedStepCount,
   emptyModelProgress,
   findContinueTarget,
+  getLabProgress,
   nextIncompleteStep,
   normalizeModelProgress,
   readProgress,
@@ -336,5 +337,76 @@ describe("progress writes", () => {
       bestQuizScore: 75,
     }), null);
     expect(next.linear?.bestQuizScore).toBe(75);
+  });
+});
+
+describe("foundation progress", () => {
+  it("reads old model-only v1 data exactly as before", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho", "khelo"],
+          bestQuizScore: 80,
+          challengesPassed: ["reach-mse-below-0-05"],
+        },
+        knn: { completedSteps: ["dekho"], bestQuizScore: null, challengesPassed: [] },
+      }),
+    });
+    const store = readProgress(storage);
+    expect(store.linear?.completedSteps).toEqual(["dekho", "khelo"]);
+    expect(store.linear?.bestQuizScore).toBe(80);
+    expect(findContinueTarget(store)).toEqual({
+      modelId: "linear",
+      nextStep: "samjho",
+    });
+    expect(getLabProgress(store, "train-test-split")).toEqual(
+      emptyModelProgress(),
+    );
+  });
+
+  it("saves and reads foundation progress beside model progress", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        linear: {
+          completedSteps: ["dekho"],
+          bestQuizScore: null,
+          challengesPassed: [],
+        },
+      }),
+    });
+    let store = readProgress(storage);
+    store = completeStep(store, "train-test-split", "dekho");
+    store = recordQuizScore(store, "train-test-split", 75);
+    store = recordChallengePassed(
+      store,
+      "train-test-split",
+      "set-test-share-to-20-percent",
+    );
+    expect(writeProgress(store, storage)).toBe(true);
+    const reread = readProgress(storage);
+    expect(reread.linear?.completedSteps).toEqual(["dekho"]);
+    expect(reread["train-test-split"]).toEqual({
+      completedSteps: ["dekho", "test"],
+      bestQuizScore: 75,
+      challengesPassed: ["set-test-share-to-20-percent"],
+    });
+    // Continue where you left off still tracks models only.
+    expect(findContinueTarget(reread)).toEqual({
+      modelId: "linear",
+      nextStep: "khelo",
+    });
+  });
+
+  it("ignores unknown foundation-like ids", () => {
+    const storage = memoryStorage({
+      [PROGRESS_STORAGE_KEY]: JSON.stringify({
+        "not-a-lab": {
+          completedSteps: ["dekho"],
+          bestQuizScore: 100,
+          challengesPassed: [],
+        },
+      }),
+    });
+    expect(readProgress(storage)).toEqual({});
   });
 });

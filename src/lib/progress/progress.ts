@@ -1,5 +1,9 @@
 /**
  * Progress reading and writing for the home page and labs, Phase 1.
+ * Phase 3 Foundations generalises the store key from a model id to a
+ * lab id, so foundation mini-labs save beside the models in the same
+ * seekhoml-progress-v1 object. Old model-only data reads exactly as
+ * before, and Continue where you left off still tracks models only.
  *
  * Steps 1.1 to 1.4 only read progress. Step 1.5 adds the write logic:
  * completing a step, recording the best quiz score, and recording passed
@@ -9,6 +13,7 @@
  */
 
 import { STEP_ORDER, type StepId } from "../design-tokens";
+import { FOUNDATION_IDS, type FoundationId } from "../foundations/foundations";
 import { MODEL_IDS, type ModelId } from "../models/types";
 
 export const PROGRESS_STORAGE_KEY = "seekhoml-progress-v1";
@@ -20,8 +25,11 @@ export interface ModelProgress {
   challengesPassed: string[];
 }
 
-/** Saved progress, keyed by model id. Models with no entry have no progress. */
-export type ProgressStore = Partial<Record<ModelId, ModelProgress>>;
+/** Any lab that saves progress: a model lab or a foundations mini-lab. */
+export type LabId = ModelId | FoundationId;
+
+/** Saved progress, keyed by lab id. Labs with no entry have no progress. */
+export type ProgressStore = Partial<Record<LabId, ModelProgress>>;
 
 export function emptyModelProgress(): ModelProgress {
   return { completedSteps: [], bestQuizScore: null, challengesPassed: [] };
@@ -72,7 +80,7 @@ export function normalizeModelProgress(value: unknown): ModelProgress {
 /**
  * Read saved progress from storage. Returns an empty store when storage
  * is unavailable, when nothing is saved, or when the saved JSON is corrupt.
- * Unknown model ids are ignored.
+ * Unknown lab ids are ignored.
  */
 export function readProgress(storage?: Storage | null): ProgressStore {
   const store = resolveStorage(storage);
@@ -98,9 +106,9 @@ export function readProgress(storage?: Storage | null): ProgressStore {
     return {};
   }
   const result: ProgressStore = {};
-  for (const modelId of MODEL_IDS) {
-    if (modelId in parsed) {
-      result[modelId] = normalizeModelProgress(parsed[modelId]);
+  for (const labId of [...MODEL_IDS, ...FOUNDATION_IDS]) {
+    if (labId in parsed) {
+      result[labId] = normalizeModelProgress(parsed[labId]);
     }
   }
   return result;
@@ -142,7 +150,7 @@ export function writeProgress(
  */
 export function completeStep(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
   step: StepId,
 ): ProgressStore {
   const model = getModelProgress(store, modelId);
@@ -164,7 +172,7 @@ export function completeStep(
  */
 export function recordQuizScore(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
   percentage: number,
 ): ProgressStore {
   if (
@@ -195,7 +203,7 @@ export function recordQuizScore(
  */
 export function recordChallengePassed(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
   challengeId: string,
 ): ProgressStore {
   const trimmed = challengeId.trim();
@@ -223,7 +231,7 @@ export function recordChallengePassed(
  * is blocked.
  */
 export function updateProgress(
-  modelId: ModelId,
+  modelId: LabId,
   update: (model: ModelProgress) => ModelProgress,
   storage?: Storage | null,
 ): ProgressStore {
@@ -238,14 +246,17 @@ export function updateProgress(
 
 export function getModelProgress(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
 ): ModelProgress {
   return store[modelId] ?? emptyModelProgress();
 }
 
+/** Progress for any lab, model or foundations mini-lab. */
+export const getLabProgress = getModelProgress;
+
 export function completedStepCount(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
 ): number {
   return getModelProgress(store, modelId).completedSteps.length;
 }
@@ -253,7 +264,7 @@ export function completedStepCount(
 /** First step not yet completed for a model, or null when all five are done. */
 export function nextIncompleteStep(
   store: ProgressStore,
-  modelId: ModelId,
+  modelId: LabId,
 ): StepId | null {
   const completed = getModelProgress(store, modelId).completedSteps;
   return STEP_ORDER.find((step) => !completed.includes(step)) ?? null;

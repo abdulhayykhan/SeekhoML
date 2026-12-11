@@ -145,6 +145,14 @@ Live site: https://seekhoml.vercel.app/
   and Test Karo has the 6 quiz questions and 2 challenges, with
   both challenges checked against the trained centroids.
 
+  Foundations mini-lab 1, Train / Test Split, is done: the shared
+  `/foundations/[slug]` route, progress generalised to lab ids in the
+  same `seekhoml-progress-v1` store, and a short five-step mini-lab
+  on 20 points where a memorising lookup scores 100% on train and
+  50% on test at every test share stop (10 to 50 percent). The home
+  card links to `/foundations/train-test-split` and shows progress.
+  The other three mini-labs are not started.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked
@@ -180,6 +188,17 @@ The guessed hyphenated URL `/models/k-means` permanently redirects to
 
 The home page also lists four foundations mini-labs: Train / Test Split,
 Overfitting vs Underfitting, Bias and Variance, and How to Read a Loss Curve.
+Train / Test Split is live at `/foundations/train-test-split`: a short
+five-step mini-lab on 20 labelled points (11 of class 1, 9 of class 0).
+The test share slider stops at 10, 20, 30, 40, and 50 percent, so an
+80/20 split holds out 4 test points and trains on 16. The example model
+is a memorising lookup: it scores 100% on the train points it stored and
+50% on the held out test points at every slider stop, because on new
+points it can only guess the most common train label. Test Karo has a
+4 question quiz and one challenge, set the test share to exactly 20
+percent. The other three foundations mini-labs arrive in later steps;
+their slugs and any unknown `/foundations/[slug]` show a Coming soon
+page.
 
 ## Home page
 
@@ -624,8 +643,12 @@ Regression template with K-Means maths:
 ## Progress
 
 Progress is saved in localStorage under the key `seekhoml-progress-v1`
-(`src/lib/progress/progress.ts`). For each model it stores completed steps,
-the best quiz score, and the ids of passed challenges. Finishing a quiz or
+(`src/lib/progress/progress.ts`). For each lab, model or foundations
+mini-lab, it stores completed steps, the best quiz score, and the ids of
+passed challenges, keyed by lab id in the one store object. Data saved
+before the mini-labs existed reads exactly as before, and "Continue
+where you left off" still tracks model labs only. The home foundations
+card shows mini-lab progress and links to the mini-lab. Finishing a quiz or
 passing a challenge marks the Test Karo step complete. Only the best quiz
 score is kept. Reading and writing never throw: missing, corrupt, or
 blocked storage returns an empty store instead of breaking the page.

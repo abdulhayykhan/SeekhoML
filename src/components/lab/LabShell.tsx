@@ -3,8 +3,9 @@
 /**
  * LabShell, Phase 1 Step 1.2.
  *
- * The reusable shell around every model lab. It knows nothing about any
- * single model: it receives the model title, tagline, model id, and one
+ * The reusable shell around every model lab and foundations mini-lab.
+ * It knows nothing about any single lab: it receives the title,
+ * tagline, lab id, and one
  * panel of content per step, and renders the five steps in the locked
  * order with their Phase 0 accent colours.
  *
@@ -43,14 +44,17 @@ import {
   parseStepParam,
   previousStep,
 } from "@/lib/lab/navigation";
-import type { ModelId } from "@/lib/models/types";
-import { getModelProgress, readProgress } from "@/lib/progress/progress";
+import {
+  getModelProgress,
+  readProgress,
+  type LabId,
+} from "@/lib/progress/progress";
 
 import { StepNav } from "./StepNav";
 import { Logo } from "@/components/Logo";
 
 export interface LabShellProps {
-  modelId: ModelId;
+  modelId: LabId;
   title: string;
   tagline: string;
   steps: Record<StepId, ReactNode>;

@@ -36,6 +36,8 @@ export type { ChallengeLabState };
 export interface ChallengePanelProps {
   challenges: Challenge[];
   labState: ChallengeLabState;
+  /** Header line for labs whose live state is not a loss, such as a split share. */
+  stateSummary?: string;
   /** Challenge ids already passed and saved by the caller. */
   passedChallengeIds?: string[];
   onChallengeComplete?: (challengeId: string, passed: boolean) => void;
@@ -59,6 +61,7 @@ const EMPTY_STATE: ChallengeState = {
 export function ChallengePanel({
   challenges,
   labState,
+  stateSummary,
   passedChallengeIds = [],
   onChallengeComplete,
   onAttempt,
@@ -125,9 +128,10 @@ export function ChallengePanel({
       <div className="lab-card">
         <h3 className="lab-card-title">Challenges</h3>
         <p className="text-base leading-7 text-muted">
-          {labState.loss === null
-            ? "No loss yet. Train in the Train step first, then come back and check a challenge."
-            : `Current loss: ${labState.loss.toFixed(4)} after ${labState.stepCount} training steps.`}
+          {stateSummary ??
+            (labState.loss === null
+              ? "No loss yet. Train in the Train step first, then come back and check a challenge."
+              : `Current loss: ${labState.loss.toFixed(4)} after ${labState.stepCount} training steps.`)}
         </p>
       </div>
       {challenges.map((challenge) => {

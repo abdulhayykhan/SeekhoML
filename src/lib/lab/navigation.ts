@@ -9,6 +9,7 @@
  */
 
 import { STEP_ORDER, type StepId } from "../design-tokens";
+import type { FoundationId } from "../foundations/foundations";
 import type { ModelId } from "../models/types";
 
 export function stepIndex(step: StepId): number {
@@ -67,4 +68,12 @@ export function furthestVisitedAfter(
 /** Link to one lab step, with the step carried as a search param. */
 export function labStepHref(modelId: ModelId, step: StepId): string {
   return `/models/${modelId}?step=${step}`;
+}
+
+/** Link to one foundations mini-lab step, with the step as a search param. */
+export function foundationStepHref(
+  foundationId: FoundationId,
+  step: StepId,
+): string {
+  return `/foundations/${foundationId}?step=${step}`;
 }

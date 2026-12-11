@@ -4,9 +4,12 @@
  * The five MVP models in map order, plus the four foundations mini-labs.
  * All five models are marked available, and they link to a lab page,
  * at /models/linear, /models/logistic, /models/decision-tree,
- * /models/knn, and /models/kmeans.
+ * /models/knn, and /models/kmeans. The Train / Test Split mini-lab
+ * is available at /foundations/train-test-split. The other three
+ * foundations mini-labs arrive in later steps and stay unlinked.
  */
 
+import type { FoundationId } from "../foundations/foundations";
 import type { ModelId } from "../models/types";
 
 export type ModelType = "Regression" | "Classification" | "Clustering";
@@ -58,9 +61,10 @@ export const MODEL_MAP: readonly ModelMapEntry[] = [
 ];
 
 export interface FoundationEntry {
-  id: string;
+  id: FoundationId;
   title: string;
   description: string;
+  available: boolean;
 }
 
 export const FOUNDATIONS: readonly FoundationEntry[] = [
@@ -69,23 +73,27 @@ export const FOUNDATIONS: readonly FoundationEntry[] = [
     title: "Train / Test Split",
     description:
       "Split data before training, so a score measures new data, not memorised data.",
+    available: true,
   },
   {
     id: "overfitting-underfitting",
     title: "Overfitting vs Underfitting",
     description:
       "Spot a model that memorises the training data and one that misses the pattern.",
+    available: false,
   },
   {
     id: "bias-variance",
     title: "Bias and Variance",
     description:
       "See the trade-off between a model that is too simple and one that is too jumpy.",
+    available: false,
   },
   {
     id: "loss-curve",
     title: "How to Read a Loss Curve",
     description:
       "Read a falling, flat, or rising loss curve and know what to change next.",
+    available: false,
   },
 ];

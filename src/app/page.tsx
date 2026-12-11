@@ -22,6 +22,7 @@ import { labStepHref } from "@/lib/lab/navigation";
 import { Logo } from "@/components/Logo";
 import {
   findContinueTarget,
+  getLabProgress,
   getModelProgress,
   readProgress,
   type ProgressStore,
@@ -444,7 +445,10 @@ export default function Home() {
             Four short mini-labs that build the ideas every model uses.
           </p>
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FOUNDATIONS.map((item, index) => (
+            {FOUNDATIONS.map((item, index) => {
+              const itemProgress = getLabProgress(progress, item.id);
+              const itemCompleted = itemProgress.completedSteps.length;
+              return (
               <motion.article
                 key={item.id}
                 aria-labelledby={`foundation-${item.id}-title`}
@@ -473,8 +477,49 @@ export default function Home() {
                 <p className="mt-4 text-xs font-medium text-muted">
                   Short mini-lab
                 </p>
+                {item.available ? (
+                  <>
+                    <div className="mt-4">
+                      <div
+                        role="progressbar"
+                        aria-label={`${item.title} progress`}
+                        aria-valuenow={itemCompleted}
+                        aria-valuemin={0}
+                        aria-valuemax={5}
+                        className="h-2 w-full overflow-hidden rounded-full bg-border"
+                      >
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.round((itemCompleted / 5) * 100)}%`,
+                            background: STEP_ACCENTS.dekho.color,
+                          }}
+                        />
+                      </div>
+                      <p className="mt-2 text-sm text-muted">
+                        {`${itemCompleted} of 5 mini-lab steps${
+                          itemProgress.bestQuizScore !== null
+                            ? ` - Best quiz score: ${itemProgress.bestQuizScore}%`
+                            : ""
+                        }`}
+                      </p>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+                      <span className="rounded-full bg-test px-2.5 py-1 text-xs font-semibold text-background">
+                        Available
+                      </span>
+                      <Link
+                        href={`/foundations/${item.id}`}
+                        className="lab-btn lab-btn-primary"
+                      >
+                        Open mini-lab
+                      </Link>
+                    </div>
+                  </>
+                ) : null}
               </motion.article>
-            ))}
+              );
+            })}
           </div>
         </motion.section>
 

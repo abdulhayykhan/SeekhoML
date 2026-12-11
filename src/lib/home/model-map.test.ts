@@ -63,5 +63,11 @@ describe("home model map", () => {
     for (const item of FOUNDATIONS) {
       expect(item.description.trim().length).toBeGreaterThan(0);
     }
+    expect(FOUNDATIONS.map((item) => item.available)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 });

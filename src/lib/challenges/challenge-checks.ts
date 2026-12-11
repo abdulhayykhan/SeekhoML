@@ -34,6 +34,9 @@
  * about training one step at K = 2, because the WCSS and the test
  * point assignment only exist after training, and the assignment
  * is a cluster, not a class.
+ * checkValueEqualsTarget arrives with the Foundations mini-labs: it
+ * reads a plain live value in `labState.value`, such as the test
+ * share of a split, and passes only when it equals the target.
  */
 
 import type { Challenge } from "@/lib/content/model-content";
@@ -53,6 +56,8 @@ export interface ChallengeLabState {
   hiddenLoss?: number | null;
   accuracy?: number | null;
   prediction?: number | null;
+  /** A plain live value, such as a test share. Only checkValueEqualsTarget reads it. */
+  value?: number | null;
   stepCount: number;
 }
 
@@ -209,6 +214,34 @@ function checkPrediction(
 }
 
 /**
+ * The exact value check, Phase 3 Foundations. It reads only
+ * labState.value and passes when the value equals the target, so a
+ * split share of 0.30 does not pass a target of 0.20.
+ */
+function checkValue(
+  challenge: Challenge,
+  labState: ChallengeLabState,
+): ChallengeCheckResult {
+  const value = labState.value;
+  if (value === undefined || value === null || Number.isNaN(value)) {
+    return {
+      passed: false,
+      message: "No value yet. Set it in the Khelo step, then try again.",
+    };
+  }
+  if (Math.abs(value - challenge.target) < 1e-9) {
+    return {
+      passed: true,
+      message: `Passed. Current value ${value.toFixed(2)} matches the target ${challenge.targetLabel}.`,
+    };
+  }
+  return {
+    passed: false,
+    message: `Not yet. Current value ${value.toFixed(2)} does not match the target ${challenge.targetLabel}. Adjust it in the Khelo step.`,
+  };
+}
+
+/**
  * Run the named checker for one challenge against live lab state.
  * Always returns a result, never throws for a known checker name.
  */
@@ -225,6 +258,8 @@ export function runChallengeCheck(
       return checkAccuracy(challenge, labState);
     case "checkPredictionCorrect":
       return checkPrediction(challenge, labState);
+    case "checkValueEqualsTarget":
+      return checkValue(challenge, labState);
     default:
       return { passed: false, message: NOT_AVAILABLE_MESSAGE };
   }
@@ -256,6 +291,8 @@ export function challengeSolution(challenge: Challenge): string {
         return `To reach ${challenge.targetLabel}, train one step at K = 2 in the Train step with the test point at (5.5, 6.5). At K = 1 the single centroid takes every point, so the test point is assigned to cluster 0.`;
       }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
+    case "checkValueEqualsTarget":
+      return `To reach ${challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
     default:
       return "This challenge opens with a later model, so there is no solution to show yet.";
   }

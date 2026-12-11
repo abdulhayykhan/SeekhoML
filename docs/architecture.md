@@ -21,11 +21,14 @@ Progress is stored in the browser localStorage.
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
+| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split` has a mini-lab; the other three foundations slugs and unknown slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
 `generateStaticParams()` in the lab route returns one param per id in
-`MODEL_IDS`, so all five MVP model slugs are pre-rendered.
+`MODEL_IDS`, so all five MVP model slugs are pre-rendered. The
+foundations route does the same with `FOUNDATION_IDS` from
+`src/lib/foundations/foundations.ts`.
 
 ## App Router layout
 
@@ -55,9 +58,10 @@ CSS variables in `src/app/globals.css`.
 ## LabShell and StepNav
 
 `src/components/lab/LabShell.tsx` is the reusable shell around every
-model lab. It knows nothing about any single model: it receives the model
-title, tagline, model id, and one panel of content per step, and renders
-the five steps in the locked order with their accent colours.
+model lab and foundations mini-lab. It knows nothing about any single
+lab: it receives the title, tagline, lab id, and one panel of content
+per step, and renders the five steps in the locked order with their
+accent colours.
 
 - The current step lives in the `?step=` search param and defaults to
   Dekho.
@@ -198,12 +202,37 @@ by the lab panels:
 ## Progress module
 
 `src/lib/progress/progress.ts` reads and writes the progress store in
-localStorage under the key `seekhoml-progress-v1`. Per model it stores
-completed steps, the best quiz score, and passed challenge ids. Functions:
-`readProgress`, `writeProgress`, `completeStep`, `recordQuizScore`,
-`recordChallengePassed`, `updateProgress`, `completedStepCount`,
+localStorage under the key `seekhoml-progress-v1`. Per lab it stores
+completed steps, the best quiz score, and passed challenge ids. The
+store is keyed by lab id (`LabId`): a model id or a foundations
+mini-lab id from `src/lib/foundations/foundations.ts`, in the one
+store object. Model-only data saved before the mini-labs existed reads
+exactly as before, unknown lab ids are ignored, and
+`findContinueTarget` still tracks model labs only, so "Continue where
+you left off" is unchanged. Functions: `readProgress`, `writeProgress`,
+`completeStep`, `recordQuizScore`, `recordChallengePassed`,
+`updateProgress`, `getLabProgress`, `completedStepCount`,
 `nextIncompleteStep`, `findContinueTarget`. Every function tolerates
 missing or corrupt data and never throws for a storage failure.
+
+## Foundations mini-labs
+
+`src/lib/foundations/foundations.ts` names the four mini-lab ids.
+`src/components/lab/TrainTestSplitLab.tsx` is the first mini-lab, at
+`/foundations/train-test-split`, reusing `LabShell`, `ScatterPlot`,
+`Slider`, `FormulaPanel`, `TrainControls`, `QuizEngine`, and
+`ChallengePanel` in short form. Its maths and content live in
+`src/lib/foundations/train-test-split.ts`: 20 labelled points (11 of
+class 1, 9 of class 0), test share stops at 10, 20, 30, 40, and 50
+percent with evenly spaced test indices, so 80/20 is 16 train and 4
+test. The example model is a memorising lookup: 100% on the train
+points it stored, 50% on the held out test points at every stop,
+because on new points it guesses the most common train label (class
+1) and exactly half of each test set is class 1. The challenge
+`set-test-share-to-20-percent` is checked by `checkValueEqualsTarget`
+against the live test share and passes only at exactly 0.20. The home
+foundations card links to the mini-lab and shows its progress; the
+other three cards stay unlinked until their mini-labs arrive.
 
 ## Model interface
 

@@ -178,6 +178,45 @@ describe("SeekhoML home page", () => {
     expect(screen.getAllByText("Mini-lab")).toHaveLength(4);
   });
 
+  it("links the Train / Test Split card to its mini-lab with progress", async () => {
+    saveProgress({
+      "train-test-split": {
+        completedSteps: ["dekho", "khelo", "samjho"],
+        bestQuizScore: 75,
+        challengesPassed: ["set-test-share-to-20-percent"],
+      },
+    });
+    render(<Home />);
+    const card = screen
+      .getByRole("heading", { name: "Train / Test Split" })
+      .closest("article");
+    expect(card).not.toBeNull();
+    expect(
+      within(card as HTMLElement).getByRole("link", { name: "Open mini-lab" }),
+    ).toHaveAttribute("href", "/foundations/train-test-split");
+    expect(
+      await within(card as HTMLElement).findByText(/3 of 5 mini-lab steps/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByText(/Best quiz score: 75%/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByRole("progressbar", {
+        name: "Train / Test Split progress",
+      }),
+    ).toHaveAttribute("aria-valuenow", "3");
+    for (const title of [
+      "Overfitting vs Underfitting",
+      "Bias and Variance",
+      "How to Read a Loss Curve",
+    ]) {
+      const other = screen.getByRole("heading", { name: title }).closest("article");
+      expect(
+        within(other as HTMLElement).queryByRole("link"),
+      ).toBeNull();
+    }
+  });
+
   it("renders Why SeekhoML is different and the free to use note", () => {
     render(<Home />);
 
@@ -268,7 +307,7 @@ describe("SeekhoML home page", () => {
   it("links all five model cards to their labs", () => {
     render(<Home />);
 
-    expect(screen.getAllByText("Available")).toHaveLength(5);
+    expect(screen.getAllByText("Available")).toHaveLength(6);
     expect(screen.queryAllByText("Coming soon")).toHaveLength(0);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })

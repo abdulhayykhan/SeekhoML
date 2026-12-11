@@ -2,7 +2,7 @@
     "challenges": [
         {
             "check": "checkPredictionCorrect",
-            "description": "Predict the test point (3, 2.5) correctly at K = 3.",
+            "description": "Predict the test point (3, 2.5) correctly at K = 3. Checked values: K must be exactly 3, the test point must be exactly (3, 2.5), and its predicted class.",
             "hint": "Set K to 3 with the test point at (3, 2.5) and check the prediction.",
             "id": "classify-test-point-at-k3",
             "maxSteps": 5,
@@ -12,7 +12,7 @@
         },
         {
             "check": "checkAccuracyAboveTarget",
-            "description": "Choose a K that raises the held-out accuracy to at least 0.90.",
+            "description": "Choose a K that raises the held-out accuracy to at least 0.90. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
             "hint": "Try another K until the held-out accuracy reaches 0.90. Choosing K is not training, so the step count does not gate this challenge.",
             "id": "reach-accuracy-above-0-90",
             "maxSteps": 10,
@@ -22,7 +22,7 @@
         },
         {
             "check": "checkAccuracyAboveTarget",
-            "description": "Choose a K that raises the held-out accuracy to at least 1.0, so every held-out point is right.",
+            "description": "Choose a K that raises the held-out accuracy to at least 1.0, so every held-out point is right. Checked values: the held-out accuracy at your current K only. Any K that reaches the target passes.",
             "hint": "Try K = 3 in the Khelo step. At K = 1 one held-out point is wrong, so the accuracy is only 0.875. Choosing K is not training, so the step count does not gate this challenge.",
             "id": "reach-held-out-accuracy-1-0",
             "maxSteps": 10,

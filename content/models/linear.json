@@ -2,7 +2,7 @@
     "challenges": [
         {
             "check": "checkLossBelowTarget",
-            "description": "Train the line until its mean squared error falls below 0.05.",
+            "description": "Train the line until its mean squared error falls below 0.05. Checked values: the trained MSE and the training step count only.",
             "hint": "Start with a learning rate of 0.01 and use Step to watch the loss fall.",
             "id": "reach-mse-below-0-05",
             "maxSteps": 100,
@@ -12,7 +12,7 @@
         },
         {
             "check": "checkFitHiddenDataset",
-            "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05.",
+            "description": "Fit a line to a hidden dataset until its mean squared error falls below 0.05. Checked values: the hidden loss of your Khelo line or boundary only. Training steps do not count.",
             "hint": "Move the slope and intercept sliders in Khelo until the hidden loss falls below 0.05. Training does not change the hidden loss.",
             "id": "fit-hidden-dataset",
             "maxSteps": 50,
@@ -22,7 +22,7 @@
         },
         {
             "check": "checkLossBelowTarget",
-            "description": "Train the line until its mean squared error falls below 0.03 within 100 steps.",
+            "description": "Train the line until its mean squared error falls below 0.03 within 100 steps. Checked values: the trained MSE and the training step count only.",
             "hint": "Use a learning rate of 0.05 and train in the Train step. The default rate of 0.01 is too slow to reach 0.03 within 100 steps.",
             "id": "reach-mse-below-0-03",
             "maxSteps": 100,

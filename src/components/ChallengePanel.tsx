@@ -64,6 +64,8 @@ export interface ChallengePanelProps {
   onChallengeComplete?: (challengeId: string, passed: boolean) => void;
   /** Called once when the learner gives up, so the lab can save it. */
   onChallengeGivenUp?: (challengeId: string) => void;
+  /** Called when Try again clears a give-up, so the lab can unsave it. */
+  onChallengeRetry?: (challengeId: string) => void;
   onAttempt?: (challengeId: string, passed: boolean, message: string) => void;
 }
 
@@ -91,6 +93,7 @@ export function ChallengePanel({
   givenUpChallengeIds = [],
   onChallengeComplete,
   onChallengeGivenUp,
+  onChallengeRetry,
   onAttempt,
 }: ChallengePanelProps) {
   const session = useLabSession();
@@ -178,6 +181,25 @@ export function ChallengePanel({
     onChallengeGivenUp?.(challenge.id);
   }
 
+  function tryAgain(challenge: Challenge) {
+    const previous = stateFor(challenge.id);
+    if (!previous.givenUp || previous.passed) {
+      return;
+    }
+    setStates((prior) => ({
+      ...prior,
+      [challenge.id]: {
+        ...previous,
+        givenUp: false,
+        solutionOpen: false,
+        lastMessage:
+          "Solution hidden again. Adjust your setup, then check when ready.",
+      },
+    }));
+    pendingFocusRef.current = { id: challenge.id, kind: "status" };
+    onChallengeRetry?.(challenge.id);
+  }
+
   function toggleSolution(challenge: Challenge) {
     const previous = stateFor(challenge.id);
     if (!previous.passed) {
@@ -259,6 +281,9 @@ export function ChallengePanel({
                 </span>
               ) : null}
             </p>
+            <p className="mt-2 text-sm text-muted">
+              {`Attempts used: ${state.attempts}`}
+            </p>
             {state.lastMessage && !state.givenUp ? (
               <p
                 ref={(element) => {
@@ -307,7 +332,18 @@ export function ChallengePanel({
                 </p>
               </div>
             ) : null}
-            {state.givenUp ? null : (
+            {state.givenUp ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button
+                  variant="primary"
+                  accent="test"
+                  onClick={() => tryAgain(challenge)}
+                  aria-label={`Try again on ${challenge.title}`}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : (
               <div className="mt-4 flex flex-wrap gap-3">
                 <Button
                   variant="primary"

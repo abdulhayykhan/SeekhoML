@@ -205,7 +205,7 @@ export const TRAIN_TEST_CHALLENGE: Challenge = {
   id: "set-test-share-to-20-percent",
   title: "Set the test share to 20 percent",
   description:
-    "Use the Test share slider in the Khelo step to set an 80/20 split: 16 train points and 4 test points out of 20. Then check here.",
+    "Use the Test share slider in the Khelo step to set an 80/20 split: 16 train points and 4 test points out of 20. Checked values: the test share only, exactly 20 percent. Then check here.",
   target: 0.2,
   targetLabel: "test share exactly 0.20 (4 of 20 points)",
   maxSteps: 4,

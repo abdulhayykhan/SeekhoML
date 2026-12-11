@@ -2,7 +2,7 @@
     "challenges": [
         {
             "check": "checkPredictionCorrect",
-            "description": "Train the tree to depth 2 and predict the test point (1.5, 4.5) correctly.",
+            "description": "Train the tree to depth 2 and predict the test point (1.5, 4.5) correctly. Checked values: max depth must be exactly 2, the test point must be exactly (1.5, 4.5), and its predicted class from the trained tree.",
             "hint": "Train two steps at max depth 2, then check the prediction of the test point (1.5, 4.5).",
             "id": "classify-test-point-at-depth-2",
             "maxSteps": 5,
@@ -12,7 +12,7 @@
         },
         {
             "check": "checkAccuracyAboveTarget",
-            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 0.90.",
+            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 0.90. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
             "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 0.90. Training step count does not gate this challenge.",
             "id": "reach-tree-accuracy-above-0-90",
             "maxSteps": 10,
@@ -22,7 +22,7 @@
         },
         {
             "check": "checkAccuracyAboveTarget",
-            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 1.0, so every held-out point is right.",
+            "description": "Train the tree to depth 2 so the held-out accuracy reaches at least 1.0, so every held-out point is right. Checked values: max depth must be exactly 2, and the held-out accuracy of the trained tree.",
             "hint": "Train two steps at max depth 2 until the held-out accuracy reaches 1.0. A stump at depth 1 only reaches 0.75. Training step count does not gate this challenge.",
             "id": "reach-tree-held-out-accuracy-1-0",
             "maxSteps": 10,

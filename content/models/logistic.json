@@ -2,7 +2,7 @@
     "challenges": [
         {
             "check": "checkLossBelowTarget",
-            "description": "Train the boundary until its log loss falls below 0.20.",
+            "description": "Train the boundary until its log loss falls below 0.20. Checked values: the trained log loss and the training step count only.",
             "hint": "Start with a learning rate of 0.5 and use Step to watch the loss fall.",
             "id": "reach-log-loss-below-0-20",
             "maxSteps": 100,
@@ -12,7 +12,7 @@
         },
         {
             "check": "checkFitHiddenDataset",
-            "description": "Fit a boundary to a hidden dataset until its log loss falls below 0.20.",
+            "description": "Fit a boundary to a hidden dataset until its log loss falls below 0.20. Checked values: the hidden loss of your Khelo line or boundary only. Training steps do not count.",
             "hint": "Move the weight and bias sliders in Khelo until the hidden loss falls below 0.20. Training does not change the hidden loss.",
             "id": "fit-hidden-dataset",
             "maxSteps": 50,
@@ -22,7 +22,7 @@
         },
         {
             "check": "checkLossBelowTarget",
-            "description": "Train the boundary until its log loss falls below 0.15 within 100 steps.",
+            "description": "Train the boundary until its log loss falls below 0.15 within 100 steps. Checked values: the trained log loss and the training step count only.",
             "hint": "Use a learning rate of 1 and train in the Train step. The default rate of 0.5 is too slow to reach 0.15 within 100 steps.",
             "id": "reach-log-loss-below-0-15",
             "maxSteps": 100,

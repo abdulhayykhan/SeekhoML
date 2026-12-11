@@ -29,6 +29,7 @@ import {
   readProgress,
   recordChallengeGivenUp,
   recordChallengePassed,
+  recordChallengeRetry,
   recordLastActive,
   recordQuizScore,
   recordTrainedState,
@@ -48,6 +49,8 @@ export interface LabProgress {
   handleChallengeGivenUp: (challengeId: string) => void;
   /** Save the trained state snapshot, audit B3, through the same read-modify-write path. */
   handleTrainedState: (snapshot: TrainedStateSnapshot | null) => void;
+  /** Clear a saved give-up, audit B15 Try again. */
+  handleChallengeRetry: (challengeId: string) => void;
 }
 
 export function useLabProgress(labId: LabId): LabProgress {
@@ -152,6 +155,13 @@ export function useLabProgress(labId: LabId): LabProgress {
     [apply, labId],
   );
 
+  const handleChallengeRetry = useCallback(
+    (challengeId: string) => {
+      apply((store) => recordChallengeRetry(store, labId, challengeId));
+    },
+    [apply, labId],
+  );
+
   return {
     progress,
     storageFailed,
@@ -161,5 +171,6 @@ export function useLabProgress(labId: LabId): LabProgress {
     handleChallengeComplete,
     handleChallengeGivenUp,
     handleTrainedState,
+    handleChallengeRetry,
   };
 }

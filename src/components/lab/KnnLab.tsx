@@ -93,6 +93,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
     handleTrainedState,
   } = useLabProgress("knn");
 
@@ -560,6 +561,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
               accuracy: heldOutAccuracy,
               prediction: samjho.prediction,
               stepCount: revealedCount,
+              setup: { k, testPoint },
             }}
             passedChallengeIds={
               getModelProgress(progress, "knn").challengesPassed
@@ -569,6 +571,7 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "knn").challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

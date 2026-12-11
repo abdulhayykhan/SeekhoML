@@ -211,6 +211,7 @@ describe("decision tree challenges", () => {
       loss: 0.1667,
       accuracy: 0.75,
       stepCount: 1,
+      setup: { maxDepth: 2 },
     });
     expect(failed.passed).toBe(false);
     expect(failed.message).toMatch(/Train another step/);
@@ -218,6 +219,7 @@ describe("decision tree challenges", () => {
       loss: 0,
       accuracy: 1,
       stepCount: 2,
+      setup: { maxDepth: 2 },
     });
     expect(passed.passed).toBe(true);
   });
@@ -227,6 +229,7 @@ describe("decision tree challenges", () => {
       loss: 0.1667,
       prediction: 0,
       stepCount: 1,
+      setup: { maxDepth: 2, testPoint: { x: 1.5, y: 4.5 } },
     });
     expect(failed.passed).toBe(false);
     expect(failed.message).toMatch(/Train another step/);
@@ -234,16 +237,17 @@ describe("decision tree challenges", () => {
       loss: 0,
       prediction: 1,
       stepCount: 2,
+      setup: { maxDepth: 2, testPoint: { x: 1.5, y: 4.5 } },
     });
     expect(passed.passed).toBe(true);
   });
 
   it("says no accuracy or prediction yet for the tree challenges before training", () => {
     expect(
-      runChallengeCheck(treeAccuracy, { loss: null, stepCount: 0 }).message,
+      runChallengeCheck(treeAccuracy, { loss: null, stepCount: 0, setup: { maxDepth: 2 } }).message,
     ).toMatch(/Train two steps/);
     expect(
-      runChallengeCheck(treePrediction, { loss: null, stepCount: 0 }).message,
+      runChallengeCheck(treePrediction, { loss: null, stepCount: 0, setup: { maxDepth: 2, testPoint: { x: 1.5, y: 4.5 } } }).message,
     ).toMatch(/Train two steps/);
   });
 
@@ -273,12 +277,14 @@ describe("k-means challenges", () => {
     const passed = runChallengeCheck(wcssChallenge, {
       loss: 11,
       stepCount: 1,
+      setup: { k: 2 },
     });
     expect(passed.passed).toBe(true);
     expect(passed.message).toMatch(/11.0000 is below the target 12/);
     const failed = runChallengeCheck(wcssChallenge, {
       loss: 26,
       stepCount: 0,
+      setup: { k: 2 },
     });
     expect(failed.passed).toBe(false);
   });
@@ -287,6 +293,7 @@ describe("k-means challenges", () => {
     const failed = runChallengeCheck(wcssChallenge, {
       loss: 11,
       stepCount: 11,
+      setup: { k: 2 },
     });
     expect(failed.passed).toBe(false);
     expect(failed.message).toMatch(/Over the step limit/);
@@ -297,14 +304,16 @@ describe("k-means challenges", () => {
       loss: 107,
       prediction: 0,
       stepCount: 1,
+      setup: { k: 1, testPoint: { x: 5.5, y: 6.5 } },
     });
     expect(failed.passed).toBe(false);
-    expect(failed.message).toMatch(/assigned to cluster 0/);
-    expect(failed.message).toMatch(/Train one step at K = 2/);
+    expect(failed.message).toMatch(/exact setup stated/);
+    expect(failed.message).toMatch(/K = 2/);
     const passed = runChallengeCheck(clusterChallenge, {
       loss: 11,
       prediction: 1,
       stepCount: 1,
+      setup: { k: 2, testPoint: { x: 5.5, y: 6.5 } },
     });
     expect(passed.passed).toBe(true);
     expect(passed.message).toMatch(/assigned to cluster 1/);
@@ -312,7 +321,7 @@ describe("k-means challenges", () => {
 
   it("says no prediction yet for the cluster challenge before training", () => {
     expect(
-      runChallengeCheck(clusterChallenge, { loss: null, stepCount: 0 })
+      runChallengeCheck(clusterChallenge, { loss: null, stepCount: 0, setup: { k: 2, testPoint: { x: 5.5, y: 6.5 } } })
         .message,
     ).toMatch(/Train one step at K = 2/);
   });
@@ -412,13 +421,14 @@ describe("phase 5 third challenges", () => {
   it("talks about training, not choosing K, for the perfect tree accuracy challenge", () => {
     const treePerfect = cases[3].challenge;
     expect(
-      runChallengeCheck(treePerfect, { loss: null, stepCount: 0 }).message,
+      runChallengeCheck(treePerfect, { loss: null, stepCount: 0, setup: { maxDepth: 2 } }).message,
     ).toMatch(/Train two steps/);
     expect(
       runChallengeCheck(treePerfect, {
         loss: null,
         accuracy: 0.75,
         stepCount: 1,
+        setup: { maxDepth: 2 },
       }).message,
     ).toMatch(/Train another step/);
   });

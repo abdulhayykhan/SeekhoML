@@ -382,7 +382,7 @@ export const LOSS_CURVE_CHALLENGE: Challenge = {
   id: "choose-epoch-with-lowest-validation-loss",
   title: "Choose the epoch with the lowest validation loss",
   description:
-    "In the Khelo step, choose the Train falling, validation rising curve and scrub the Epoch slider to the epoch where validation loss is lowest. Then check here.",
+    "In the Khelo step, choose the Train falling, validation rising curve and scrub the Epoch slider to the epoch where validation loss is lowest. Checked values: the curve and epoch only, exactly the overfitting curve at epoch 5. Then check here.",
   target: 5,
   targetLabel: "epoch exactly 5 on the overfitting curve (validation loss 0.5000, the lowest)",
   maxSteps: 10,

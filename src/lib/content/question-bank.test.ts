@@ -457,6 +457,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
         loss: null,
         accuracy: stumpAccuracy,
         stepCount: 1,
+        setup: { maxDepth: 2 },
       }).passed,
     ).toBe(false);
     expect(
@@ -464,6 +465,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
         loss: null,
         accuracy: fullAccuracy,
         stepCount: 2,
+        setup: { maxDepth: 2 },
       }).passed,
     ).toBe(true);
     expect(
@@ -471,6 +473,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
         loss: null,
         accuracy: 0.99,
         stepCount: 2,
+        setup: { maxDepth: 2 },
       }).passed,
     ).toBe(false);
   });
@@ -491,7 +494,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
     const first = kmeans.trainStep(initial, KMEANS_DATASET);
     expect(first.loss).toBeCloseTo(11, 10);
     expect(
-      runChallengeCheck(challenge, { loss: first.loss, stepCount: 1 })
+      runChallengeCheck(challenge, { loss: first.loss, stepCount: 1, setup: { k: 2 } })
         .passed,
     ).toBe(true);
     // Before training the WCSS is 26, above the target, so it fails.
@@ -499,6 +502,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
       runChallengeCheck(challenge, {
         loss: kmeans.loss(initial, KMEANS_DATASET),
         stepCount: 0,
+        setup: { k: 2 },
       }).passed,
     ).toBe(false);
     // A second step keeps the WCSS at 11 but breaks the 1 step
@@ -506,7 +510,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
     const second = kmeans.trainStep(first.state, KMEANS_DATASET);
     expect(second.loss).toBeCloseTo(11, 10);
     expect(
-      runChallengeCheck(challenge, { loss: second.loss, stepCount: 2 })
+      runChallengeCheck(challenge, { loss: second.loss, stepCount: 2, setup: { k: 2 } })
         .passed,
     ).toBe(false);
     // At K = 1 one step lands on the overall mean with WCSS 107.
@@ -516,7 +520,7 @@ describe("new challenges, Phase 5 Step 5.1", () => {
     );
     expect(single.loss).toBeCloseTo(107, 10);
     expect(
-      runChallengeCheck(challenge, { loss: single.loss, stepCount: 1 })
+      runChallengeCheck(challenge, { loss: single.loss, stepCount: 1, setup: { k: 1 } })
         .passed,
     ).toBe(false);
   });

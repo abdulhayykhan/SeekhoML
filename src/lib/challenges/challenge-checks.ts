@@ -71,6 +71,76 @@ export interface ChallengeLabState {
   /** A plain live value, such as a test share. Only checkValueEqualsTarget reads it. */
   value?: number | null;
   stepCount: number;
+  /** Current K, max depth, and test point, for setup enforcement. */
+  setup?: {
+    k?: number;
+    maxDepth?: number;
+    testPoint?: { x: number; y: number };
+  };
+}
+
+interface RequiredSetup {
+  k?: number;
+  maxDepth?: number;
+  testPoint?: { x: number; y: number };
+  label: string;
+}
+
+/** Exact setups stated in challenge text, audit B6. */
+const REQUIRED_SETUP: Record<string, RequiredSetup> = {
+  "classify-test-point-at-k3": {
+    k: 3,
+    testPoint: { x: 3, y: 2.5 },
+    label: "K = 3 with the test point at (3, 2.5)",
+  },
+  "classify-test-point-at-depth-2": {
+    maxDepth: 2,
+    testPoint: { x: 1.5, y: 4.5 },
+    label: "max depth 2 with the test point at (1.5, 4.5)",
+  },
+  "reach-tree-accuracy-above-0-90": {
+    maxDepth: 2,
+    label: "max depth 2",
+  },
+  "reach-tree-held-out-accuracy-1-0": {
+    maxDepth: 2,
+    label: "max depth 2",
+  },
+  "reach-wcss-below-12": { k: 2, label: "K = 2" },
+  "reach-wcss-below-12-in-1-step": { k: 2, label: "K = 2" },
+  "assign-test-point-to-cluster-1": {
+    k: 2,
+    testPoint: { x: 5.5, y: 6.5 },
+    label: "K = 2 with the test point at (5.5, 6.5)",
+  },
+};
+
+function setupFailure(
+  challenge: Challenge,
+  labState: ChallengeLabState,
+): ChallengeCheckResult | null {
+  const required = REQUIRED_SETUP[challenge.id];
+  if (!required) {
+    return null;
+  }
+  const setup = labState.setup;
+  const pointMatches =
+    required.testPoint === undefined ||
+    (setup?.testPoint !== undefined &&
+      Math.abs(setup.testPoint.x - required.testPoint.x) < 1e-9 &&
+      Math.abs(setup.testPoint.y - required.testPoint.y) < 1e-9);
+  const matches =
+    (required.k === undefined || setup?.k === required.k) &&
+    (required.maxDepth === undefined ||
+      setup?.maxDepth === required.maxDepth) &&
+    pointMatches;
+  if (matches) {
+    return null;
+  }
+  return {
+    passed: false,
+    message: `Not yet. This challenge checks the exact setup stated in its text: ${required.label}. Your current setup is different, so set that up in Khelo, train again if needed, then check.`,
+  };
 }
 
 export interface ChallengeCheckResult {
@@ -269,6 +339,10 @@ export function runChallengeCheck(
   challenge: Challenge,
   labState: ChallengeLabState,
 ): ChallengeCheckResult {
+  const failure = setupFailure(challenge, labState);
+  if (failure) {
+    return failure;
+  }
   switch (challenge.check) {
     case "checkLossBelowTarget":
       return checkLoss(challenge, labState, "");

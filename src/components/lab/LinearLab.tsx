@@ -136,6 +136,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
     handleTrainedState,
   } = useLabProgress("linear");
 
@@ -814,6 +815,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "linear").challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

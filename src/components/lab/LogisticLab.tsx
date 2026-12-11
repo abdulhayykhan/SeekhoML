@@ -143,6 +143,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
     handleTrainedState,
   } = useLabProgress("logistic");
 
@@ -821,6 +822,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "logistic").challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

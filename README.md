@@ -730,6 +730,22 @@ with interactive challenges.
   SonarCloud quality gate is checked after the push, as for every
   push to `main`.
 
+- **Audit fix pass, group 3 (part 4, B6 and B15): done.** Challenge
+  checkers now enforce the exact setup their text states. The KNN
+  prediction challenge fails at a different K or a moved test
+  point, the Decision Tree challenges fail at max depth 3 or a
+  moved test point, and the K-Means challenges fail at K = 3 or a
+  moved test point, each naming the stated setup. All 19
+  challenges were audited: every model challenge description now
+  states its checked values, and challenges that allow any
+  setting, such as KNN held-out accuracy at any K, say so. The
+  foundations challenges state their exact checked value too.
+  Challenge cards show attempts used, and Try again after giving
+  up clears the saved give-up, hides the solution again, and
+  keeps the attempt count. 970 tests in 95 files passing with
+  typecheck, lint, and build. The SonarCloud quality gate is
+  checked after the push, as for every push to `main`.
+
 ## The five steps
 
 Every lab follows the same five steps, in this order, each with a locked

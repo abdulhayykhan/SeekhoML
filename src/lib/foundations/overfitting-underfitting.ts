@@ -283,7 +283,7 @@ export const OVERFITTING_CHALLENGE: Challenge = {
   id: "choose-degree-with-lowest-test-error",
   title: "Choose the degree with the lowest test error",
   description:
-    "Use the Polynomial degree slider in the Khelo step to choose the degree with the lowest test MSE on the 7 held out points. Then check here.",
+    "Use the Polynomial degree slider in the Khelo step to choose the degree with the lowest test MSE on the 7 held out points. Checked values: the polynomial degree only, exactly 2. Then check here.",
   target: 2,
   targetLabel: "degree exactly 2 (test MSE 0.0179, the lowest)",
   maxSteps: 7,

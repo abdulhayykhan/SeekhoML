@@ -101,6 +101,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
     handleTrainedState,
   } = useLabProgress("kmeans");
 
@@ -617,6 +618,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
               loss: trainedLoss,
               prediction: trainedPrediction,
               stepCount: trainState.step,
+              setup: { k, testPoint },
             }}
             passedChallengeIds={
               getModelProgress(progress, "kmeans").challengesPassed
@@ -626,6 +628,7 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "kmeans").challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

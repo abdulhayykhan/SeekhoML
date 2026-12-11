@@ -2,7 +2,7 @@
     "challenges": [
         {
             "check": "checkLossBelowTarget",
-            "description": "Train at K = 2 until the WCSS falls below 12.",
+            "description": "Train at K = 2 until the WCSS falls below 12. Checked values: K must be exactly 2, the trained WCSS, and the training step count.",
             "hint": "Train one step at K = 2 in the Train step and watch the WCSS fall from 26 to 11.",
             "id": "reach-wcss-below-12",
             "maxSteps": 10,
@@ -12,7 +12,7 @@
         },
         {
             "check": "checkPredictionCorrect",
-            "description": "Train at K = 2 and assign the test point (5.5, 6.5) to cluster 1.",
+            "description": "Train at K = 2 and assign the test point (5.5, 6.5) to cluster 1. Checked values: K must be exactly 2, the test point must be exactly (5.5, 6.5), and its assigned cluster from the trained centroids.",
             "hint": "Train one step at K = 2 in the Train step, then check the prediction of the test point (5.5, 6.5).",
             "id": "assign-test-point-to-cluster-1",
             "maxSteps": 5,
@@ -22,7 +22,7 @@
         },
         {
             "check": "checkLossBelowTarget",
-            "description": "Train at K = 2 so the WCSS falls below 12 in at most 1 training step.",
+            "description": "Train at K = 2 so the WCSS falls below 12 in at most 1 training step. Checked values: K must be exactly 2, the trained WCSS, and the training step count.",
             "hint": "Reset training, set K = 2, and train exactly one step in the Train step. The WCSS falls from 26 to 11 in that first step, and a second step breaks the limit.",
             "id": "reach-wcss-below-12-in-1-step",
             "maxSteps": 1,

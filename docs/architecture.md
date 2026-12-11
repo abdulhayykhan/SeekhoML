@@ -406,6 +406,12 @@ by the lab panels:
   the challenge is passed, including a pass seeded from saved
   progress, through a View solution toggle that never re-reports
   the pass, or after giving up, which shows it straight away.
+  Audit B6: checkers enforce an exact setup stated in challenge
+  text through `labState.setup` (K, max depth, test point), and
+  every challenge description states its checked values. Audit
+  B15: cards show attempts used, and Try again after giving up
+  clears the saved give-up through `recordChallengeRetry`, hides
+  the solution, and keeps attempts.
 - `Logo.tsx`: the SeekhoML mark and wordmark.
 - `src/components/ui/`: `Button`, `Card`, `Slider`.
 

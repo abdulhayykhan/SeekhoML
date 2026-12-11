@@ -107,6 +107,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
     handleTrainedState,
   } = useLabProgress("decision-tree");
 
@@ -708,6 +709,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
               accuracy: effectiveAccuracy,
               prediction: effectivePrediction,
               stepCount: effectiveStep,
+              setup: { maxDepth, testPoint },
             }}
             passedChallengeIds={
               getModelProgress(progress, "decision-tree").challengesPassed
@@ -717,6 +719,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
               getModelProgress(progress, "decision-tree").challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

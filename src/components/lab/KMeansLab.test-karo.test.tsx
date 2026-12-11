@@ -185,7 +185,7 @@ describe("KMeansLab Test Karo, Phase 3", () => {
       }),
     );
 
-    expect(screen.getByText(/No prediction yet/)).toBeInTheDocument();
+    expect(screen.getByText(/exact setup stated.*K = 2/)).toBeInTheDocument();
     expect(screen.queryByText("Passed")).not.toBeInTheDocument();
   });
 
@@ -214,16 +214,14 @@ describe("KMeansLab Test Karo, Phase 3", () => {
       }),
     );
     expect(
-      screen.getByText(/Current loss 107.0000 is not below the target 12/),
+      screen.getByText(/exact setup stated.*K = 2/),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", {
         name: "Check Assign the test point to cluster 1",
       }),
     );
-    expect(
-      screen.getByText(/assigned to cluster 0, but its true cluster is 1/),
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/exact setup stated/)).toHaveLength(2);
     expect(screen.getAllByText(/Not yet/)).toHaveLength(2);
     expect(savedProgress().kmeans?.challengesPassed ?? []).toEqual([]);
   });

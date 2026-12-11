@@ -318,7 +318,7 @@ export const BIAS_VARIANCE_CHALLENGE: Challenge = {
   id: "choose-flexibility-with-lowest-total-error",
   title: "Choose the flexibility with the lowest total error",
   description:
-    "Use the Flexibility slider in the Khelo step to choose the flexibility with the lowest total expected squared error across the 8 training sets. Then check here.",
+    "Use the Flexibility slider in the Khelo step to choose the flexibility with the lowest total expected squared error across the 8 training sets. Checked values: the flexibility only, exactly 3. Then check here.",
   target: 3,
   targetLabel:
     "flexibility exactly 3 (average nearest 3, total 6.3333, the lowest)",

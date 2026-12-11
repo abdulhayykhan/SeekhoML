@@ -325,6 +325,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
   } = useLabProgress(LAB_ID);
 
   const [dekhoCurve, setDekhoCurve] = useState<CurveId>("falling");
@@ -688,6 +689,7 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
               getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

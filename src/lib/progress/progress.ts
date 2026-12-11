@@ -703,6 +703,30 @@ export function recordChallengeGivenUp(
 }
 
 /**
+ * Return a copy of the store with one given-up challenge cleared,
+ * audit B15 Try again. The Test step stays complete if it already
+ * was, and a passed challenge is never touched. The input store
+ * is not changed.
+ */
+export function recordChallengeRetry(
+  store: ProgressStore,
+  labId: LabId,
+  challengeId: string,
+): ProgressStore {
+  const model = getModelProgress(store, labId);
+  const challengesGivenUp = (model.challengesGivenUp ?? []).filter(
+    (challenge) => challenge !== challengeId.trim(),
+  );
+  const next: ModelProgress = { ...model };
+  if (challengesGivenUp.length > 0) {
+    next.challengesGivenUp = challengesGivenUp;
+  } else {
+    delete next.challengesGivenUp;
+  }
+  return { ...store, [labId]: next };
+}
+
+/**
  * Read the saved store, apply an update to one model, and write the
  * result back. Returns the new store. The update still returns in
  * memory when the write fails, so the lab keeps working when storage

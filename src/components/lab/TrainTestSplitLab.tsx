@@ -70,6 +70,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
     handleQuizComplete,
     handleChallengeComplete,
     handleChallengeGivenUp,
+    handleChallengeRetry,
   } = useLabProgress(LAB_ID);
 
   const [dekhoStage, setDekhoStage] = useState(1);
@@ -317,6 +318,7 @@ export function TrainTestSplitLab({ initialStep }: { initialStep: StepId }) {
               getLabProgress(progress, LAB_ID).challengesGivenUp ?? []
             }
             onChallengeGivenUp={handleChallengeGivenUp}
+            onChallengeRetry={handleChallengeRetry}
           />
         </div>
       </div>

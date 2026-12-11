@@ -205,16 +205,42 @@ describe("SeekhoML home page", () => {
         name: "Train / Test Split progress",
       }),
     ).toHaveAttribute("aria-valuenow", "3");
-    for (const title of [
-      "Overfitting vs Underfitting",
-      "Bias and Variance",
-      "How to Read a Loss Curve",
-    ]) {
+    for (const title of ["Bias and Variance", "How to Read a Loss Curve"]) {
       const other = screen.getByRole("heading", { name: title }).closest("article");
       expect(
         within(other as HTMLElement).queryByRole("link"),
       ).toBeNull();
     }
+  });
+
+  it("links the Overfitting vs Underfitting card to its mini-lab with progress", async () => {
+    saveProgress({
+      "overfitting-underfitting": {
+        completedSteps: ["dekho", "khelo"],
+        bestQuizScore: 100,
+        challengesPassed: ["choose-degree-with-lowest-test-error"],
+      },
+    });
+    render(<Home />);
+    const card = screen
+      .getByRole("heading", { name: "Overfitting vs Underfitting" })
+      .closest("article");
+    expect(card).not.toBeNull();
+    expect(
+      within(card as HTMLElement).getByRole("link", { name: "Open mini-lab" }),
+    ).toHaveAttribute("href", "/foundations/overfitting-underfitting");
+    expect(within(card as HTMLElement).getByText("Available")).toBeInTheDocument();
+    expect(
+      await within(card as HTMLElement).findByText(/2 of 5 mini-lab steps/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByText(/Best quiz score: 100%/),
+    ).toBeInTheDocument();
+    expect(
+      within(card as HTMLElement).getByRole("progressbar", {
+        name: "Overfitting vs Underfitting progress",
+      }),
+    ).toHaveAttribute("aria-valuenow", "2");
   });
 
   it("renders Why SeekhoML is different and the free to use note", () => {
@@ -307,7 +333,7 @@ describe("SeekhoML home page", () => {
   it("links all five model cards to their labs", () => {
     render(<Home />);
 
-    expect(screen.getAllByText("Available")).toHaveLength(6);
+    expect(screen.getAllByText("Available")).toHaveLength(7);
     expect(screen.queryAllByText("Coming soon")).toHaveLength(0);
     const linearCard = screen
       .getByRole("heading", { name: "Linear Regression" })

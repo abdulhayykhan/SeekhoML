@@ -151,7 +151,18 @@ Live site: https://seekhoml.vercel.app/
   on 20 points where a memorising lookup scores 100% on train and
   50% on test at every test share stop (10 to 50 percent). The home
   card links to `/foundations/train-test-split` and shows progress.
-  The other three mini-labs are not started.
+
+  Foundations mini-lab 2, Overfitting vs Underfitting, is done: a
+  short five-step mini-lab at `/foundations/overfitting-underfitting`
+  where a polynomial degree slider (0 to 7) fits 8 train points by
+  least squares and is scored on 7 held out test points. Train MSE
+  falls at every degree, from 5.6875 at degree 0 to exactly 0 at
+  degree 7, while test MSE makes a U: 3.5625 at degree 0, 3.5648
+  at degree 1 (underfitting), lowest at degree 2 with 0.0179 (good
+  fit), then rising at every higher degree to 1.1021 at degree 7
+  (overfitting, memorising the train points). The home card links
+  to the mini-lab and shows progress. The other two mini-labs are
+  not started.
 
 ## The five steps
 
@@ -196,9 +207,18 @@ is a memorising lookup: it scores 100% on the train points it stored and
 50% on the held out test points at every slider stop, because on new
 points it can only guess the most common train label. Test Karo has a
 4 question quiz and one challenge, set the test share to exactly 20
-percent. The other three foundations mini-labs arrive in later steps;
-their slugs and any unknown `/foundations/[slug]` show a Coming soon
-page.
+percent. Overfitting vs Underfitting is live at
+`/foundations/overfitting-underfitting`: a short five-step mini-lab
+that fits polynomials of degree 0 to 7 to 8 train points,
+(0, 8), (1, 3), (2, 3), (3, 1), (4, 1), (5, 3), (6, 4), (7, 7), by
+least squares and scores each fit on 7 held out test points between
+them. Degree 0 and 1 underfit (test MSE 3.5625 and 3.5648), degree
+2 is the good fit with the lowest test MSE, 0.0179, and degree 3
+and above overfit, up to degree 7 with train MSE exactly 0 and
+test MSE 1.1021. Test Karo has a 4 question quiz and one challenge,
+choose the degree with the lowest test error. The other two
+foundations mini-labs arrive in later steps; their slugs and any
+unknown `/foundations/[slug]` show a Coming soon page.
 
 ## Home page
 

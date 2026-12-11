@@ -5,8 +5,10 @@
  * All five models are marked available, and they link to a lab page,
  * at /models/linear, /models/logistic, /models/decision-tree,
  * /models/knn, and /models/kmeans. The Train / Test Split mini-lab
- * is available at /foundations/train-test-split. The other three
- * foundations mini-labs arrive in later steps and stay unlinked.
+ * is available at /foundations/train-test-split and the
+ * Overfitting vs Underfitting mini-lab at
+ * /foundations/overfitting-underfitting. The other two foundations
+ * mini-labs arrive in later steps and stay unlinked.
  */
 
 import type { FoundationId } from "../foundations/foundations";
@@ -80,7 +82,7 @@ export const FOUNDATIONS: readonly FoundationEntry[] = [
     title: "Overfitting vs Underfitting",
     description:
       "Spot a model that memorises the training data and one that misses the pattern.",
-    available: false,
+    available: true,
   },
   {
     id: "bias-variance",

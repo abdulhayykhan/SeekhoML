@@ -65,7 +65,7 @@ describe("home model map", () => {
     }
     expect(FOUNDATIONS.map((item) => item.available)).toEqual([
       true,
-      false,
+      true,
       false,
       false,
     ]);

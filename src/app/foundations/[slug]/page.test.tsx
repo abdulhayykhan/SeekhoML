@@ -22,6 +22,16 @@ describe("foundations route", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the Overfitting vs Underfitting mini-lab", async () => {
+    await renderFoundation("overfitting-underfitting");
+    expect(
+      screen.getByRole("heading", { name: "Overfitting vs Underfitting" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Lab steps" }),
+    ).toBeInTheDocument();
+  });
+
   it("starts on the step given by the search param", async () => {
     await renderFoundation("train-test-split", "khelo");
     expect(screen.getByText("Step 2 of 5")).toBeInTheDocument();

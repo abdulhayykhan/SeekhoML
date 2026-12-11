@@ -21,7 +21,7 @@ Progress is stored in the browser localStorage.
 | `/design-system` | Live theme reference: tokens, step accents, buttons, cards, chart series, sliders |
 | `/models/[slug]` | Lab for one model, step from the `?step=` search param. `linear`, `logistic`, `decision-tree`, `knn`, and `kmeans` have labs; other slugs show a Coming soon page |
 | `/models/k-means` | Permanent redirect to `/models/kmeans`, defined in `next.config.ts`, so the guessed hyphenated slug opens the K-Means lab |
-| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split` has a mini-lab; the other three foundations slugs and unknown slugs show a Coming soon page |
+| `/foundations/[slug]` | Mini-lab for one foundations topic, step from the `?step=` search param. `train-test-split` and `overfitting-underfitting` have mini-labs; the other two foundations slugs and unknown slugs show a Coming soon page |
 | `/icon.svg` | Site icon, from `src/app/icon.svg` |
 | `/apple-icon.svg` | Apple touch icon, from `public/apple-icon.svg` |
 
@@ -231,8 +231,29 @@ because on new points it guesses the most common train label (class
 1) and exactly half of each test set is class 1. The challenge
 `set-test-share-to-20-percent` is checked by `checkValueEqualsTarget`
 against the live test share and passes only at exactly 0.20. The home
-foundations card links to the mini-lab and shows its progress; the
-other three cards stay unlinked until their mini-labs arrive.
+foundations card links to the mini-lab and shows its progress.
+
+`src/components/lab/OverfittingUnderfittingLab.tsx` is the second
+mini-lab, at `/foundations/overfitting-underfitting`, reusing
+`LabShell`, `ScatterPlot`, `Slider`, `FormulaPanel`, `LossChart`,
+`TrainControls`, `QuizEngine`, and `ChallengePanel` in short form.
+Its maths and content live in
+`src/lib/foundations/overfitting-underfitting.ts`: least squares
+polynomial fits (Householder QR of the Vandermonde matrix) of
+degree 0 to 7 to 8 train points, (0, 8), (1, 3), (2, 3), (3, 1),
+(4, 1), (5, 3), (6, 4), (7, 7), scored on 7 held out test points
+between them. Train MSE falls at every degree, from 5.6875 at
+degree 0 to exactly 0 at degree 7, where 8 coefficients pass
+through all 8 train points. Test MSE makes a U: 3.5625 at degree
+0 and 3.5648 at degree 1 (underfitting), lowest at degree 2 with
+0.0179 (good fit, exact coefficients 22/3 - (74/21) x + (1/2)
+x^2), then rising at every higher degree to 1.1021 at degree 7
+(overfitting). The challenge
+`choose-degree-with-lowest-test-error` is checked by
+`checkValueEqualsTarget` against the live degree and passes only
+at degree 2. The home foundations card links to the mini-lab and
+shows its progress; the other two cards stay unlinked until their
+mini-labs arrive.
 
 ## Model interface
 

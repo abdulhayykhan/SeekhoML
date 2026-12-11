@@ -292,6 +292,9 @@ export function challengeSolution(challenge: Challenge): string {
       }
       return `To reach ${challenge.targetLabel}, set K to 3 in the Khelo step with the test point at (3, 2.5). At K = 1 the nearest neighbour alone decides, and at K = 3 the vote of the three nearest neighbours decides.`;
     case "checkValueEqualsTarget":
+      if (challenge.id === "choose-degree-with-lowest-test-error") {
+        return `To reach ${challenge.targetLabel}, set the Polynomial degree slider in the Khelo step to 2. Degree 1 underfits with test MSE 3.5648 and degree 7 memorises the train points with test MSE 1.1021, while degree 2 has the lowest test MSE, 0.0179.`;
+      }
       return `To reach ${challenge.targetLabel}, set the control in the Khelo step to the exact target value, then check again. Near values do not pass.`;
     default:
       return "This challenge opens with a later model, so there is no solution to show yet.";

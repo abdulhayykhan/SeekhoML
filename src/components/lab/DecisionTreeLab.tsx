@@ -546,6 +546,7 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
+            lossLabel="Classification error"
           />
         </div>
       </div>

@@ -18,7 +18,7 @@ describe("Overfitting vs Underfitting mini-lab", () => {
     // Starts on the good fit stage, degree 2.
     expect(screen.getByText(/Degree 2: good fit/)).toBeInTheDocument();
     expect(screen.getByText(/Train MSE: 0\.4345/)).toBeInTheDocument();
-    expect(screen.getByText(/Test MSE: 0\.0179/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Test MSE: 0\.0179/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /Degree 1: underfitting/ }));
     expect(screen.getByText(/Train MSE: 5\.6845/)).toBeInTheDocument();
     expect(screen.getByText(/Test MSE: 3\.5648/)).toBeInTheDocument();
@@ -56,7 +56,7 @@ describe("Overfitting vs Underfitting mini-lab", () => {
     fireEvent.click(screen.getByRole("button", { name: "Step" }));
     expect(screen.getByText(/Step 2 of 7: degree 2, good fit/)).toBeInTheDocument();
     expect(screen.getByText(/Train MSE: 0\.4345/)).toBeInTheDocument();
-    expect(screen.getByText(/Test MSE: 0\.0179/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Test MSE: 0\.0179/).length).toBeGreaterThan(0);
     for (let index = 0; index < 5; index += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Step" }));
     }

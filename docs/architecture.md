@@ -184,7 +184,29 @@ by the lab panels:
   nearest neighbours. A visual state with `centroids` draws amber
   crosses for the K-Means centroids, and a visual state with its own
   `pointClasses` colours the points by cluster for that stage only.
-- `LossChart.tsx`: the live loss curve from the training loss history.
+- `LossChart.tsx`: the live loss curve from one plotted history,
+  upgraded in Phase 4 Step 4.2. Hover, tap, or click a point to
+  read its exact step and value, or use the inspect slider below
+  the chart, one keyboard stop instead of one per point. The green
+  ring is the minimum of the current history, labelled with step
+  and value in the legend, and a status line reads the trend in
+  plain English. Callers name the value and the step (MSE, log
+  loss, classification error, WCSS, test MSE by degree, running
+  total by training set, train loss by epoch) and the step number
+  of the first history entry, 1 for model labs that record the loss
+  after each step and 0 for epoch and degree histories. The best
+  point and the status come from `src/lib/lab/loss-status.ts`,
+  which reads the exact plotted array: more than 1 percent better
+  on the last step is falling well, 0.1 to 1 percent is falling
+  slowly, within 0.1 percent has stopped improving, more than
+  0.1 percent worse is diverging, one point claims no trend, and
+  reaching zero is converged. Callers can override the trend words
+  where they would mislead, test MSE rising again as the
+  overfitting signal and a running total settling as sets arrive.
+  The two line chart in `LossCurveLab.tsx` uses the same helpers
+  for its best validation marker, epoch readout, and validation
+  status. KNN and Train / Test Split plot no loss curve, so they
+  have no LossChart and no faked curve.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
@@ -492,7 +514,8 @@ clusters instead of classes.
 
 Tests use Vitest + Testing Library and live next to the code they cover
 (`*.test.ts` / `*.test.tsx`). Phase 1 closed with 220 tests in 23 files,
-Phase 3 closed with 646 tests in 68 files, and Phase 4 Step 4.1
-closed with 665 tests in 69 files, all passing. Run them with `npm test`. Typecheck with
+Phase 3 closed with 646 tests in 68 files, Phase 4 Step 4.1
+closed with 665 tests in 69 files, and Phase 4 Step 4.2 closed
+with 694 tests in 71 files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

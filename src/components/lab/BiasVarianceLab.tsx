@@ -509,6 +509,15 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
                 ? `Running total expected squared error after ${setsSeen} of 8 training sets at flexibility ${flexibility}.`
                 : "Running total expected squared error will appear as training sets arrive."
             }
+            lossLabel="Running total"
+            stepLabel="Training set"
+            bestLabel="Lowest running total so far"
+            phrases={{
+              falling: "is settling downward as more sets arrive",
+              slowly: "is settling downward slowly as more sets arrive",
+              stalled: "has stopped moving as sets arrive",
+              rising: "is settling upward as more sets arrive",
+            }}
           />
         </div>
       </div>

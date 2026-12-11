@@ -572,6 +572,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
             status={trainStatus}
+            lossLabel="MSE"
           />
         </div>
       </div>

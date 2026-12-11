@@ -12,6 +12,12 @@
  * 0 to 10 one at a time with the LossChart and the diagnosis
  * updating, and Test Karo has a 4 question quiz and one challenge.
  *
+ * Phase 4 Step 4.2: both plotted lines can be read at any epoch by
+ * hover, tap, or the inspect slider, the best validation loss in
+ * the shown epochs carries a labelled green ring, and a status
+ * line reads the validation trend, all through the shared helpers
+ * in src/lib/lab/loss-status.ts.
+ *
  * The maths is computed in src/lib/foundations/loss-curve.ts from
  * explicit formulas over epochs 0 to 10: falling well (train
  * 0.10 + 1.90 x 0.70^e, validation 0.12 + 1.88 x 0.72^e), flat or
@@ -23,7 +29,7 @@
  * progress store, beside the model labs.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { ChallengePanel } from "@/components/ChallengePanel";
@@ -34,6 +40,10 @@ import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
+import {
+  bestLossPoint,
+  describeLossCurveStatus,
+} from "@/lib/lab/loss-status";
 import {
   CURVES,
   LOSS_CURVE_CHALLENGE,
@@ -113,13 +123,38 @@ function CurveChart({
       .join(" ");
   const marker = curvePoint(curveId, markerEpoch);
   const info = curveInfo(curveId);
+  const sliderId = useId();
+  // Epoch being read by hover, tap, or slider. Null follows the
+  // marker epoch, and a new curve or marker clears a stale read.
+  const [inspectEpoch, setInspectEpoch] = useState<number | null>(null);
+  const [seenKey, setSeenKey] = useState(`${curveId}-${markerEpoch}`);
+  const chartKey = `${curveId}-${markerEpoch}`;
+  if (chartKey !== seenKey) {
+    setSeenKey(chartKey);
+    setInspectEpoch(null);
+  }
+  const readEpoch = Math.min(inspectEpoch ?? markerEpoch, upToEpoch);
+  const readPoint = curvePoint(curveId, readEpoch);
+  const bestValidation = bestLossPoint(
+    shown.map((point) => point.validationLoss),
+    0,
+  );
+  const validationStatus = describeLossCurveStatus(
+    shown.map((point) => point.validationLoss),
+    {
+      lossLabel: "Validation loss",
+      stepLabel: "epoch",
+      firstStep: 0,
+      phrases: { rising: "is rising" },
+    },
+  );
   return (
     <div>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="block w-full max-w-full rounded-lg border border-border bg-surface"
-        role="img"
-        aria-label={`${info.title} curve, train loss and validation loss by epoch, marked at epoch ${markerEpoch} with train loss ${fmt(marker.trainLoss)} and validation loss ${fmt(marker.validationLoss)}`}
+        role="group"
+        aria-label={`${info.title} curve, train loss and validation loss by epoch, marked at epoch ${markerEpoch} with train loss ${fmt(marker.trainLoss)} and validation loss ${fmt(marker.validationLoss)}. Hover or tap a point, or use the inspect slider, to read any epoch.`}
       >
         <line
           x1={left}
@@ -144,23 +179,55 @@ function CurveChart({
         {shown.map((point) => (
           <g key={point.epoch}>
             <circle
+              data-testid="train-point"
               cx={x(point.epoch)}
               cy={y(point.trainLoss)}
-              r={3.5}
+              r={point.epoch === readEpoch ? 6 : 4.5}
               fill="#fbbf24"
               stroke="#0a0f1e"
               strokeWidth={1.5}
-            />
+              className="cursor-pointer"
+              onMouseEnter={() => setInspectEpoch(point.epoch)}
+              onClick={() => setInspectEpoch(point.epoch)}
+            >
+              <title>
+                {`Epoch ${point.epoch}: train loss ${fmt(point.trainLoss)}`}
+              </title>
+            </circle>
             <circle
+              data-testid="validation-point"
               cx={x(point.epoch)}
               cy={y(point.validationLoss)}
-              r={3.5}
+              r={point.epoch === readEpoch ? 6 : 4.5}
               fill="#38bdf8"
               stroke="#0a0f1e"
               strokeWidth={1.5}
-            />
+              className="cursor-pointer"
+              onMouseEnter={() => setInspectEpoch(point.epoch)}
+              onClick={() => setInspectEpoch(point.epoch)}
+            >
+              <title>
+                {`Epoch ${point.epoch}: validation loss ${fmt(point.validationLoss)}`}
+              </title>
+            </circle>
           </g>
         ))}
+        {bestValidation ? (
+          <circle
+            data-testid="best-validation-marker"
+            cx={x(bestValidation.step)}
+            cy={y(bestValidation.value)}
+            r={10}
+            fill="none"
+            stroke="#4ade80"
+            strokeWidth={3}
+            pointerEvents="none"
+          >
+            <title>
+              {`Best validation loss marker, ${fmt(bestValidation.value)} at epoch ${bestValidation.step}`}
+            </title>
+          </circle>
+        ) : null}
         <circle
           cx={x(marker.epoch)}
           cy={y(marker.trainLoss)}
@@ -211,7 +278,42 @@ function CurveChart({
           <span>Validation loss</span>
         </li>
         <li>{`Ringed points: epoch ${markerEpoch}`}</li>
+        {bestValidation ? (
+          <li>
+            {`Best validation loss: ${fmt(bestValidation.value)} at epoch ${bestValidation.step} (green ring)`}
+          </li>
+        ) : null}
       </ul>
+      <p
+        className="mt-2 font-mono text-sm text-foreground"
+        data-testid="curve-readout"
+        aria-live="polite"
+      >
+        {`Epoch ${readPoint.epoch}: train loss ${fmt(readPoint.trainLoss)}, validation loss ${fmt(readPoint.validationLoss)}`}
+      </p>
+      {upToEpoch > 0 ? (
+        <div className="mt-1 flex items-center gap-3">
+          <label htmlFor={sliderId} className="text-sm text-muted">
+            Inspect epoch
+          </label>
+          <input
+            id={sliderId}
+            type="range"
+            min={0}
+            max={upToEpoch}
+            step={1}
+            value={readEpoch}
+            onChange={(event) => setInspectEpoch(Number(event.target.value))}
+            className="min-h-11 flex-1 accent-sky-400"
+          />
+        </div>
+      ) : null}
+      <p className="mt-1 text-sm text-muted">
+        Hover or tap a point, or move the slider, to read any epoch.
+      </p>
+      <p className="mt-2 text-sm text-foreground" data-testid="curve-status">
+        {validationStatus.text}
+      </p>
     </div>
   );
 }
@@ -547,6 +649,9 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             lossHistory={trainHistory}
             currentStep={trainEpoch}
             status={`Train loss by epoch on the ${info.title} curve, up to epoch ${trainEpoch} of ${MAX_EPOCH}. Validation loss now is ${fmt(trainPoint.validationLoss)}.`}
+            lossLabel="Train loss"
+            stepLabel="Epoch"
+            firstStep={0}
           />
         </div>
       </div>

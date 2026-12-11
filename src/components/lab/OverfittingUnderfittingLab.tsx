@@ -376,6 +376,12 @@ export function OverfittingUnderfittingLab({
               .map((entry) => entry.testMse)}
             currentStep={trainDegree}
             status={`Test MSE by degree up to degree ${trainDegree}: lowest so far at degree ${Math.min(trainDegree, BEST_DEGREE)}.`}
+            lossLabel="Test MSE"
+            stepLabel="Degree"
+            firstStep={0}
+            phrases={{
+              rising: "is rising again, the overfitting signal",
+            }}
           />
         </div>
       </div>

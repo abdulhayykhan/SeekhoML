@@ -61,18 +61,18 @@ describe("How to Read a Loss Curve mini-lab", () => {
   it("Train Karo steps epoch by epoch with live loss and diagnosis", () => {
     render(<LossCurveLab initialStep="train" />);
     expect(screen.getAllByText(/Epoch 0 of 10/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Train loss: 2\.0000/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Train loss: 2\.0000/).length).toBeGreaterThan(0);
     for (let index = 0; index < 5; index += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Step" }));
     }
     expect(screen.getAllByText(/Epoch 5 of 10/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Train loss: 0\.4193/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Train loss: 0\.4193/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Validation loss: 0\.4838/)).toBeInTheDocument();
     for (let index = 0; index < 5; index += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Step" }));
     }
     expect(screen.getAllByText(/Epoch 10 of 10/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Train loss: 0\.1537/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Train loss: 0\.1537/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/falling well/i).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Reset to start" }));
     expect(screen.getAllByText(/Epoch 0 of 10/).length).toBeGreaterThan(0);
@@ -111,6 +111,27 @@ describe("How to Read a Loss Curve mini-lab", () => {
     expect(readProgress()["loss-curve"]?.challengesPassed).toEqual([
       "choose-epoch-with-lowest-validation-loss",
     ]);
+  });
+
+  it("curve chart reads any epoch on hover and marks the best validation loss", () => {
+    render(<LossCurveLab initialStep="dekho" />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /Train falling, validation rising/ }),
+    );
+    // Validation loss is 0.50 + 0.06 x (e - 5)^2, lowest at epoch 5
+    // with 0.5000. Train loss there is 0.08 + 1.92 x 0.75^5 =
+    // 0.5356 to four places.
+    expect(screen.getByTestId("best-validation-marker")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Best validation loss: 0\.5000 at epoch 5/),
+    ).toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getAllByTestId("validation-point")[5]);
+    expect(screen.getByTestId("curve-readout")).toHaveTextContent(
+      "Epoch 5: train loss 0.5356, validation loss 0.5000",
+    );
+    expect(screen.getByTestId("curve-status")).toHaveTextContent(
+      /Validation loss is rising/,
+    );
   });
 
   it("leaving Dekho through Next saves the step for the mini-lab", () => {

@@ -578,6 +578,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
             status={trainStatus}
+            lossLabel="Log loss"
           />
         </div>
       </div>

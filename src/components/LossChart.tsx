@@ -1,27 +1,53 @@
 "use client";
 
 /**
- * LossChart, Phase 1 Step 1.3.
+ * LossChart, Phase 1 Step 1.3, upgraded in Phase 4 Step 4.2.
  *
- * A small D3 line chart of the loss history, using the Phase 0 chart
- * colours. It renders an empty state instead of crashing when there is
- * no history yet, marks the best loss and the current step when they are
- * known, and always shows the plain text status alongside the chart.
+ * A small D3 line chart of one plotted loss history, shared by every
+ * lab that plots a loss. Hovering, tapping, or clicking a point
+ * reads its exact step and value, and a slider below the chart does
+ * the same job for keyboard and touch users without adding one tab
+ * stop per point. The green marker is the minimum of the current
+ * history, labelled with its step and value, and the status line
+ * under the chart reads the trend in plain English. Both come from
+ * the shared helpers in src/lib/lab/loss-status.ts, reading the
+ * exact history the caller plotted, so a reset or a new run can
+ * never leave a stale best marker or readout behind.
  */
 
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
-import { min as d3Min } from "d3-array";
 import { motion } from "framer-motion";
 
 import { CHART_COLORS } from "@/lib/design-tokens";
+import {
+  bestLossPoint,
+  describeLossCurveStatus,
+} from "@/lib/lab/loss-status";
 
 export interface LossChartProps {
   lossHistory: number[];
   currentStep?: number;
-  bestLoss?: number;
+  /** Extra context line from the caller, shown under the status. */
   status?: string;
+  /** Name of the plotted value, for example MSE or WCSS. */
+  lossLabel?: string;
+  /** Name of one x step, for example Step, Epoch, or Degree. */
+  stepLabel?: string;
+  /** Step number of the first history entry, 1 unless it includes 0. */
+  firstStep?: number;
+  /** Decimal places for values in the readout and labels. */
+  decimals?: number;
+  /** Legend wording for the best marker, when Best is not honest. */
+  bestLabel?: string;
+  /** Honest trend wording overrides, see loss-status.ts. */
+  phrases?: {
+    falling?: string;
+    slowly?: string;
+    stalled?: string;
+    rising?: string;
+  };
   width?: number;
   height?: number;
 }
@@ -31,23 +57,46 @@ const MARGIN = { top: 16, right: 16, bottom: 32, left: 48 };
 export function LossChart({
   lossHistory,
   currentStep,
-  bestLoss,
   status,
+  lossLabel = "Loss",
+  stepLabel = "Step",
+  firstStep = 1,
+  decimals = 4,
+  bestLabel,
+  phrases,
   width = 560,
   height = 240,
 }: LossChartProps) {
   const innerWidth = width - MARGIN.left - MARGIN.right;
   const innerHeight = height - MARGIN.top - MARGIN.bottom;
+  const sliderId = useId();
 
-  const best = useMemo(() => {
-    if (lossHistory.length === 0) {
-      return null;
+  // The point being read. Null means the latest point. When the
+  // history shrinks, a reset or a new run has replaced it, so the
+  // old selection is dropped instead of pointing at a stale step.
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [seenLength, setSeenLength] = useState(lossHistory.length);
+  if (lossHistory.length !== seenLength) {
+    setSeenLength(lossHistory.length);
+    if (lossHistory.length < seenLength) {
+      setSelectedIndex(null);
     }
-    if (typeof bestLoss === "number") {
-      return bestLoss;
-    }
-    return d3Min(lossHistory) ?? null;
-  }, [lossHistory, bestLoss]);
+  }
+
+  const best = useMemo(
+    () => bestLossPoint(lossHistory, firstStep),
+    [lossHistory, firstStep],
+  );
+  const statusLine = describeLossCurveStatus(lossHistory, {
+    lossLabel,
+    stepLabel: stepLabel.toLowerCase(),
+    firstStep,
+    decimals,
+    phrases,
+  });
+  const fmt = (value: number) => value.toFixed(decimals);
+  const resolvedBestLabel =
+    bestLabel ?? (lossLabel === "Loss" ? "Best loss" : `Best ${lossLabel}`);
 
   const chart = useMemo(() => {
     if (lossHistory.length === 0) {
@@ -63,12 +112,10 @@ export function LossChart({
     const generator = d3Line<number>()
       .x((_, index) => xScale(index))
       .y((value) => yScale(value));
-    const path = generator(lossHistory) ?? "";
-    const bestIndex = best === null ? -1 : lossHistory.indexOf(best);
-    return { path, xScale, yScale, bestIndex };
-  }, [lossHistory, best, innerWidth, innerHeight]);
+    return { path: generator(lossHistory) ?? "", xScale, yScale };
+  }, [lossHistory, innerWidth, innerHeight]);
 
-  if (lossHistory.length === 0 || !chart) {
+  if (lossHistory.length === 0 || !chart || best === null) {
     return (
       <motion.div
         initial={{ opacity: 0 }}
@@ -76,7 +123,7 @@ export function LossChart({
         transition={{ duration: 0.3 }}
         className="rounded-lg border border-border bg-surface px-4 py-6"
         role="img"
-        aria-label="Loss chart, no training data yet"
+        aria-label={`${lossLabel} chart, no training data yet`}
       >
         <p className="text-sm font-medium text-foreground">
           No training data yet.
@@ -84,20 +131,22 @@ export function LossChart({
         <p className="mt-1 text-sm text-muted">
           Press Step or Play to run the first training step.
         </p>
-        {status ? <p className="mt-3 text-sm text-muted">{status}</p> : null}
+        <p className="mt-3 text-sm text-muted" data-testid="loss-status">
+          {statusLine.text}
+        </p>
+        {status ? <p className="mt-1 text-sm text-muted">{status}</p> : null}
       </motion.div>
     );
   }
 
   const lastIndex = lossHistory.length - 1;
-  const lastLoss = lossHistory[lastIndex];
-  const bestPoint =
-    chart.bestIndex >= 0
-      ? {
-          x: chart.xScale(chart.bestIndex),
-          y: chart.yScale(lossHistory[chart.bestIndex]),
-        }
-      : null;
+  const readIndex =
+    selectedIndex !== null && selectedIndex <= lastIndex
+      ? selectedIndex
+      : lastIndex;
+  const readStep = firstStep + readIndex;
+  const readValue = lossHistory[readIndex];
+  const axisLabel = stepLabel === "Step" ? "Training step" : stepLabel;
 
   return (
     <motion.div
@@ -110,8 +159,8 @@ export function LossChart({
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         className="block max-w-full rounded-lg border border-border bg-surface"
-        role="img"
-        aria-label={`Loss chart with ${lossHistory.length} training steps`}
+        role="group"
+        aria-label={`${lossLabel} chart with ${lossHistory.length} points. ${resolvedBestLabel} ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step}. Hover or tap a point, or use the inspect slider, to read any ${stepLabel.toLowerCase()}.`}
       >
         <line
           x1={MARGIN.left}
@@ -134,25 +183,48 @@ export function LossChart({
           stroke={CHART_COLORS.loss}
           strokeWidth={2}
         />
-        {bestPoint ? (
+        {lossHistory.map((value, index) => (
           <circle
-            data-testid="best-loss-marker"
-            cx={bestPoint.x}
-            cy={bestPoint.y}
-            r={6}
-            fill={CHART_COLORS.series[4]}
+            key={firstStep + index}
+            data-testid="loss-point"
+            cx={chart.xScale(index)}
+            cy={chart.yScale(value)}
+            r={index === readIndex ? 7 : 5}
+            fill={CHART_COLORS.loss}
             stroke="#0a0f1e"
             strokeWidth={2}
-          />
-        ) : null}
+            className="cursor-pointer"
+            onMouseEnter={() => setSelectedIndex(index)}
+            onClick={() => setSelectedIndex(index)}
+          >
+            <title>
+              {`${stepLabel} ${firstStep + index}: ${lossLabel} ${fmt(value)}`}
+            </title>
+          </circle>
+        ))}
+        <circle
+          data-testid="best-loss-marker"
+          cx={chart.xScale(best.index)}
+          cy={chart.yScale(best.value)}
+          r={9}
+          fill="none"
+          stroke={CHART_COLORS.series[4]}
+          strokeWidth={3}
+          pointerEvents="none"
+        >
+          <title>
+            {`${resolvedBestLabel} marker, ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step}`}
+          </title>
+        </circle>
         <circle
           data-testid="current-step-marker"
           cx={chart.xScale(lastIndex)}
-          cy={chart.yScale(lastLoss)}
+          cy={chart.yScale(lossHistory[lastIndex])}
           r={6}
           fill={CHART_COLORS.loss}
           stroke="#0a0f1e"
           strokeWidth={2}
+          pointerEvents="none"
         />
         <text
           x={MARGIN.left + innerWidth / 2}
@@ -161,7 +233,7 @@ export function LossChart({
           fontSize={12}
           fill={CHART_COLORS.axis}
         >
-          Training step
+          {axisLabel}
         </text>
         <text
           x={14}
@@ -171,18 +243,52 @@ export function LossChart({
           fill={CHART_COLORS.axis}
           transform={`rotate(-90 14 ${MARGIN.top + innerHeight / 2})`}
         >
-          Loss
+          {lossLabel}
         </text>
       </svg>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-        {best !== null ? <span>{`Best loss: ${best.toFixed(2)}`}</span> : null}
+        <span>
+          {`${resolvedBestLabel}: ${fmt(best.value)} at ${stepLabel.toLowerCase()} ${best.step} (green ring)`}
+        </span>
         {typeof currentStep === "number" ? (
-          <span>{`Current step: ${currentStep}`}</span>
+          <span>{`Current ${stepLabel.toLowerCase()}: ${currentStep}`}</span>
         ) : null}
-        <span>Best marker is green, current step marker is amber.</span>
       </div>
+      <p
+        className="mt-2 font-mono text-sm text-foreground"
+        data-testid="loss-readout"
+        aria-live="polite"
+      >
+        {`${stepLabel} ${readStep}: ${lossLabel} ${fmt(readValue)}`}
+        {readIndex === best.index ? " (best so far)" : ""}
+      </p>
+      {lossHistory.length > 1 ? (
+        <div className="mt-1 flex items-center gap-3">
+          <label htmlFor={sliderId} className="text-sm text-muted">
+            {`Inspect ${stepLabel.toLowerCase()}`}
+          </label>
+          <input
+            id={sliderId}
+            type="range"
+            min={firstStep}
+            max={firstStep + lastIndex}
+            step={1}
+            value={readStep}
+            onChange={(event) =>
+              setSelectedIndex(Number(event.target.value) - firstStep)
+            }
+            className="min-h-11 flex-1 accent-amber-400"
+          />
+        </div>
+      ) : null}
+      <p className="mt-1 text-sm text-muted">
+        {`Hover or tap a point, or move the slider, to read any ${stepLabel.toLowerCase()}.`}
+      </p>
+      <p className="mt-2 text-sm text-foreground" data-testid="loss-status">
+        {statusLine.text}
+      </p>
       {status ? (
-        <p className="mt-2 text-sm text-muted" role="status">
+        <p className="mt-1 text-sm text-muted" role="status">
           {status}
         </p>
       ) : null}

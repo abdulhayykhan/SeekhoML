@@ -485,6 +485,8 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
           <LossChart
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
+            lossLabel="WCSS"
+            decimals={2}
           />
         </div>
       </div>

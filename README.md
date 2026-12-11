@@ -215,6 +215,28 @@ Live site: https://seekhoml.vercel.app/
   in 69 files passing with typecheck, lint, and build. The SonarCloud
   quality gate is checked after the push, as for every push to
   `main`.
+- **Phase 4 Step 4.2: done.** Loss curve upgrade in every lab that
+  plots a loss: Linear Regression (MSE), Logistic Regression (log
+  loss), Decision Tree (classification error), K-Means (WCSS),
+  Overfitting vs Underfitting (test MSE by degree), Bias and
+  Variance (running total by training set), and How to Read a Loss
+  Curve (train loss by epoch, plus the two line train and
+  validation chart). Hovering, tapping, or clicking a point reads
+  its exact step and value, and an inspect slider below each chart
+  does the same for keyboard and touch without one tab stop per
+  point. The green ring marks the minimum of the current history,
+  labelled with its step and value, and it moves or clears on reset
+  and on a new run. A plain English status line reads the trend:
+  falling well, falling slowly, stopped improving, or diverging,
+  with honest wording where those words would mislead, test MSE
+  rising again as the overfitting signal and a running total
+  settling as sets arrive, and no trend claimed from one point.
+  The thresholds and the best point come from one shared helper,
+  `src/lib/lab/loss-status.ts`, reading the exact plotted history.
+  KNN and Train / Test Split plot no loss curve, so none was faked
+  for them. 694 tests in 71 files passing with typecheck, lint,
+  and build. The SonarCloud quality gate is checked after the
+  push, as for every push to `main`.
 
 ## The five steps
 

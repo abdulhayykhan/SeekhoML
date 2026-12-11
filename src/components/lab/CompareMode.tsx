@@ -23,7 +23,7 @@
  * readout and summary, never from reading pixels.
  */
 
-import { useId, useMemo, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import { line as d3Line } from "d3-shape";
 
@@ -62,7 +62,10 @@ const HEIGHT = 240;
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 48 };
 const CURVE_COLORS = [CHART_COLORS.series[0], CHART_COLORS.series[5]];
 
-export function CompareMode({
+// Memoized: training steps in the main run re-render the lab, and
+// the sandbox has no reason to re-render with them. Callers pass a
+// stable onRun and presets so the memo can hold.
+export const CompareMode = memo(function CompareMode({
   lossLabel,
   startLabel,
   learningRateMin,
@@ -352,4 +355,4 @@ export function CompareMode({
       )}
     </section>
   );
-}
+});

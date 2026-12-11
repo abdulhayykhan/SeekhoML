@@ -28,12 +28,20 @@
  * left off reflect the real progress after a refresh.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
+import { HistoryStrip } from "./HistoryStrip";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -52,6 +60,10 @@ import {
   sigmoidCurve,
 } from "@/lib/lab/dekho-logistic";
 import { runCompare } from "@/lib/lab/compare";
+import {
+  gradientHistoryRows,
+  type GradientHistoryEntry,
+} from "@/lib/lab/history-strip";
 import { logisticCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeLogisticSamjhoNumbers } from "@/lib/lab/samjho-logistic";
 import {
@@ -80,6 +92,8 @@ import type { Dataset } from "@/lib/models/types";
 import type { ModelId } from "@/lib/models/types";
 
 import logisticContentJson from "../../../content/models/logistic.json";
+
+const COMPARE_PRESETS = [0.01, 0.1, 0.5, 2];
 
 const INITIAL_POINTS: ScatterPoint[] = [
   { x: 0, y: 0 },
@@ -178,6 +192,13 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
   const divergedRef = useRef(false);
   const [lastMechanics, setLastMechanics] =
     useState<TrainMechanicsData | null>(null);
+  // History strip, Phase 4 Step 4.5: every step that runs is
+  // recorded exactly as trainStep produced it, including each step
+  // inside Jump to End. Reset clears it. Compare mode runs fresh
+  // sandbox states and never writes here.
+  const [historyEntries, setHistoryEntries] = useState<
+    GradientHistoryEntry[]
+  >([]);
   const [learningRate, setLearningRate] = useState(
     content.train.defaultLearningRate,
   );
@@ -223,6 +244,16 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     });
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    setHistoryEntries((entries) => [
+      ...entries,
+      {
+        step: result.state.step,
+        before: [previous.parameters.weight, previous.parameters.bias],
+        after: [result.state.parameters.weight, result.state.parameters.bias],
+        lossBefore: result.previousLoss,
+        lossAfter: result.loss,
+      },
+    ]);
     setLastMechanics(
       computeLogisticTrainMechanics(previous, result, points, learningRate),
     );
@@ -247,6 +278,22 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     );
     trainStateRef.current = run.state;
     setTrainState(run.state);
+    setHistoryEntries((entries) => [
+      ...entries,
+      ...run.history.map(({ before, result }) => ({
+        step: result.state.step,
+        before: [before.parameters.weight, before.parameters.bias] as [
+          number,
+          number,
+        ],
+        after: [
+          result.state.parameters.weight,
+          result.state.parameters.bias,
+        ] as [number, number],
+        lossBefore: result.previousLoss,
+        lossAfter: result.loss,
+      })),
+    ]);
     if (run.lastBefore && run.lastResult) {
       setLastMechanics(
         computeLogisticTrainMechanics(
@@ -267,6 +314,7 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
     trainStateRef.current = initial;
     setTrainState(initial);
     setLastMechanics(null);
+    setHistoryEntries([]);
   }
 
   function handleLearningRateChange(value: number) {
@@ -328,6 +376,27 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
         )
       : null;
   const shownMechanics = lastMechanics ?? previewMechanics;
+
+  // Stable compare props, so the memoized sandbox does not
+  // re-render on every main training step.
+  const compareRunKey = useMemo(
+    () => points.map((point) => `${point.x},${point.y}`).join("|"),
+    [points],
+  );
+  const runCompareMode = useCallback(
+    (rateA: number, rateB: number) => {
+      const initial = createLogisticRegressionState({ weight: 0, bias: 0 });
+      return runCompare({
+        initialState: initial,
+        initialLoss: logisticRegression.loss(initial, dataset),
+        trainStep: (state, rate) =>
+          logisticRegression.trainStep(state, dataset, { learningRate: rate }),
+        learningRates: [rateA, rateB],
+        cap: TRAIN_STEP_CAP,
+      });
+    },
+    [dataset],
+  );
 
   const costExplorerData = useMemo(
     () =>
@@ -596,6 +665,19 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last training steps of this run, with the exact weight and bias change and log loss change each step made"
+            stepLabel="Step"
+            parameterLabel="Weight and bias"
+            parameterChangeLabel="Parameter change"
+            lossLabel="Log loss"
+            rows={gradientHistoryRows(historyEntries, ["w", "b"])}
+            totalRows={historyEntries.length}
+            emptyText="No training steps yet. Press Step or Play and the last five steps will appear here."
+          />
+        </div>
+        <div className="mt-5">
           <CostExplorer data={costExplorerData} />
         </div>
         <div className="mt-5">
@@ -607,25 +689,10 @@ export function LogisticLab({ initialStep }: { initialStep: StepId }) {
             learningRateStep={0.01}
             defaultRateA={0.01}
             defaultRateB={0.5}
-            presets={[0.01, 0.1, 0.5, 2]}
+            presets={COMPARE_PRESETS}
             cap={TRAIN_STEP_CAP}
-            runKey={points.map((point) => `${point.x},${point.y}`).join("|")}
-            onRun={(rateA, rateB) => {
-              const initial = createLogisticRegressionState({
-                weight: 0,
-                bias: 0,
-              });
-              return runCompare({
-                initialState: initial,
-                initialLoss: logisticRegression.loss(initial, dataset),
-                trainStep: (state, rate) =>
-                  logisticRegression.trainStep(state, dataset, {
-                    learningRate: rate,
-                  }),
-                learningRates: [rateA, rateB],
-                cap: TRAIN_STEP_CAP,
-              });
-            }}
+            runKey={compareRunKey}
+            onRun={runCompareMode}
           />
         </div>
       </div>

@@ -279,6 +279,36 @@ Live site: https://seekhoml.vercel.app/
   files passing with typecheck, lint, and build. The SonarCloud
   quality gate is checked after the push, as for every push to
   `main`.
+- **Phase 4 Step 4.5: done.** History strip in every Train Karo
+  step that has a real step history: all five model labs plus
+  Overfitting vs Underfitting, Bias and Variance, and How to Read
+  a Loss Curve. One shared table shows the last five steps, enough
+  to see the trend on a phone, with the step, the parameters or
+  their honest equivalent, how they changed, the loss, and the
+  exact change in loss that step made. Linear and Logistic
+  Regression record each gradient step as it runs, including every
+  step inside Jump to End, so slope and intercept or weight and
+  bias before and after are the run itself, and a diverged step
+  stays as the last row with a positive loss change. KNN has no
+  trained parameters or training loss, so its strip shows the
+  revealed neighbour, the vote tally, and the vote margin labelled
+  as not a loss. Decision Tree shows each split, its depth, and
+  the classification error change. K-Means shows the centroids,
+  the exact centroid move, and the WCSS change, with the
+  confirming converged step at zero change. Foundations show
+  degree and test MSE, training set and running total, and epoch
+  with train and validation loss. Reset clears the strip, Jump to
+  End fills it with the real last steps, and compare mode is a
+  sandbox that never writes to the main history. Train / Test
+  Split has no strip: its four steps are a procedure order, split,
+  memorise, predict, score, with no evolving parameters or loss
+  per step and the test score held back until the end, so a
+  history table there would be faked. The table has a caption,
+  column headers, the step as row header, the latest row marked
+  in text, and a keyboard focusable sideways scroll region on
+  narrow screens. 742 tests in 80 files passing with typecheck,
+  lint, and build. The SonarCloud quality gate is checked after
+  the push, as for every push to `main`.
 
 ## The five steps
 

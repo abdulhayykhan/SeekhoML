@@ -248,6 +248,40 @@ by the lab panels:
   driven by one setting; KNN, Decision Tree, and K-Means choose K
   or depth before the run, so a compare view there needs
   different axes and words and is future work, not faked.
+- `src/components/lab/HistoryStrip.tsx` and
+  `src/lib/lab/history-strip.ts`: the history strip, Phase 4 Step
+  4.5, in every Train Karo step with a real step history: the five
+  model labs, Overfitting vs Underfitting, Bias and Variance, and
+  How to Read a Loss Curve. One shared accessible table shows the
+  last five rows, a window chosen so the trend and the exact
+  change each recent step made stay readable on a phone, scrolling
+  sideways inside a keyboard focusable region on narrow screens.
+  Columns are the step as row header, the parameters or their
+  honest equivalent after the step, how they changed, the loss,
+  and the signed change in loss, all in one four decimal format
+  with no negative zero and exponential form for diverged values.
+  Callers build the full row list from the exact state they
+  already show and only the display is windowed, so the first
+  shown row keeps its change against the step before it. Linear
+  and Logistic Regression record every gradient step as it runs,
+  including each step inside Jump to End through the history
+  `runGradientDescentToEnd` now returns, so the strip is the run
+  itself and a diverged step remains the last row. Reset clears
+  the recorded entries, and compare mode runs fresh sandbox
+  states that never write to them. KNN shows the revealed
+  neighbour, vote tally, prediction, and vote margin labelled not
+  a loss, because it trains no parameters. Decision Tree shows
+  each split with its depth and information gain against
+  classification error, with the first change measured from the
+  untrained stump error from the shared model module. K-Means
+  shows centroids, cluster sizes, the exact centroid move, and
+  WCSS, with convergence labelled at zero change. Foundations
+  rows come from the degree table, the running decomposition
+  prefixes, and the curve series, sliced to the current counter,
+  so reset and Jump to End follow the counter exactly. Train /
+  Test Split is the documented exception: split, memorise,
+  predict, score is a procedure order with no evolving parameters
+  or loss per step, so no history is faked for it.
 - `FormulaPanel.tsx`: KaTeX formula with live values, plain text fallback
   when KaTeX cannot parse.
 - `TrainControls.tsx`: the uniform training transport, Phase 4
@@ -558,7 +592,8 @@ Tests use Vitest + Testing Library and live next to the code they cover
 Phase 3 closed with 646 tests in 68 files, Phase 4 Step 4.1
 closed with 665 tests in 69 files, Phase 4 Step 4.2 closed
 with 694 tests in 71 files, Phase 4 Step 4.3 closed with 710
-tests in 74 files, and Phase 4 Step 4.4 closed with 725 tests in
-77 files, all passing. Run them with `npm test`. Typecheck with
+tests in 74 files, Phase 4 Step 4.4 closed with 725 tests in
+77 files, and Phase 4 Step 4.5 closed with 742 tests in 80
+files, all passing. Run them with `npm test`. Typecheck with
 `npm run typecheck`, lint with `npm run lint`, build with `npm run build`.
 All four must pass before a push. See `docs/contributing.md`.

@@ -23,6 +23,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -33,6 +34,7 @@ import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
+import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   BEST_DEGREE,
   OVERFITTING_CHALLENGE,
@@ -382,6 +384,28 @@ export function OverfittingUnderfittingLab({
             phrases={{
               rising: "is rising again, the overfitting signal",
             }}
+          />
+        </div>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last degrees fitted in this run, with the coefficient count, train MSE, and the exact test MSE change each added degree made"
+            stepLabel="Degree"
+            parameterLabel="Fit at this degree"
+            parameterChangeLabel="Complexity change"
+            lossLabel="Test MSE"
+            rows={table.slice(0, trainDegree + 1).map((entry, index) => ({
+              step: entry.degree,
+              parameters: `degree ${entry.degree}, ${entry.coefficients.length} coefficient${entry.coefficients.length === 1 ? "" : "s"}, newest coefficient ${formatHistoryNumber(entry.coefficients[entry.coefficients.length - 1] ?? 0)}, train MSE ${formatHistoryNumber(entry.trainMse)}, ${entry.zone}`,
+              parameterChange:
+                index === 0
+                  ? "starting fit, 1 coefficient"
+                  : "+1 coefficient, refit on the same 8 train points",
+              loss: entry.testMse,
+              lossChange:
+                index === 0 ? null : entry.testMse - table[index - 1].testMse,
+            }))}
+            emptyText="No degrees fitted yet."
           />
         </div>
       </div>

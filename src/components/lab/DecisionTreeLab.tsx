@@ -34,6 +34,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { TreeView } from "./TreeView";
@@ -62,6 +63,7 @@ import {
   type DecisionTreeLabPoint,
 } from "@/lib/lab/samjho-decision-tree";
 import { computeDecisionTreeTrainSteps } from "@/lib/lab/train-decision-tree";
+import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   LAB_DATASET,
   buildTree,
@@ -252,6 +254,12 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
         `The tree has ${trainSteps.steps.slice(0, trainState.step).length} splits so far.`;
   const treeComplete = trainState.step >= trainSteps.totalSplits;
   const shownTrainSteps = trainSteps.steps.slice(0, trainState.step);
+  // Error of the untrained stump, from the shared model module, so
+  // the first history row change is exact instead of n/a.
+  const initialError = decisionTree.loss(
+    createDecisionTreeState({ maxDepth }),
+    dataset,
+  );
 
   const steps: Record<StepId, ReactNode> = {
     dekho: (
@@ -547,6 +555,26 @@ export function DecisionTreeLab({ initialStep }: { initialStep: StepId }) {
             lossHistory={trainState.lossHistory}
             currentStep={trainState.step}
             lossLabel="Classification error"
+          />
+        </div>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last splits grown in this run. A tree has no gradient parameters, so the strip shows each split, its depth, and the classification error change it made"
+            stepLabel="Step"
+            parameterLabel="Split grown (no gradient parameters)"
+            parameterChangeLabel="Tree change"
+            lossLabel="Classification error"
+            rows={shownTrainSteps.map((step, index) => ({
+              step: step.step,
+              parameters: `split x${step.feature + 1} <= ${formatHistoryNumber(step.threshold)} at depth ${step.depth}, ${step.step} split${step.step === 1 ? "" : "s"} total, information gain ${formatHistoryNumber(step.informationGain)}`,
+              parameterChange: `+1 split at depth ${step.depth}, max depth ${maxDepth}`,
+              loss: step.error,
+              lossChange:
+                step.error -
+                (index === 0 ? initialError : shownTrainSteps[index - 1].error),
+            }))}
+            emptyText="No splits grown yet. Press Step or Play and the last five splits will appear here."
           />
         </div>
       </div>

@@ -26,6 +26,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -36,6 +37,7 @@ import { TrainControls, type TrainSpeed } from "@/components/TrainControls";
 import { Button } from "@/components/ui/Button";
 import { Slider } from "@/components/ui/Slider";
 import type { StepId } from "@/lib/design-tokens";
+import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   BEST_FLEXIBILITY,
   BIAS_VARIANCE_CHALLENGE,
@@ -266,9 +268,10 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
   const running =
     setsSeen > 0 ? runningDecomposition(flexibility, setsSeen) : null;
   const currentSet = setsSeen > 0 ? TRAINING_SETS[setsSeen - 1] : null;
-  const runningTotals = Array.from({ length: setsSeen }, (_, index) =>
-    runningDecomposition(flexibility, index + 1).total,
+  const runningHistory = Array.from({ length: setsSeen }, (_, index) =>
+    runningDecomposition(flexibility, index + 1),
   );
+  const runningTotals = runningHistory.map((entry) => entry.total);
 
   function decompositionCards(current: Decomposition) {
     return (
@@ -518,6 +521,28 @@ export function BiasVarianceLab({ initialStep }: { initialStep: StepId }) {
               stalled: "has stopped moving as sets arrive",
               rising: "is settling upward as more sets arrive",
             }}
+          />
+        </div>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last training sets drawn at the current flexibility, with the running mean prediction and the exact running total change each set made"
+            stepLabel="Training set"
+            parameterLabel="Running values after this set"
+            parameterChangeLabel="Mean prediction change"
+            lossLabel="Running total"
+            rows={runningHistory.map((entry, index) => ({
+              step: index + 1,
+              parameters: `prediction ${formatHistoryNumber(entry.predictions[index] ?? 0)}, running mean ${formatHistoryNumber(entry.meanPrediction)}, bias squared ${formatHistoryNumber(entry.biasSquared)}, variance ${formatHistoryNumber(entry.variance)}`,
+              parameterChange:
+                index === 0
+                  ? "first set, running mean starts here"
+                  : `running mean ${formatHistoryNumber(entry.meanPrediction - runningHistory[index - 1].meanPrediction, 4, true)}`,
+              loss: entry.total,
+              lossChange:
+                index === 0 ? null : entry.total - runningHistory[index - 1].total,
+            }))}
+            emptyText="No training sets drawn yet. Press Step or Play and the last five sets will appear here."
           />
         </div>
       </div>

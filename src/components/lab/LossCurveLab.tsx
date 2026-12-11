@@ -31,6 +31,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -44,6 +45,7 @@ import {
   bestLossPoint,
   describeLossCurveStatus,
 } from "@/lib/lab/loss-status";
+import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import {
   CURVES,
   LOSS_CURVE_CHALLENGE,
@@ -652,6 +654,29 @@ export function LossCurveLab({ initialStep }: { initialStep: StepId }) {
             lossLabel="Train loss"
             stepLabel="Epoch"
             firstStep={0}
+          />
+        </div>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last epochs of the chosen curve in this run. There are no model parameters in this mini-lab, so the strip shows validation loss and the gap beside the train loss change"
+            stepLabel="Epoch"
+            parameterLabel="Validation loss and gap (no model parameters)"
+            parameterChangeLabel="Validation change"
+            lossLabel="Train loss"
+            rows={curveSeries(curveId)
+              .slice(0, trainEpoch + 1)
+              .map((entry) => ({
+                step: entry.epoch,
+                parameters: `validation loss ${formatHistoryNumber(entry.validationLoss)}, gap ${formatHistoryNumber(entry.gap)}`,
+                parameterChange:
+                  entry.validationChange === null
+                    ? "starting epoch"
+                    : `validation ${formatHistoryNumber(entry.validationChange, 4, true)}`,
+                loss: entry.trainLoss,
+                lossChange: entry.trainChange,
+              }))}
+            emptyText="No epochs yet."
           />
         </div>
       </div>

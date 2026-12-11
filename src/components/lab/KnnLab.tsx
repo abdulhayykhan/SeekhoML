@@ -34,6 +34,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
+import { HistoryStrip } from "./HistoryStrip";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
 import { QuizEngine, type QuizResult } from "@/components/QuizEngine";
@@ -56,6 +57,7 @@ import {
   type KnnLabPoint,
 } from "@/lib/lab/samjho-knn";
 import { computeKnnVotingSteps } from "@/lib/lab/train-knn";
+import { formatHistoryNumber } from "@/lib/lab/history-strip";
 import { LAB_DATASET } from "@/lib/models/knn";
 import type { Dataset, ModelId } from "@/lib/models/types";
 import {
@@ -474,6 +476,37 @@ export function KnnLab({ initialStep }: { initialStep: StepId }) {
         <p className="mt-3 rounded-lg border border-border bg-surface-raised px-4 py-3 font-mono text-sm text-foreground">
           {`Classification error at K = ${k}: ${classificationError.toFixed(2)}`}
         </p>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last revealed neighbours of this vote. KNN trains no parameters and has no training loss, so the strip shows the neighbour, the vote tally, and the vote margin instead"
+            stepLabel="Step"
+            parameterLabel="Neighbour and vote (no trained parameters)"
+            parameterChangeLabel="Vote change"
+            lossLabel="Vote margin (not a loss)"
+            lossDecimals={0}
+            rows={revealedSteps.map((step, index) => {
+              const margin = Math.abs(step.class0Votes - step.class1Votes);
+              const previous = revealedSteps[index - 1];
+              const previousMargin = previous
+                ? Math.abs(previous.class0Votes - previous.class1Votes)
+                : null;
+              return {
+                step: step.revealedCount,
+                parameters: `(${step.neighbour.point.x[0]}, ${step.neighbour.point.x[1]}) class ${step.neighbour.point.y ?? 0}, distance ${formatHistoryNumber(step.neighbour.distance)}, vote class 0: ${step.class0Votes}, class 1: ${step.class1Votes}, prediction class ${step.prediction}`,
+                parameterChange:
+                  `vote +1 for class ${step.neighbour.point.y ?? 0}` +
+                  (previous && previous.prediction !== step.prediction
+                    ? `, prediction class ${previous.prediction} to ${step.prediction}`
+                    : ", prediction unchanged"),
+                loss: margin,
+                lossChange:
+                  previousMargin === null ? null : margin - previousMargin,
+              };
+            })}
+            emptyText="No neighbours revealed yet. Press Step or Play and the last five reveals will appear here."
+          />
+        </div>
       </div>
     ),
     test: (

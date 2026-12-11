@@ -34,12 +34,20 @@
  * left off reflect the real progress after a refresh.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { CompareMode } from "./CompareMode";
 import { CostExplorer } from "./CostExplorer";
+import { HistoryStrip } from "./HistoryStrip";
 import { TrainMechanics } from "./TrainMechanics";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { FormulaPanel } from "@/components/FormulaPanel";
@@ -53,6 +61,10 @@ import { parseModelContent } from "@/lib/content/model-content";
 import { computeHiddenLoss } from "@/lib/challenges/hidden-dataset";
 import type { StepId } from "@/lib/design-tokens";
 import { runCompare } from "@/lib/lab/compare";
+import {
+  gradientHistoryRows,
+  type GradientHistoryEntry,
+} from "@/lib/lab/history-strip";
 import { linearCostExplorer } from "@/lib/lab/cost-explorer";
 import { computeSamjhoNumbers } from "@/lib/lab/samjho";
 import {
@@ -91,6 +103,8 @@ const INITIAL_POINTS: ScatterPoint[] = [
 ];
 
 const OUTLIER_POINT: ScatterPoint = { x: 5.5, y: 2 };
+
+const COMPARE_PRESETS = [0.01, 0.05, 0.5];
 
 function meanSquaredError(
   points: ScatterPoint[],
@@ -171,6 +185,13 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
   const divergedRef = useRef(false);
   const [lastMechanics, setLastMechanics] =
     useState<TrainMechanicsData | null>(null);
+  // History strip, Phase 4 Step 4.5: every step that runs is
+  // recorded exactly as trainStep produced it, including each step
+  // inside Jump to End. Reset clears it. Compare mode runs fresh
+  // sandbox states and never writes here.
+  const [historyEntries, setHistoryEntries] = useState<
+    GradientHistoryEntry[]
+  >([]);
   const [learningRate, setLearningRate] = useState(
     content.train.defaultLearningRate,
   );
@@ -232,6 +253,19 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     });
     trainStateRef.current = result.state;
     setTrainState(result.state);
+    setHistoryEntries((entries) => [
+      ...entries,
+      {
+        step: result.state.step,
+        before: [previous.parameters.slope, previous.parameters.intercept],
+        after: [
+          result.state.parameters.slope,
+          result.state.parameters.intercept,
+        ],
+        lossBefore: result.previousLoss,
+        lossAfter: result.loss,
+      },
+    ]);
     setLastMechanics(
       computeTrainMechanics(previous, result, allPoints, learningRate),
     );
@@ -256,6 +290,22 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     );
     trainStateRef.current = run.state;
     setTrainState(run.state);
+    setHistoryEntries((entries) => [
+      ...entries,
+      ...run.history.map(({ before, result }) => ({
+        step: result.state.step,
+        before: [before.parameters.slope, before.parameters.intercept] as [
+          number,
+          number,
+        ],
+        after: [
+          result.state.parameters.slope,
+          result.state.parameters.intercept,
+        ] as [number, number],
+        lossBefore: result.previousLoss,
+        lossAfter: result.loss,
+      })),
+    ]);
     if (run.lastBefore && run.lastResult) {
       setLastMechanics(
         computeTrainMechanics(
@@ -276,6 +326,7 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
     trainStateRef.current = initial;
     setTrainState(initial);
     setLastMechanics(null);
+    setHistoryEntries([]);
   }
 
   function handleLearningRateChange(value: number) {
@@ -335,6 +386,27 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
         )
       : null;
   const shownMechanics = lastMechanics ?? previewMechanics;
+
+  // Stable compare props, so the memoized sandbox does not
+  // re-render on every main training step.
+  const compareRunKey = useMemo(
+    () => allPoints.map((point) => `${point.x},${point.y}`).join("|"),
+    [allPoints],
+  );
+  const runCompareMode = useCallback(
+    (rateA: number, rateB: number) => {
+      const initial = createLinearRegressionState({ slope: 0, intercept: 0 });
+      return runCompare({
+        initialState: initial,
+        initialLoss: linearRegression.loss(initial, dataset),
+        trainStep: (state, rate) =>
+          linearRegression.trainStep(state, dataset, { learningRate: rate }),
+        learningRates: [rateA, rateB],
+        cap: TRAIN_STEP_CAP,
+      });
+    },
+    [dataset],
+  );
 
   const costExplorerData = useMemo(
     () =>
@@ -590,6 +662,19 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
           />
         </div>
         <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last training steps of this run, with the exact slope and intercept change and MSE change each step made"
+            stepLabel="Step"
+            parameterLabel="Slope and intercept"
+            parameterChangeLabel="Parameter change"
+            lossLabel="MSE"
+            rows={gradientHistoryRows(historyEntries, ["m", "c"])}
+            totalRows={historyEntries.length}
+            emptyText="No training steps yet. Press Step or Play and the last five steps will appear here."
+          />
+        </div>
+        <div className="mt-5">
           <CostExplorer data={costExplorerData} />
         </div>
         <div className="mt-5">
@@ -601,25 +686,10 @@ export function LinearLab({ initialStep }: { initialStep: StepId }) {
             learningRateStep={0.001}
             defaultRateA={0.01}
             defaultRateB={0.5}
-            presets={[0.01, 0.05, 0.5]}
+            presets={COMPARE_PRESETS}
             cap={TRAIN_STEP_CAP}
-            runKey={allPoints.map((point) => `${point.x},${point.y}`).join("|")}
-            onRun={(rateA, rateB) => {
-              const initial = createLinearRegressionState({
-                slope: 0,
-                intercept: 0,
-              });
-              return runCompare({
-                initialState: initial,
-                initialLoss: linearRegression.loss(initial, dataset),
-                trainStep: (state, rate) =>
-                  linearRegression.trainStep(state, dataset, {
-                    learningRate: rate,
-                  }),
-                learningRates: [rateA, rateB],
-                cap: TRAIN_STEP_CAP,
-              });
-            }}
+            runKey={compareRunKey}
+            onRun={runCompareMode}
           />
         </div>
       </div>

@@ -30,6 +30,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { HistoryStrip } from "./HistoryStrip";
 import { LabShell } from "./LabShell";
 import { DekhoPlayer } from "./DekhoPlayer";
 import { ChallengePanel } from "@/components/ChallengePanel";
@@ -51,6 +52,7 @@ import {
   computeKmeansTrainSteps,
   computeTestPointPrediction,
 } from "@/lib/lab/train-kmeans";
+import { kmeansHistoryRows } from "@/lib/lab/history-strip";
 import {
   LAB_DATASET,
   createKmeansState,
@@ -487,6 +489,18 @@ export function KMeansLab({ initialStep }: { initialStep: StepId }) {
             currentStep={trainState.step}
             lossLabel="WCSS"
             decimals={2}
+          />
+        </div>
+        <div className="mt-5">
+          <HistoryStrip
+            title="History strip"
+            caption="Last Lloyd iterations of this run, with the exact centroid move and WCSS change each iteration made"
+            stepLabel="Step"
+            parameterLabel="Centroids after step"
+            parameterChangeLabel="Centroid move"
+            lossLabel="WCSS"
+            rows={kmeansHistoryRows(shownTrainSteps)}
+            emptyText="No iterations yet. Press Step or Play and the last five iterations will appear here."
           />
         </div>
       </div>

@@ -147,6 +147,12 @@ export interface RunToEndResult<S, P> {
   lastResult: TrainStepResult<P> | null;
   /** True when a step grew the loss and the run stopped there. */
   diverged: boolean;
+  /**
+   * Every step that ran, in order, with the state before it and its
+   * trainStep result. The history strip records these exactly, so
+   * Jump to End shows the same last steps stepping there would.
+   */
+  history: { before: S; result: TrainStepResult<P> & { state: S } }[];
 }
 
 /**
@@ -167,16 +173,18 @@ export function runGradientDescentToEnd<S extends { step: number }, P>(
   let lastBefore: S | null = null;
   let lastResult: TrainStepResult<P> | null = null;
   let diverged = false;
+  const history: RunToEndResult<S, P>["history"] = [];
   while (state.step < cap) {
     const before = state;
     const result = trainStep(before);
     lastBefore = before;
     lastResult = result;
+    history.push({ before, result });
     state = result.state;
     if (result.loss > result.previousLoss) {
       diverged = true;
       break;
     }
   }
-  return { state, lastBefore, lastResult, diverged };
+  return { state, lastBefore, lastResult, diverged, history };
 }
